@@ -1,0 +1,42 @@
+.songcover {
+  border-radius: 15px;
+  border: none;
+  margin: 6px;
+}
+
+.large-label {
+    font-size: 12pt;
+    font-weight: bold;
+}
+
+.play_pause_button {
+    min-width: 50px;
+    min-height: 50px;
+    padding: 0px;
+    border-radius: 25px;
+    border: none;
+}
+
+.next_previous_button {
+    border-radius: 15px;
+    border: none;
+}
+
+.track-list {
+    background-color: transparent;
+    box-shadow: none;
+}
+
+.rounded-image {
+    border-radius: 10px;
+}
+
+.songtitle {
+    font-weight: bold;
+    font-size: 10pt;
+}
+
+.songartist {
+    font-weight: normal;
+    font-size: 9pt;
+}
