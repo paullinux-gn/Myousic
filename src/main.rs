@@ -9,6 +9,6 @@ use relm4::RelmApp;
 
 fn main() {
     gst::init().unwrap();
-    let app = RelmApp::new("relm4.example.Wip");
+    let app = RelmApp::new("Vinyl");
     app.run::<AppModel>(());
 }
