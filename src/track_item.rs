@@ -39,7 +39,7 @@ impl RelmGridItem for TrackItem {
                 set_orientation: gtk::Orientation::Vertical,
                 #[name = "button"]
                 gtk::Button {
-                    add_css_class: "flat",
+                    add_css_class: "track-button",
                     set_vexpand: true,
                     gtk::Box {
                         set_orientation: gtk::Orientation::Horizontal,
