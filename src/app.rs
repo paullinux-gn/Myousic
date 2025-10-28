@@ -40,6 +40,8 @@ pub struct AppModel {
     getting_position: bool,
     repeat_stage: bool,
     repeat_icon: String,
+    volume_value: f64,
+    volume_icon: String,
 }
 
 #[derive(Debug)]
@@ -210,7 +212,8 @@ impl Component for AppModel {
                             {
                                 set_margin_start: 16,
                                 set_align: gtk::Align::Center,
-                                set_icon_name: "audio-volume-high-symbolic",
+                                #[watch]
+                                set_icon_name: &model.volume_icon,
                                 add_css_class: "flat",
                                 set_popover: Some(&sound_popover)
                             }
@@ -261,7 +264,8 @@ impl Component for AppModel {
                     set_valign: gtk::Align::Fill,
                     set_halign: gtk::Align::Fill,
                     set_range: (0.0, 1.0),
-                    set_value: 1.0,
+                    #[watch]
+                    set_value: model.volume_value,
                     set_vexpand: true,
                     set_inverted: true,
                     connect_change_value[sender] => move |_, _, value| {
@@ -332,6 +336,8 @@ impl Component for AppModel {
             getting_position: false,
             repeat_stage: false,
             repeat_icon: "media-playlist-repeat-symbolic".to_string(),
+            volume_value: 1.0,
+            volume_icon: "audio-volume-high-symbolic".to_string()
         };
         let toast_overlay = model.toaster.overlay_widget();
         let widgets = view_output!();
@@ -457,8 +463,21 @@ impl Component for AppModel {
                 }
             }
             AppMsg::ChangeVolume(value) => {
+                self.volume_value = value;
                 let player_state = PLAYER_STATE.lock().unwrap();
-                player_state.playbin.set_property("volume", value);
+                player_state.playbin.set_property("volume", self.volume_value);
+                if self.volume_value >= 0.8 {
+                    self.set_volume_icon("audio-volume-high-symbolic".to_string());
+                }
+                else if self.volume_value >= 0.5 && self.volume_value < 0.8 {
+                    self.set_volume_icon("audio-volume-medium-symbolic".to_string());
+                }
+                else if self.volume_value > 0.0 && self.volume_value < 0.5 {
+                    self.set_volume_icon("audio-volume-low-symbolic".to_string());
+                }
+                else {
+                    self.set_volume_icon("audio-volume-muted-symbolic".to_string());
+                }
             }
             AppMsg::GetPosition(position) => {
                 self.position = position;
