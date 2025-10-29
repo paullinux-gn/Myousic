@@ -284,9 +284,7 @@ impl Component for AppModel {
     ) -> ComponentParts<Self> {
         let provider = gtk::CssProvider::new();
 
-        let path = std::env::current_dir()
-            .unwrap()
-            .join("src/styles.css");
+        let path = std::env::current_dir().unwrap().join("src/styles.css");
 
         provider.load_from_file(&gio::File::for_path(path));
 
@@ -337,7 +335,7 @@ impl Component for AppModel {
             repeat_stage: false,
             repeat_icon: "media-playlist-repeat-symbolic".to_string(),
             volume_value: 1.0,
-            volume_icon: "audio-volume-high-symbolic".to_string()
+            volume_icon: "audio-volume-high-symbolic".to_string(),
         };
         let toast_overlay = model.toaster.overlay_widget();
         let widgets = view_output!();
@@ -403,6 +401,11 @@ impl Component for AppModel {
                     self.set_label_title(next_track.title.to_string());
                     self.set_label_artist(next_track.artist.to_string());
                     self.set_label_album(next_track.album.to_string());
+                    if let Some(texture) = &next_track.texture {
+                        self.cover.set_paintable(Some(texture));
+                    } else {
+                        self.cover.set_icon_name(Some("audio-x-generic-symbolic"));
+                    }
                     play_track(&mut player_state).unwrap();
                 }
             }
@@ -418,6 +421,11 @@ impl Component for AppModel {
                     self.set_label_title(previous_track.title.to_string());
                     self.set_label_artist(previous_track.artist.to_string());
                     self.set_label_album(previous_track.album.to_string());
+                    if let Some(texture) = &previous_track.texture {
+                        self.cover.set_paintable(Some(texture));
+                    } else {
+                        self.cover.set_icon_name(Some("audio-x-generic-symbolic"));
+                    }
                     play_track(&mut player_state).unwrap();
                 }
             }
@@ -465,17 +473,16 @@ impl Component for AppModel {
             AppMsg::ChangeVolume(value) => {
                 self.volume_value = value;
                 let player_state = PLAYER_STATE.lock().unwrap();
-                player_state.playbin.set_property("volume", self.volume_value);
+                player_state
+                    .playbin
+                    .set_property("volume", self.volume_value);
                 if self.volume_value >= 0.8 {
                     self.set_volume_icon("audio-volume-high-symbolic".to_string());
-                }
-                else if self.volume_value >= 0.5 && self.volume_value < 0.8 {
+                } else if self.volume_value >= 0.5 && self.volume_value < 0.8 {
                     self.set_volume_icon("audio-volume-medium-symbolic".to_string());
-                }
-                else if self.volume_value > 0.0 && self.volume_value < 0.5 {
+                } else if self.volume_value > 0.0 && self.volume_value < 0.5 {
                     self.set_volume_icon("audio-volume-low-symbolic".to_string());
-                }
-                else {
+                } else {
                     self.set_volume_icon("audio-volume-muted-symbolic".to_string());
                 }
             }
