@@ -1,5 +1,6 @@
 use crate::AppModel;
 use crate::app::AppMsg;
+use gtk::GestureClick;
 use gtk::gdk::Texture;
 use gtk::gio;
 use gtk::prelude::*;
@@ -25,6 +26,9 @@ pub struct TrackWidgets {
     duration_label: gtk::Label,
     image: gtk::Image,
     grid_item: gtk::ListItem,
+    popover: gtk::Popover,
+    menu_box: gtk::Box,
+    play_next: gtk::Button,
 }
 
 impl RelmGridItem for TrackItem {
@@ -83,6 +87,25 @@ impl RelmGridItem for TrackItem {
                             set_valign: gtk::Align::Center,
                             set_margin_end: 7,
                         }
+                    },
+                },
+                #[name = "popover"]
+                gtk::Popover {
+                    set_has_arrow: false,
+                    #[name = "menu_box"]
+                    gtk::Box {
+                        set_orientation: gtk::Orientation::Vertical,
+                        #[name = "play_next"]
+                        gtk::Button {
+                            set_halign: gtk::Align::Fill,
+                            set_hexpand: true,
+                            gtk::Label {
+                                set_halign: gtk::Align::Start,
+                                set_label: "Play Next",
+                                add_css_class: "songartist"
+                            },
+                            add_css_class: "flat"
+                        },
                     }
                 }
             }
@@ -90,9 +113,7 @@ impl RelmGridItem for TrackItem {
 
         let provider = gtk::CssProvider::new();
 
-        let path = std::env::current_dir()
-            .unwrap()
-            .join("src/styles.css");
+        let path = std::env::current_dir().unwrap().join("src/styles.css");
 
         provider.load_from_file(&gio::File::for_path(path));
 
@@ -111,6 +132,9 @@ impl RelmGridItem for TrackItem {
             duration_label,
             image,
             grid_item: item.clone(),
+            popover,
+            menu_box,
+            play_next,
         };
 
         (root, widgets)
@@ -138,6 +162,24 @@ impl RelmGridItem for TrackItem {
         let sender = self.sender.clone();
         widgets.button.connect_clicked(move |_btn| {
             sender.input(AppMsg::TrackSelected(track_item.clone(), index));
+        });
+
+        let sender = self.sender.clone();
+        let track_item = self.clone();
+        widgets.play_next.connect_clicked(move |_btn| {
+            sender.input(AppMsg::PlayNext(track_item.clone()));
+        });
+
+        let gesture = GestureClick::new();
+        gesture.set_button(gtk::gdk::BUTTON_SECONDARY);
+        widgets.button.add_controller(gesture.clone());
+        let popover = widgets.popover.clone();
+        let menu_box = widgets.menu_box.clone();
+        gesture.connect_pressed(move |_, _, x, y| {
+            popover.set_child(Some(&menu_box));
+            popover.set_pointing_to(Some(&gtk::gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
+
+            popover.popup();
         });
     }
 }

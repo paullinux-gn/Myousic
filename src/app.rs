@@ -57,6 +57,7 @@ pub enum AppMsg {
     GetPosition(f64),
     RepeatTrack,
     ChangeVolume(f64),
+    PlayNext(TrackItem),
 }
 
 #[derive(Debug)]
@@ -495,6 +496,15 @@ impl Component for AppModel {
                     .playbin
                     .seek_simple(gst::SeekFlags::FLUSH | gst::SeekFlags::KEY_UNIT, get_pos);
                 self.getting_position = false;
+            }
+            AppMsg::PlayNext(track_item) => {
+                let mut player_state = PLAYER_STATE.lock().unwrap();
+                if let Some(current_index) = player_state.current_track {
+                    let next_index = current_index + 1;
+                    player_state.playlist.insert(next_index, track_item);
+                } else {
+                    player_state.playlist.insert(0, track_item);
+                }
             }
             AppMsg::Ignore => {}
         }
