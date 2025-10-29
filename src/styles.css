@@ -1,4 +1,4 @@
-.songcover {
+.song-cover {
   border-radius: 15px;
   border: none;
   margin: 6px;
@@ -9,7 +9,7 @@
     font-weight: bold;
 }
 
-.play_pause_button {
+.play-pause-button {
     min-width: 50px;
     min-height: 50px;
     padding: 0px;
@@ -17,7 +17,7 @@
     border: none;
 }
 
-.next_previous_button {
+.next-previous-button {
     border-radius: 15px;
     border: none;
 }
@@ -37,12 +37,12 @@
     border-radius: 10px;
 }
 
-.songtitle {
+.large-title {
     font-weight: bold;
     font-size: 10pt;
 }
 
-.songartist {
+.small-title {
     font-weight: normal;
     font-size: 9pt;
 }

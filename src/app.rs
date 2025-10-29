@@ -101,7 +101,7 @@ impl Component for AppModel {
                 gtk::Box {
                     #[name = "cover"]
                     gtk::Image {
-                        add_css_class: "songcover",
+                        add_css_class: "song-cover",
                         set_overflow: gtk::Overflow::Hidden,
                         set_hexpand: true,
                         set_vexpand: true,
@@ -188,14 +188,14 @@ impl Component for AppModel {
                             {
                                 set_margin_end: 12,
                                 set_align: gtk::Align::Center,
-                                add_css_class: "next_previous_button",
+                                add_css_class: "next-previous-button",
                                 set_icon_name: "media-skip-backward-symbolic",
                                 connect_clicked => AppMsg::TrackPrevious
                             },
                             gtk::Button
                             {
                                 set_align: gtk::Align::Center,
-                                add_css_class: "play_pause_button",
+                                add_css_class: "play-pause-button",
                                 #[watch]
                                 set_icon_name: &model.play_pause,
                                 connect_clicked => AppMsg::TrackPlayPause
@@ -205,7 +205,7 @@ impl Component for AppModel {
                             {
                                 set_margin_start: 12,
                                 set_align: gtk::Align::Center,
-                                add_css_class: "next_previous_button",
+                                add_css_class: "next-previous-button",
                                 set_icon_name: "media-skip-forward-symbolic",
                                 connect_clicked => AppMsg::TrackNext
                             },

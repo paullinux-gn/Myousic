@@ -65,14 +65,14 @@ impl RelmGridItem for TrackItem {
 
                             #[name = "title_label"]
                             gtk::Label {
-                                add_css_class: "songtitle",
+                                add_css_class: "large-title",
                                 set_halign: gtk::Align::Start,
                                 set_ellipsize: gtk::pango::EllipsizeMode::End,
                             },
 
                             #[name = "artist_label"]
                             gtk::Label {
-                                add_css_class: "songartist",
+                                add_css_class: "small-title",
                                 set_halign: gtk::Align::Start,
                                 set_ellipsize: gtk::pango::EllipsizeMode::End,
                             },
@@ -102,7 +102,7 @@ impl RelmGridItem for TrackItem {
                             gtk::Label {
                                 set_halign: gtk::Align::Start,
                                 set_label: "Play Next",
-                                add_css_class: "songartist"
+                                add_css_class: "small-title"
                             },
                             add_css_class: "flat"
                         },
