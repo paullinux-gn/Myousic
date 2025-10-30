@@ -65,6 +65,19 @@ pub enum CommandMsg {
     OpenFiles(Vec<TrackItem>),
 }
 
+pub fn update_ui(model: &mut AppModel, track: &TrackItem) {
+    model.set_label_title(track.title.to_string());
+    model.set_label_artist(track.artist.to_string());
+    model.set_label_album(track.album.to_string());
+    model.set_currently_playing(true);
+    model.set_play_pause("media-playback-pause-symbolic".to_string());
+    if let Some(texture) = &track.texture {
+        model.cover.set_paintable(Some(texture));
+    } else {
+        model.cover.set_icon_name(Some("audio-x-generic-symbolic"));
+    }
+}
+
 #[relm4::component(pub)]
 impl Component for AppModel {
     type Init = ();
@@ -361,17 +374,7 @@ impl Component for AppModel {
             AppMsg::TrackSelected(track_item, index) => {
                 let mut player_state = PLAYER_STATE.lock().unwrap();
                 if !(player_state.current_track == Some(index)) {
-                    self.set_label_title(track_item.title);
-                    self.set_label_artist(track_item.artist);
-                    self.set_label_album(track_item.album);
-                    self.set_play_pause("media-playback-pause-symbolic".to_string());
-                    self.set_currently_playing(true);
-                    if let Some(texture) = &track_item.texture {
-                        self.cover.set_paintable(Some(texture));
-                    } else {
-                        self.cover.set_icon_name(Some("audio-x-generic-symbolic"));
-                    }
-                    self.cover.set_pixel_size(250);
+                    update_ui(self, &track_item);
                     player_state.current_track = Some(index);
                     play_track(&mut player_state).unwrap();
                 }
@@ -391,42 +394,24 @@ impl Component for AppModel {
             }
 
             AppMsg::TrackNext => {
-                self.set_play_pause("media-playback-pause-symbolic".to_string());
-                self.set_currently_playing(true);
                 let mut player_state = PLAYER_STATE.lock().unwrap();
                 if let Some(current) = player_state.current_track
                     && current + 1 < player_state.playlist.len()
                 {
                     player_state.current_track = Some(current + 1);
                     let next_track = &player_state.playlist[current + 1];
-                    self.set_label_title(next_track.title.to_string());
-                    self.set_label_artist(next_track.artist.to_string());
-                    self.set_label_album(next_track.album.to_string());
-                    if let Some(texture) = &next_track.texture {
-                        self.cover.set_paintable(Some(texture));
-                    } else {
-                        self.cover.set_icon_name(Some("audio-x-generic-symbolic"));
-                    }
+                    update_ui(self, &next_track);
                     play_track(&mut player_state).unwrap();
                 }
             }
             AppMsg::TrackPrevious => {
-                self.set_play_pause("media-playback-pause-symbolic".to_string());
-                self.set_currently_playing(true);
                 let mut player_state = PLAYER_STATE.lock().unwrap();
                 if let Some(current) = player_state.current_track
                     && current - 1 < player_state.playlist.len()
                 {
                     player_state.current_track = Some(current - 1);
                     let previous_track = &player_state.playlist[current - 1];
-                    self.set_label_title(previous_track.title.to_string());
-                    self.set_label_artist(previous_track.artist.to_string());
-                    self.set_label_album(previous_track.album.to_string());
-                    if let Some(texture) = &previous_track.texture {
-                        self.cover.set_paintable(Some(texture));
-                    } else {
-                        self.cover.set_icon_name(Some("audio-x-generic-symbolic"));
-                    }
+                    update_ui(self, &previous_track);
                     play_track(&mut player_state).unwrap();
                 }
             }
@@ -460,9 +445,7 @@ impl Component for AppModel {
                             {
                                 player_state.current_track = Some(current);
                                 let current_track = &player_state.playlist[current];
-                                self.set_label_title(current_track.title.to_string());
-                                self.set_label_artist(current_track.artist.to_string());
-                                self.set_label_album(current_track.album.to_string());
+                                update_ui(self, current_track);
                                 play_track(&mut player_state).unwrap();
                             } else {
                                 sender.input(AppMsg::TrackNext);
