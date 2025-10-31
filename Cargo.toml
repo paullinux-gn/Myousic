@@ -29,7 +29,7 @@ version = "0.10.0"
 
 [dependencies.gtk]
 package = "gtk4"
-version = "0.10.1"
+version = "0.10.2"
 
 [dependencies.lofty]
 package = "lofty"
@@ -46,8 +46,7 @@ version = "1.5.0"
 
 [dependencies.gst]
 package = "gstreamer"
-version = "0.24.2"
-
+version = "0.24.3"
 
 [dependencies.gst-audio]
 package = "gstreamer-audio"
