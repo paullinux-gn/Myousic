@@ -65,7 +65,7 @@ pub enum CommandMsg {
     OpenFiles(Vec<TrackItem>),
 }
 
-pub fn update_ui(model: &mut AppModel, track: &TrackItem) {
+fn update_ui(model: &mut AppModel, track: &TrackItem) {
     model.set_label_title(track.title.to_string());
     model.set_label_artist(track.artist.to_string());
     model.set_label_album(track.album.to_string());
