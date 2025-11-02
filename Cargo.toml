@@ -6,6 +6,10 @@ metadata.gresource.compression = true
 
 [dependencies]
 
+[dependencies.rayon]
+package = "rayon"
+version = "1.7"
+
 [dependencies.tracker]
 package = "tracker"
 version = "0.2.2"
