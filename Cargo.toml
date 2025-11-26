@@ -25,7 +25,7 @@ features = ["libadwaita", "gnome_47"]
 
 [dependencies.rfd]
 package = "rfd"
-version = "0.15.4"
+version = "0.16.0"
 
 [dependencies.relm4-components]
 package = "relm4-components"
