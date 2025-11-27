@@ -38,18 +38,11 @@ impl RelmGridItem for TrackItem {
     fn setup(item: &gtk::ListItem) -> (gtk::Box, TrackWidgets) {
         relm4::view! {
             root = gtk::Box {
-                set_hexpand: true,
-                set_vexpand: true,
-                set_orientation: gtk::Orientation::Vertical,
                 #[name = "button"]
                 gtk::Button {
                     add_css_class: "track-button",
-                    set_vexpand: true,
                     gtk::Box {
                         set_orientation: gtk::Orientation::Horizontal,
-                        set_hexpand: true,
-                        set_halign: gtk::Align::Fill,
-
                         #[name = "image"]
                         append = &gtk::Image {
                             add_css_class: "rounded-image",
@@ -60,7 +53,6 @@ impl RelmGridItem for TrackItem {
                         gtk::Box {
                             set_orientation: gtk::Orientation::Vertical,
                             set_margin_top: 5,
-                            set_hexpand: true,
                             set_width_request: 200,
 
                             #[name = "title_label"]
@@ -84,7 +76,6 @@ impl RelmGridItem for TrackItem {
                         #[name = "duration_label"]
                         gtk::Label {
                             set_halign: gtk::Align::End,
-                            set_valign: gtk::Align::Center,
                             set_margin_end: 7,
                         }
                     },
@@ -98,9 +89,7 @@ impl RelmGridItem for TrackItem {
                         #[name = "play_next"]
                         gtk::Button {
                             set_halign: gtk::Align::Fill,
-                            set_hexpand: true,
                             gtk::Label {
-                                set_halign: gtk::Align::Start,
                                 set_label: "Play Next",
                                 add_css_class: "small-title"
                             },
