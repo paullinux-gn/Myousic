@@ -96,8 +96,6 @@ impl Component for AppModel {
             {
                 set_size_request: (350, 500),
                 set_orientation: gtk::Orientation::Vertical,
-                set_vexpand: true,
-                set_hexpand: true,
                 adw::ToolbarView{
                     add_top_bar = &adw::HeaderBar {
                         set_show_title: false,
@@ -105,11 +103,11 @@ impl Component for AppModel {
                 },
 
             gtk::Box {
+                set_orientation: gtk::Orientation::Vertical,
+                set_valign: gtk::Align::Center,
+                set_halign: gtk::Align::Fill,
                 set_hexpand: true,
                 set_vexpand: true,
-                set_orientation: gtk::Orientation::Vertical,
-                set_halign: gtk::Align::Fill,
-                set_valign: gtk::Align::Center,
                 set_margin_top: 32,
                 gtk::Box {
                     #[name = "cover"]
@@ -126,12 +124,9 @@ impl Component for AppModel {
                 },
 
                 gtk::Overlay {
-                    set_hexpand: true,
                     gtk::Box {
                         set_halign: gtk::Align::Fill,
                         set_valign: gtk::Align::End,
-                        set_vexpand: true,
-                        set_hexpand: true,
                         set_orientation: gtk::Orientation::Vertical,
                         gtk::Label {
                             #[watch]
@@ -151,7 +146,6 @@ impl Component for AppModel {
                         },
                         gtk::Scale {
                             set_orientation: gtk::Orientation::Horizontal,
-                            set_hexpand: true,
                             set_margin_start: 24,
                             set_margin_end: 24,
                             set_margin_top: 24,
@@ -168,7 +162,6 @@ impl Component for AppModel {
                         },
                         gtk::Box {
                             set_orientation: gtk::Orientation::Horizontal,
-                            set_hexpand: true,
                             set_margin_bottom: 24,
                             gtk::Label {
                                 set_margin_start: 24,
@@ -190,8 +183,8 @@ impl Component for AppModel {
                             set_margin_bottom: 24,
                             gtk::Button
                             {
-                                set_align: gtk::Align::Center,
                                 set_margin_end: 16,
+                                set_align: gtk::Align::Center,
                                 #[watch]
                                 set_icon_name: &model.repeat_icon,
                                 add_css_class: "flat",
@@ -239,7 +232,6 @@ impl Component for AppModel {
             #[wrap(Some)]
             set_content = &adw::ToolbarView {
                 add_top_bar = &adw::HeaderBar {
-                    set_halign: gtk::Align::Fill,
                     set_show_title: false,
                     pack_start = &gtk::Button {
                             set_icon_name: "folder-new-symbolic",
@@ -256,7 +248,6 @@ impl Component for AppModel {
                                 set_vexpand: true,
                                 #[local_ref]
                                 tracks_view -> gtk::GridView {
-                                    set_vexpand: true,
                                     set_margin_start: 10,
                                     set_margin_end: 10,
                                     add_css_class: "track-list",
@@ -268,19 +259,12 @@ impl Component for AppModel {
             },
             #[name = "sound_popover"]
             gtk::Popover {
-                set_vexpand: true,
-                set_hexpand: true,
-                set_halign: gtk::Align::Fill,
-                set_valign: gtk::Align::Fill,
                 set_size_request: (50, 150),
                 gtk::Scale {
                     set_orientation: gtk::Orientation::Vertical,
-                    set_valign: gtk::Align::Fill,
-                    set_halign: gtk::Align::Fill,
                     set_range: (0.0, 1.0),
                     #[watch]
                     set_value: model.volume_value,
-                    set_vexpand: true,
                     set_inverted: true,
                     connect_change_value[sender] => move |_, _, value| {
                             sender.input(AppMsg::ChangeVolume(value));
@@ -438,7 +422,6 @@ impl Component for AppModel {
                     {
                         self.duration = duration.seconds() as f64;
 
-                        // Auto-next track without gst lol:D
                         if self.position >= self.duration && self.duration > 0.0 {
                             if let Some(current) = player_state.current_track
                                 && self.repeat_stage
