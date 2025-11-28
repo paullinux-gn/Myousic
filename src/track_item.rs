@@ -155,8 +155,10 @@ impl RelmGridItem for TrackItem {
 
         let sender = self.sender.clone();
         let track_item = self.clone();
+        let popover = widgets.popover.clone();
         widgets.play_next.connect_clicked(move |_btn| {
             sender.input(AppMsg::PlayNext(track_item.clone()));
+            popover.set_visible(false);
         });
 
         let gesture = GestureClick::new();
