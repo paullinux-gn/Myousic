@@ -145,8 +145,6 @@ impl RelmGridItem for TrackItem {
         widgets.image.set_pixel_size(40);
 
         let index = widgets.grid_item.position() as usize;
-        // FIXME: Do something with countless .clone
-        // (Probably use "clone!"), I'm not sure:D
         let track_item = self.clone();
         let sender = self.sender.clone();
         widgets.button.connect_clicked(move |_btn| {
