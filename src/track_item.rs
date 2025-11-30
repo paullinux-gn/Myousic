@@ -37,6 +37,7 @@ impl RelmGridItem for TrackItem {
     fn setup(item: &gtk::ListItem) -> (gtk::Button, TrackWidgets) {
         relm4::view! {
             root = gtk::Button {
+                    add_css_class: "track-button",
                     gtk::Box {
                         set_orientation: gtk::Orientation::Horizontal,
                         #[name = "image"]
