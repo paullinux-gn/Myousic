@@ -20,6 +20,7 @@ pub struct TrackItem {
 
 #[derive(Debug)]
 pub struct TrackWidgets {
+    button: gtk::Button,
     title_label: gtk::Label,
     artist_label: gtk::Label,
     duration_label: gtk::Label,
@@ -31,12 +32,14 @@ pub struct TrackWidgets {
 }
 
 impl RelmGridItem for TrackItem {
-    type Root = gtk::Button;
+    type Root = gtk::Box;
     type Widgets = TrackWidgets;
 
-    fn setup(item: &gtk::ListItem) -> (gtk::Button, TrackWidgets) {
+    fn setup(item: &gtk::ListItem) -> (gtk::Box, TrackWidgets) {
         relm4::view! {
-            root = gtk::Button {
+            root = gtk::Box {
+                #[name = "button"] 
+                gtk::Button {
                     add_css_class: "track-button",
                     gtk::Box {
                         set_orientation: gtk::Orientation::Horizontal,
@@ -95,6 +98,7 @@ impl RelmGridItem for TrackItem {
                     }
                 }
             }
+        }
 
         let provider = gtk::CssProvider::new();
 
@@ -111,6 +115,7 @@ impl RelmGridItem for TrackItem {
         }
 
         let widgets = TrackWidgets {
+            button,
             title_label,
             artist_label,
             duration_label,
@@ -124,7 +129,7 @@ impl RelmGridItem for TrackItem {
         (root, widgets)
     }
 
-    fn bind(&mut self, widgets: &mut TrackWidgets, root: &mut gtk::Button) {
+    fn bind(&mut self, widgets: &mut TrackWidgets, _root: &mut gtk::Box) {
         widgets.title_label.set_label(&self.title.clone());
         widgets.artist_label.set_label(&self.artist.clone());
         widgets.duration_label.set_label(&self.duration.clone());
@@ -142,7 +147,7 @@ impl RelmGridItem for TrackItem {
         let index = widgets.grid_item.position() as usize;
         let track_item = self.clone();
         let sender = self.sender.clone();
-        root.connect_clicked(move |_btn| {
+        widgets.button.connect_clicked(move |_btn| {
             sender.input(AppMsg::TrackSelected(track_item.clone(), index));
         });
 
@@ -156,7 +161,7 @@ impl RelmGridItem for TrackItem {
 
         let gesture = GestureClick::new();
         gesture.set_button(gtk::gdk::BUTTON_SECONDARY);
-        root.add_controller(gesture.clone());
+        widgets.button.add_controller(gesture.clone());
         let popover = widgets.popover.clone();
         let menu_box = widgets.menu_box.clone();
         gesture.connect_pressed(move |_, _, x, y| {
