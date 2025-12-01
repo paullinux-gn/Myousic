@@ -38,7 +38,7 @@ impl RelmGridItem for TrackItem {
     fn setup(item: &gtk::ListItem) -> (gtk::Box, TrackWidgets) {
         relm4::view! {
             root = gtk::Box {
-                #[name = "button"] 
+                #[name = "button"]
                 gtk::Button {
                     add_css_class: "track-button",
                     gtk::Box {
