@@ -1,4 +1,3 @@
-use gst::prelude::*;
 use gtk::gio;
 use gtk::prelude::*;
 use once_cell::sync::Lazy;
@@ -11,11 +10,10 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use crate::audio::audio_backend::play_track;
-use crate::audio::audio_backend::toggle_play_pause;
-use crate::audio::player_state::PlayerState;
-use crate::audio::player_state::create_state;
+use crate::audio::audio_backend::*;
+use crate::audio::player_state::*;
 use crate::open_files::open_files;
+use crate::track_controls::*;
 use crate::track_item::TrackItem;
 
 static PLAYER_STATE: Lazy<Arc<Mutex<PlayerState>>> = Lazy::new(|| create_state(Vec::new()));
@@ -35,10 +33,10 @@ pub struct AppModel {
     play_pause: String,
     currently_playing: bool,
     cover: gtk::Image,
-    position: f64,
-    duration: f64,
-    getting_position: bool,
-    repeat_stage: bool,
+    pub position: f64,
+    pub duration: f64,
+    pub getting_position: bool,
+    pub repeat_stage: bool,
     repeat_icon: String,
     volume_value: f64,
     volume_icon: String,
@@ -65,7 +63,7 @@ pub enum CommandMsg {
     OpenFiles(Vec<TrackItem>),
 }
 
-fn update_ui(model: &mut AppModel, track: &TrackItem) {
+pub fn update_ui(model: &mut AppModel, track: &TrackItem) {
     model.set_label_title(track.title.to_string());
     model.set_label_artist(track.artist.to_string());
     model.set_label_album(track.album.to_string());
@@ -379,25 +377,11 @@ impl Component for AppModel {
 
             AppMsg::TrackNext => {
                 let mut player_state = PLAYER_STATE.lock().unwrap();
-                if let Some(current) = player_state.current_track
-                    && current + 1 < player_state.playlist.len()
-                {
-                    player_state.current_track = Some(current + 1);
-                    let next_track = &player_state.playlist[current + 1];
-                    update_ui(self, &next_track);
-                    play_track(&mut player_state).unwrap();
-                }
+                track_next_previous(self, &mut player_state, -1);
             }
             AppMsg::TrackPrevious => {
                 let mut player_state = PLAYER_STATE.lock().unwrap();
-                if let Some(current) = player_state.current_track
-                    && current - 1 < player_state.playlist.len()
-                {
-                    player_state.current_track = Some(current - 1);
-                    let previous_track = &player_state.playlist[current - 1];
-                    update_ui(self, &previous_track);
-                    play_track(&mut player_state).unwrap();
-                }
+                track_next_previous(self, &mut player_state, 1);
             }
 
             AppMsg::RepeatTrack => {
@@ -410,32 +394,7 @@ impl Component for AppModel {
             }
             AppMsg::Tick => {
                 let mut player_state = PLAYER_STATE.lock().unwrap();
-
-                if player_state.is_playing() {
-                    if !self.getting_position
-                        && let Some(position) =
-                            player_state.playbin.query_position::<gst::ClockTime>()
-                    {
-                        self.position = position.seconds() as f64;
-                    }
-                    if let Some(duration) = player_state.playbin.query_duration::<gst::ClockTime>()
-                    {
-                        self.duration = duration.seconds() as f64;
-
-                        if self.position >= self.duration && self.duration > 0.0 {
-                            if let Some(current) = player_state.current_track
-                                && self.repeat_stage
-                            {
-                                player_state.current_track = Some(current);
-                                let current_track = &player_state.playlist[current];
-                                update_ui(self, current_track);
-                                play_track(&mut player_state).unwrap();
-                            } else {
-                                sender.input(AppMsg::TrackNext);
-                            }
-                        }
-                    }
-                }
+                tick(self, &mut player_state, &sender);
             }
             AppMsg::ChangeVolume(value) => {
                 self.volume_value = value;
@@ -454,14 +413,8 @@ impl Component for AppModel {
                 }
             }
             AppMsg::GetPosition(position) => {
-                self.position = position;
                 let player_state = PLAYER_STATE.lock().unwrap();
-                let get_pos = gst::ClockTime::from_seconds(position as u64);
-
-                let _ = player_state
-                    .playbin
-                    .seek_simple(gst::SeekFlags::FLUSH | gst::SeekFlags::KEY_UNIT, get_pos);
-                self.getting_position = false;
+                get_position(self, &player_state, position);
             }
             AppMsg::PlayNext(track_item) => {
                 let mut player_state = PLAYER_STATE.lock().unwrap();
