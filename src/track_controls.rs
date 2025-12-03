@@ -8,6 +8,7 @@ use crate::app::update_ui;
 use crate::audio::audio_backend::play_track;
 use crate::audio::player_state::PlayerState;
 
+// Here the function gets i32 number -1 or 1, where -1 is the previous track, 1 is the next track
 pub fn track_next_previous(
     model: &mut AppModel,
     player_state: &mut MutexGuard<'_, PlayerState>,
