@@ -424,6 +424,11 @@ impl Component for AppModel {
                 } else {
                     player_state.playlist.insert(0, track_item);
                 }
+                let toast = adw::Toast::builder()
+                        .title("Added to Queue")
+                        .timeout(2)
+                        .build();
+                    self.toaster.add_toast(toast);
             }
             AppMsg::Ignore => {}
         }
