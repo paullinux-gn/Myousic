@@ -1,4 +1,4 @@
-use gtk::gio;
+use gtk::gdk::Display;
 use gtk::prelude::*;
 use once_cell::sync::Lazy;
 use relm4::abstractions::Toaster;
@@ -280,11 +280,9 @@ impl Component for AppModel {
     ) -> ComponentParts<Self> {
         let provider = gtk::CssProvider::new();
 
-        let path = std::env::current_dir().unwrap().join("src/styles.css");
+        provider.load_from_string(include_str!("styles.css"));
 
-        provider.load_from_file(&gio::File::for_path(path));
-
-        if let Some(display) = gtk::gdk::Display::default() {
+        if let Some(display) = Display::default() {
             gtk::style_context_add_provider_for_display(
                 &display,
                 &provider,
@@ -425,10 +423,10 @@ impl Component for AppModel {
                     player_state.playlist.insert(0, track_item);
                 }
                 let toast = adw::Toast::builder()
-                        .title("Added to Queue")
-                        .timeout(2)
-                        .build();
-                    self.toaster.add_toast(toast);
+                    .title("Added to Queue")
+                    .timeout(2)
+                    .build();
+                self.toaster.add_toast(toast);
             }
             AppMsg::Ignore => {}
         }
