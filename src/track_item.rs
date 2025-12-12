@@ -4,7 +4,7 @@ use gtk::GestureClick;
 use gtk::gdk::Texture;
 use gtk::gio;
 use gtk::prelude::*;
-use relm4::{prelude::*, typed_view::grid::RelmGridItem};
+use relm4::{gtk::glib, prelude::*, typed_view::grid::RelmGridItem};
 use std::path::PathBuf;
 
 #[derive(Debug, Clone)]
@@ -145,30 +145,45 @@ impl RelmGridItem for TrackItem {
         widgets.image.set_pixel_size(40);
 
         let index = widgets.grid_item.position() as usize;
-        let track_item = self.clone();
-        let sender = self.sender.clone();
-        widgets.button.connect_clicked(move |_btn| {
-            sender.input(AppMsg::TrackSelected(track_item.clone(), index));
-        });
+        widgets.button.connect_clicked(glib::clone!(
+            #[strong(rename_to = sender)]
+            self.sender,
+            #[strong(rename_to = track_item)]
+            self,
+            move |_btn| {
+                // Use the cloned sender to send a message
+                sender.input(AppMsg::TrackSelected(track_item.clone(), index))
+            }
+        ));
 
-        let sender = self.sender.clone();
-        let track_item = self.clone();
-        let popover = widgets.popover.clone();
-        widgets.play_next.connect_clicked(move |_btn| {
-            sender.input(AppMsg::PlayNext(track_item.clone()));
-            popover.set_visible(false);
-        });
+        widgets.play_next.connect_clicked(glib::clone!(
+            #[strong(rename_to = sender)]
+            self.sender,
+            #[weak(rename_to = popover)]
+            widgets.popover,
+            #[strong(rename_to = track_item)]
+            self,
+            move |_btn| {
+                // Use the cloned sender to send a message
+                sender.input(AppMsg::PlayNext(track_item.clone()));
+                // Use the cloned popover to set a false visible
+                popover.set_visible(false);
+            }
+        ));
 
         let gesture = GestureClick::new();
         gesture.set_button(gtk::gdk::BUTTON_SECONDARY);
         widgets.button.add_controller(gesture.clone());
-        let popover = widgets.popover.clone();
-        let menu_box = widgets.menu_box.clone();
-        gesture.connect_pressed(move |_, _, x, y| {
-            popover.set_child(Some(&menu_box));
-            popover.set_pointing_to(Some(&gtk::gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
-
-            popover.popup();
-        });
+        gesture.connect_pressed(glib::clone!(
+            #[weak(rename_to = popover)]
+            widgets.popover,
+            #[weak(rename_to = menu_box)]
+            widgets.menu_box,
+            move |_, _, x, y| {
+                popover.set_child(Some(&menu_box));
+                popover.set_pointing_to(Some(&gtk::gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
+                popover.popup();
+            }
+        ));
     }
 }
