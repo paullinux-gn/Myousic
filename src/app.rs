@@ -47,7 +47,7 @@ pub enum AppMsg {
     OpenRequest,
     OpenResponse(PathBuf),
     Ignore,
-    TrackSelected(TrackItem, usize),
+    TrackSelected(usize),
     TrackPlayPause,
     TrackNext,
     TrackPrevious,
@@ -351,10 +351,10 @@ impl Component for AppModel {
                     CommandMsg::OpenFiles(items)
                 });
             }
-            AppMsg::TrackSelected(track_item, index) => {
+            AppMsg::TrackSelected(index) => {
                 let mut player_state = PLAYER_STATE.lock().unwrap();
                 if !(player_state.current_track == Some(index)) {
-                    update_ui(self, &track_item);
+                    update_ui(self, &player_state.playlist[index]);
                     player_state.current_track = Some(index);
                     play_track(&mut player_state).unwrap();
                 }

@@ -148,11 +148,9 @@ impl RelmGridItem for TrackItem {
         widgets.button.connect_clicked(glib::clone!(
             #[strong(rename_to = sender)]
             self.sender,
-            #[strong(rename_to = track_item)]
-            self,
             move |_btn| {
                 // Use the cloned sender to send a message
-                sender.input(AppMsg::TrackSelected(track_item.clone(), index))
+                sender.input(AppMsg::TrackSelected(index))
             }
         ));
 
