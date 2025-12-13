@@ -128,9 +128,9 @@ impl RelmGridItem for TrackItem {
     }
 
     fn bind(&mut self, widgets: &mut TrackWidgets, _root: &mut gtk::Box) {
-        widgets.title_label.set_label(&self.title.clone());
-        widgets.artist_label.set_label(&self.artist.clone());
-        widgets.duration_label.set_label(&self.duration.clone());
+        widgets.title_label.set_label(&self.title);
+        widgets.artist_label.set_label(&self.artist);
+        widgets.duration_label.set_label(&self.duration);
 
         if let Some(texture) = &self.texture {
             widgets.image.set_paintable(Some(texture));
@@ -169,7 +169,6 @@ impl RelmGridItem for TrackItem {
 
         let gesture = GestureClick::new();
         gesture.set_button(gtk::gdk::BUTTON_SECONDARY);
-        widgets.button.add_controller(gesture.clone());
         gesture.connect_pressed(glib::clone!(
             #[weak(rename_to = popover)]
             widgets.popover,
@@ -181,5 +180,6 @@ impl RelmGridItem for TrackItem {
                 popover.popup();
             }
         ));
+        widgets.button.add_controller(gesture);
     }
 }

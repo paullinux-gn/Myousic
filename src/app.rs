@@ -4,7 +4,7 @@ use once_cell::sync::Lazy;
 use relm4::abstractions::Toaster;
 use relm4::prelude::*;
 use relm4::typed_view::grid::TypedGridView;
-use relm4::{ComponentParts, ComponentSender, adw};
+use relm4::{ComponentParts, ComponentSender, adw, gtk::glib};
 use relm4_components::open_dialog::*;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -292,8 +292,6 @@ impl Component for AppModel {
 
         let tracks: TypedGridView<TrackItem, gtk::NoSelection> = TypedGridView::new();
 
-        let sender_clone = sender.clone();
-
         let open_dialog = OpenDialog::builder()
             .transient_for_native(&root)
             .launch(OpenDialogSettings {
@@ -305,10 +303,17 @@ impl Component for AppModel {
                 OpenDialogResponse::Cancel => AppMsg::Ignore,
             });
 
-        gtk::glib::timeout_add_local(Duration::from_millis(50), move || {
-            sender_clone.input(AppMsg::Tick);
-            gtk::glib::ControlFlow::Continue
-        });
+        gtk::glib::timeout_add_local(
+            Duration::from_millis(50),
+            glib::clone!(
+                #[strong]
+                sender,
+                move || {
+                    sender.input(AppMsg::Tick);
+                    gtk::glib::ControlFlow::Continue
+                }
+            ),
+        );
 
         let tracks_view = tracks.view.clone();
 
@@ -345,11 +350,14 @@ impl Component for AppModel {
                 self.open_dialog.emit(OpenDialogMsg::Open);
             }
             AppMsg::OpenResponse(folder) => {
-                let sender_clone = sender.clone();
-                sender.oneshot_command(async move {
-                    let items = open_files(folder, sender_clone).await;
-                    CommandMsg::OpenFiles(items)
-                });
+                sender.oneshot_command(glib::clone!(
+                    #[strong]
+                    sender,
+                    async move {
+                        let items = open_files(folder, sender).await;
+                        CommandMsg::OpenFiles(items)
+                    }
+                ));
             }
             AppMsg::TrackSelected(index) => {
                 let mut player_state = PLAYER_STATE.lock().unwrap();

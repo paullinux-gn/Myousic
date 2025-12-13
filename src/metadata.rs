@@ -3,7 +3,7 @@ use lofty::prelude::*;
 use lofty::probe::Probe;
 use std::path::PathBuf;
 
-pub fn read_metadata(path: PathBuf) -> (String, String, String, String, Option<Vec<u8>>) {
+pub fn read_metadata(path: &PathBuf) -> (String, String, String, String, Option<Vec<u8>>) {
     // This function attempts to extract metadata (title, artist, album, duration) from an audio file using `lofty`.
     // If tags are missing or unreadable, it falls back to default placeholder values.
     // The duration is formatted as MM:SS.

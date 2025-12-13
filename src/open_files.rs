@@ -35,7 +35,7 @@ pub async fn open_files(folder: PathBuf, sender: ComponentSender<AppModel>) -> V
             paths
                 .into_par_iter()
                 .map(|path| {
-                    let (title, artist, album, duration, cover_data) = read_metadata(path.clone());
+                    let (title, artist, album, duration, cover_data) = read_metadata(&path);
                     let texture = cover_data.as_ref().and_then(|icon_data| {
                         let bytes = gtk::glib::Bytes::from(&icon_data[..]);
                         gtk::gdk::Texture::from_bytes(&bytes).ok()
