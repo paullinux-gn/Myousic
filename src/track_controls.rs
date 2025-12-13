@@ -17,11 +17,11 @@ pub fn track_next_previous(
     if let Some(current) = player_state.current_track
         && current as i32 - next_previous < player_state.playlist.len() as i32
     {
-        let index_next_track = current as i32 - next_previous as i32;
+        let index_next_track = current as i32 - next_previous;
         if index_next_track >= 0 {
             player_state.current_track = Some(index_next_track as usize);
             let next_track = &player_state.playlist[index_next_track as usize];
-            update_ui(model, &next_track);
+            update_ui(model, next_track);
             play_track(player_state).unwrap();
         }
     }

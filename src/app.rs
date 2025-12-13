@@ -353,7 +353,7 @@ impl Component for AppModel {
             }
             AppMsg::TrackSelected(index) => {
                 let mut player_state = PLAYER_STATE.lock().unwrap();
-                if !(player_state.current_track == Some(index)) {
+                if player_state.current_track != Some(index) {
                     update_ui(self, &player_state.playlist[index]);
                     player_state.current_track = Some(index);
                     play_track(&mut player_state).unwrap();
@@ -368,9 +368,7 @@ impl Component for AppModel {
                     self.set_play_pause("media-playback-pause-symbolic".to_string());
                 }
                 self.set_currently_playing(!self.currently_playing);
-                if let Err(_) = toggle_play_pause(&mut player_state) {
-                    return;
-                }
+                toggle_play_pause(&mut player_state).unwrap();
             }
 
             AppMsg::TrackNext => {
