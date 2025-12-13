@@ -1,8 +1,8 @@
 use crate::AppModel;
 use crate::app::AppMsg;
 use gtk::GestureClick;
+use gtk::gdk::Display;
 use gtk::gdk::Texture;
-use gtk::gio;
 use gtk::prelude::*;
 use relm4::{gtk::glib, prelude::*, typed_view::grid::RelmGridItem};
 use std::path::PathBuf;
@@ -102,11 +102,9 @@ impl RelmGridItem for TrackItem {
 
         let provider = gtk::CssProvider::new();
 
-        let path = std::env::current_dir().unwrap().join("src/styles.css");
+        provider.load_from_string(include_str!("styles.css"));
 
-        provider.load_from_file(&gio::File::for_path(path));
-
-        if let Some(display) = gtk::gdk::Display::default() {
+        if let Some(display) = Display::default() {
             gtk::style_context_add_provider_for_display(
                 &display,
                 &provider,
