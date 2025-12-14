@@ -157,11 +157,9 @@ impl RelmGridItem for TrackItem {
             self.sender,
             #[weak(rename_to = popover)]
             widgets.popover,
-            #[strong(rename_to = track_item)]
-            self,
             move |_btn| {
                 // Use the cloned sender to send a message
-                sender.input(AppMsg::PlayNext(track_item.clone()));
+                sender.input(AppMsg::PlayNext(index));
                 // Use the cloned popover to set a false visible
                 popover.set_visible(false);
             }

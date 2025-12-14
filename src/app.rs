@@ -55,7 +55,7 @@ pub enum AppMsg {
     GetPosition(f64),
     RepeatTrack,
     ChangeVolume(f64),
-    PlayNext(TrackItem),
+    PlayNext(usize),
 }
 
 #[derive(Debug)]
@@ -418,9 +418,10 @@ impl Component for AppModel {
                 let player_state = PLAYER_STATE.lock().unwrap();
                 get_position(self, &player_state, position);
             }
-            AppMsg::PlayNext(track_item) => {
+            AppMsg::PlayNext(index) => {
                 let mut player_state = PLAYER_STATE.lock().unwrap();
                 let next_index = player_state.current_track + 1;
+                let track_item = player_state.playlist[index].clone();
                 player_state.playlist.insert(next_index, track_item);
                 let toast = adw::Toast::builder()
                     .title("Added to Queue")
