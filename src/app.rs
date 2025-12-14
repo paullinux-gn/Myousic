@@ -374,7 +374,7 @@ impl Component for AppModel {
                     self.set_play_pause("media-playback-pause-symbolic".to_string());
                 }
                 self.set_currently_playing(!self.currently_playing);
-                toggle_play_pause(&mut player_state).unwrap();
+                if toggle_play_pause(&mut player_state).is_err() {}
             }
 
             AppMsg::TrackNext => {
