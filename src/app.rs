@@ -361,11 +361,9 @@ impl Component for AppModel {
             }
             AppMsg::TrackSelected(index) => {
                 let mut player_state = PLAYER_STATE.lock().unwrap();
-                if player_state.current_track != Some(index) {
-                    update_ui(self, &player_state.playlist[index]);
-                    player_state.current_track = Some(index);
-                    play_track(&mut player_state).unwrap();
-                }
+                update_ui(self, &player_state.playlist[index]);
+                player_state.current_track = index;
+                play_track(&mut player_state).unwrap();
             }
             AppMsg::TrackPlayPause => {
                 let mut player_state = PLAYER_STATE.lock().unwrap();
@@ -422,12 +420,8 @@ impl Component for AppModel {
             }
             AppMsg::PlayNext(track_item) => {
                 let mut player_state = PLAYER_STATE.lock().unwrap();
-                if let Some(current_index) = player_state.current_track {
-                    let next_index = current_index + 1;
-                    player_state.playlist.insert(next_index, track_item);
-                } else {
-                    player_state.playlist.insert(0, track_item);
-                }
+                let next_index = player_state.current_track + 1;
+                player_state.playlist.insert(next_index, track_item);
                 let toast = adw::Toast::builder()
                     .title("Added to Queue")
                     .timeout(2)
