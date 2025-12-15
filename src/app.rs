@@ -246,11 +246,13 @@ impl Component for AppModel {
                             gtk::ScrolledWindow {
                                 set_halign: gtk::Align::Fill,
                                 set_vexpand: true,
+                                set_hscrollbar_policy: gtk::PolicyType::Never,
+                                set_vscrollbar_policy: gtk::PolicyType::Automatic,
+                                set_propagate_natural_height: true,
                                 #[local_ref]
                                 tracks_view -> gtk::GridView {
-                                    set_margin_start: 10,
-                                    set_margin_end: 10,
                                     add_css_class: "track-list",
+                                    set_single_click_activate: true,
                                 },
                             }
                         },
