@@ -304,7 +304,7 @@ impl Component for AppModel {
             });
 
         gtk::glib::timeout_add_local(
-            Duration::from_millis(50),
+            Duration::from_millis(100),
             glib::clone!(
                 #[strong]
                 sender,
