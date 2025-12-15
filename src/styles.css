@@ -12,14 +12,6 @@
 .play-pause-button {
     min-width: 50px;
     min-height: 50px;
-    padding: 0px;
-    border-radius: 25px;
-    border: none;
-}
-
-.next-previous-button {
-    border-radius: 15px;
-    border: none;
 }
 
 .track-list {
