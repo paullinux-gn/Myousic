@@ -222,7 +222,21 @@ impl Component for AppModel {
                                 #[watch]
                                 set_icon_name: &model.volume_icon,
                                 add_css_class: "flat",
-                                set_popover: Some(&sound_popover)
+                                #[wrap(Some)]
+                                set_popover = &gtk::Popover {
+                                    set_size_request: (50, 150),
+                                    gtk::Scale {
+                                        set_orientation: gtk::Orientation::Vertical,
+                                        set_range: (0.0, 1.0),
+                                        #[watch]
+                                        set_value: model.volume_value,
+                                        set_inverted: true,
+                                        connect_change_value[sender] => move |_, _, value| {
+                                            sender.input(AppMsg::ChangeVolume(value));
+                                            gtk::glib::Propagation::Proceed
+                                        },
+                                    }
+                                }
                             }
                         }
                     },
@@ -259,21 +273,6 @@ impl Component for AppModel {
                     },
                 },
             },
-            #[name = "sound_popover"]
-            gtk::Popover {
-                set_size_request: (50, 150),
-                gtk::Scale {
-                    set_orientation: gtk::Orientation::Vertical,
-                    set_range: (0.0, 1.0),
-                    #[watch]
-                    set_value: model.volume_value,
-                    set_inverted: true,
-                    connect_change_value[sender] => move |_, _, value| {
-                            sender.input(AppMsg::ChangeVolume(value));
-                            gtk::glib::Propagation::Proceed
-                    },
-                }
-            }
         }
     }
 
