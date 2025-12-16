@@ -33,6 +33,7 @@ pub struct AppModel {
     play_pause: String,
     currently_playing: bool,
     cover: gtk::Image,
+    main_stack: gtk::Stack,
     pub position: f64,
     pub duration: f64,
     pub getting_position: bool,
@@ -87,14 +88,55 @@ impl Component for AppModel {
     adw::ApplicationWindow {
         set_default_width: 750,
         set_default_height: 600,
-        adw::OverlaySplitView
-        {
+        #[name = "main_stack"]
+        gtk::Stack {
+        set_transition_type: gtk::StackTransitionType::Crossfade,
+        add_child = &adw::ToolbarView {
+            add_top_bar = &adw::HeaderBar {
+                set_show_title: false,
+            },
+            adw::Clamp {
+                set_maximum_size: 450,
+                set_vexpand: true,
+                set_valign: gtk::Align::Fill,
+                adw::StatusPage {
+                    set_margin_start: 12,
+                    set_margin_end: 12,
+                    set_title: "Vinyl",
+                    set_description: Some("Simple Adwaita player, developed on relm4 and gst-rs"),
+                    gtk::Box {
+                        set_orientation: gtk::Orientation::Vertical,
+                        set_halign: gtk::Align::Center,
+                        set_homogeneous: true,
+                        set_spacing: 12,
+                        gtk::Button {
+                            // TODO: Add function this action
+                            set_label: "Restore playlist",
+                            add_css_class: "pill",
+                            add_css_class: "suggested-action",
+                        },
+                        gtk::Button {
+                            set_label: "Open Folder",
+                            add_css_class: "pill",
+                            connect_clicked => AppMsg::OpenRequest,
+                        },
+                        gtk::Button {
+                            // TODO: Add function this action
+                            set_label: "Add Song",
+                            add_css_class: "pill",
+                        }
+                    }
+                }
+            }
+        } -> {
+            set_name: "initial_view"
+        },
+        add_child = &adw::OverlaySplitView {
             #[wrap(Some)]
-            set_sidebar = &gtk::Box
-            {
+            set_sidebar = &gtk::Box {
                 set_size_request: (350, 500),
                 set_orientation: gtk::Orientation::Vertical,
-                adw::ToolbarView{
+                adw::ToolbarView {
                     add_top_bar = &adw::HeaderBar {
                         set_show_title: false,
                     },
@@ -179,8 +221,7 @@ impl Component for AppModel {
                             set_orientation: gtk::Orientation::Horizontal,
                             set_align: gtk::Align::Center,
                             set_margin_bottom: 24,
-                            gtk::Button
-                            {
+                            gtk::Button {
                                 set_margin_end: 16,
                                 set_align: gtk::Align::Center,
                                 #[watch]
@@ -188,16 +229,14 @@ impl Component for AppModel {
                                 add_css_class: "flat",
                                 connect_clicked => AppMsg::RepeatTrack,
                             },
-                            gtk::Button
-                            {
+                            gtk::Button {
                                 set_margin_end: 12,
                                 set_align: gtk::Align::Center,
                                 add_css_class: "circular",
                                 set_icon_name: "media-skip-backward-symbolic",
                                 connect_clicked => AppMsg::TrackPrevious
                             },
-                            gtk::Button
-                            {
+                            gtk::Button {
                                 set_align: gtk::Align::Center,
                                 add_css_class: "suggested-action",
                                 add_css_class: "circular",
@@ -207,16 +246,14 @@ impl Component for AppModel {
                                 connect_clicked => AppMsg::TrackPlayPause
 
                             },
-                            gtk::Button
-                            {
+                            gtk::Button {
                                 set_margin_start: 12,
                                 set_align: gtk::Align::Center,
                                 add_css_class: "circular",
                                 set_icon_name: "media-skip-forward-symbolic",
                                 connect_clicked => AppMsg::TrackNext
                             },
-                            gtk::MenuButton
-                            {
+                            gtk::MenuButton {
                                 set_margin_start: 16,
                                 set_align: gtk::Align::Center,
                                 #[watch]
@@ -248,14 +285,14 @@ impl Component for AppModel {
                 add_top_bar = &adw::HeaderBar {
                     set_show_title: false,
                     pack_start = &gtk::Button {
-                            set_icon_name: "folder-new-symbolic",
-                            set_halign: gtk::Align::Start,
-                            connect_clicked => AppMsg::OpenRequest,
-                        }
+                        set_icon_name: "folder-new-symbolic",
+                        set_halign: gtk::Align::Start,
+                        connect_clicked => AppMsg::OpenRequest,
+                    },
                 },
                 gtk::Box {
                     set_orientation: gtk::Orientation::Vertical,
-                    #[local_ref]
+                        #[local_ref]
                         toast_overlay -> adw::ToastOverlay {
                             gtk::ScrolledWindow {
                                 set_halign: gtk::Align::Fill,
@@ -272,6 +309,9 @@ impl Component for AppModel {
                         },
                     },
                 },
+            } -> {
+                    set_name: "main_view"
+                }
             },
         }
     }
@@ -331,6 +371,7 @@ impl Component for AppModel {
             play_pause: "media-playback-start-symbolic".to_string(),
             currently_playing: false,
             cover: gtk::Image::new(),
+            main_stack: gtk::Stack::new(),
             position: 0.0,
             duration: 100.0,
             getting_position: false,
@@ -341,6 +382,7 @@ impl Component for AppModel {
         };
         let toast_overlay = model.toaster.overlay_widget();
         let widgets = view_output!();
+        model.main_stack = widgets.main_stack.clone();
         model.cover = widgets.cover.clone();
 
         ComponentParts { model, widgets }
@@ -452,6 +494,8 @@ impl Component for AppModel {
                     self.toaster.add_toast(toast);
                 } else {
                     self.tracks.clear();
+
+                    self.main_stack.set_visible_child_name("main_view");
 
                     let mut state = PLAYER_STATE.lock().unwrap();
                     state.playlist = items.clone();
