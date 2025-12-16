@@ -3,6 +3,7 @@ use crate::app::AppMsg;
 use gtk::GestureClick;
 use gtk::gdk::Display;
 use gtk::gdk::Texture;
+use gtk::glib::SignalHandlerId;
 use gtk::prelude::*;
 use relm4::{gtk::glib, prelude::*, typed_view::grid::RelmGridItem};
 use std::path::PathBuf;
@@ -29,6 +30,7 @@ pub struct TrackWidgets {
     popover: gtk::Popover,
     menu_box: gtk::Box,
     play_next: gtk::Button,
+    click_handler: Option<SignalHandlerId>,
 }
 
 impl RelmGridItem for TrackItem {
@@ -122,6 +124,7 @@ impl RelmGridItem for TrackItem {
             popover,
             menu_box,
             play_next,
+            click_handler: None,
         };
 
         (root, widgets)
@@ -142,8 +145,12 @@ impl RelmGridItem for TrackItem {
         }
         widgets.image.set_pixel_size(40);
 
+        if let Some(id) = widgets.click_handler.take() {
+            widgets.button.disconnect(id);
+        }
+
         let index = widgets.grid_item.position() as usize;
-        widgets.button.connect_clicked(glib::clone!(
+        let handler_id = widgets.button.connect_clicked(glib::clone!(
             #[strong(rename_to = sender)]
             self.sender,
             move |_btn| {
@@ -151,7 +158,9 @@ impl RelmGridItem for TrackItem {
                 sender.input(AppMsg::TrackSelected(index))
             }
         ));
+        widgets.click_handler = Some(handler_id);
 
+        // FIXME: Incorrect trigger when there are a large number of objects
         widgets.play_next.connect_clicked(glib::clone!(
             #[strong(rename_to = sender)]
             self.sender,
