@@ -85,6 +85,7 @@ impl RelmGridItem for TrackItem {
                 },
                 #[name = "popover"]
                 gtk::Popover {
+                    add_css_class: "menu",
                     set_has_arrow: false,
                     #[name = "menu_box"]
                     gtk::Box {
