@@ -112,8 +112,7 @@ impl Component for AppModel {
                         gtk::Button {
                             // TODO: Add function this action
                             set_label: "Restore playlist",
-                            add_css_class: "pill",
-                            add_css_class: "suggested-action",
+                            set_css_classes: &["pill", "suggested-action"],
                         },
                         gtk::Button {
                             set_label: "Open Folder",
@@ -238,9 +237,7 @@ impl Component for AppModel {
                             },
                             gtk::Button {
                                 set_align: gtk::Align::Center,
-                                add_css_class: "suggested-action",
-                                add_css_class: "circular",
-                                add_css_class: "play-pause-button",
+                                set_css_classes: &["suggested-action", "circular", "play-pause-button"],
                                 #[watch]
                                 set_icon_name: &model.play_pause,
                                 connect_clicked => AppMsg::TrackPlayPause
