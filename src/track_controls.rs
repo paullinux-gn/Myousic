@@ -14,10 +14,12 @@ pub fn track_next_previous(
     player_state: &mut MutexGuard<'_, PlayerState>,
     next_previous: i32,
 ) {
-    if player_state.current_track as i32 - next_previous < player_state.playlist.len() as i32 {
-        let index_next_track = player_state.current_track as i32 - next_previous;
+    if let Some(index) = player_state.current_track
+        && index as i32 - next_previous < player_state.playlist.len() as i32
+    {
+        let index_next_track = index as i32 - next_previous;
         if index_next_track >= 0 {
-            player_state.current_track = index_next_track as usize;
+            player_state.current_track = Some(index_next_track as usize);
             let next_track = &player_state.playlist[index_next_track as usize];
             update_ui(model, next_track);
             play_track(player_state).unwrap();
@@ -40,8 +42,10 @@ pub fn tick(
             model.duration = duration.seconds() as f64;
 
             if model.position >= model.duration && model.duration > 0.0 {
-                if model.repeat_stage {
-                    let current_track = &player_state.playlist[player_state.current_track];
+                if let Some(current_index) = player_state.current_track
+                    && model.repeat_stage
+                {
+                    let current_track = &player_state.playlist[current_index];
                     update_ui(model, current_track);
                     play_track(player_state).unwrap();
                 } else {
