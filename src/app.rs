@@ -57,6 +57,7 @@ pub enum AppMsg {
     RepeatTrack,
     ChangeVolume(f64),
     PlayNext(usize),
+    ClearPlaylist,
 }
 
 #[derive(Debug)]
@@ -281,12 +282,47 @@ impl Component for AppModel {
             set_content = &adw::ToolbarView {
                 add_top_bar = &adw::HeaderBar {
                     set_show_title: false,
-                    pack_start = &gtk::Button {
-                        set_icon_name: "folder-new-symbolic",
+                    add_css_class: "menu",
+                    pack_start = &gtk::MenuButton {
+                        set_icon_name: "view-more-symbolic",
                         set_halign: gtk::Align::Start,
-                        connect_clicked => AppMsg::OpenRequest,
+                        #[wrap(Some)]
+                        set_popover = &gtk::Popover {
+                            add_css_class: "menu",
+                            gtk::Box {
+                                set_orientation: gtk::Orientation::Vertical,
+                                set_halign: gtk::Align::Fill,
+                                gtk::Button {
+                                    add_css_class: "flat",
+                                    connect_clicked => AppMsg::OpenRequest,
+                                    gtk::Label {
+                                        set_halign: gtk::Align::Start,
+                                        set_label: "Add Folder",
+                                        add_css_class: "small-title"
+                                    },
+                                },
+                                // TODO: Do function for this
+                                gtk::Button {
+                                    add_css_class: "flat",
+                                    gtk::Label {
+                                        set_halign: gtk::Align::Start,
+                                        set_label: "Add Song",
+                                        add_css_class: "small-title"
+                                    },
+                                },
+                                gtk::Button {
+                                    add_css_class: "flat",
+                                    connect_clicked => AppMsg::ClearPlaylist,
+                                    gtk::Label {
+                                        set_halign: gtk::Align::Start,
+                                        set_label: "Clear",
+                                        add_css_class: "small-title"
+                                       },
+                                    }
+                                },
+                            },
+                        },
                     },
-                },
                 gtk::Box {
                     set_orientation: gtk::Orientation::Vertical,
                         #[local_ref]
@@ -475,6 +511,10 @@ impl Component for AppModel {
                     self.toaster.add_toast(toast);
                 }
             }
+            AppMsg::ClearPlaylist => {
+                self.tracks.clear();
+                self.main_stack.set_visible_child_name("initial_view");
+            }
             AppMsg::Ignore => {}
         }
     }
@@ -494,12 +534,10 @@ impl Component for AppModel {
                         .build();
                     self.toaster.add_toast(toast);
                 } else {
-                    self.tracks.clear();
-
                     self.main_stack.set_visible_child_name("main_view");
 
                     let mut state = PLAYER_STATE.lock().unwrap();
-                    state.playlist = items.clone();
+                    state.playlist.extend(items.clone());
 
                     let number = items.len();
 
