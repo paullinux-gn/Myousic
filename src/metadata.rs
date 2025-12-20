@@ -1,9 +1,10 @@
+use gtk::gdk::Texture;
 use lofty::picture::PictureType;
 use lofty::prelude::*;
 use lofty::probe::Probe;
 use std::path::PathBuf;
 
-pub fn read_metadata(path: &PathBuf) -> (String, String, String, u64, Option<Vec<u8>>) {
+pub fn read_metadata(path: &PathBuf) -> (String, String, String, u64) {
     // This function attempts to extract metadata (title, artist, album, duration) from an audio file using `lofty`.
     // If tags are missing or unreadable, it falls back to default placeholder values.
     // The duration is formatted as MM:SS.
@@ -21,6 +22,20 @@ pub fn read_metadata(path: &PathBuf) -> (String, String, String, u64, Option<Vec
     let artist = tag.artist().as_deref().unwrap_or("None").to_string();
     let album = tag.album().as_deref().unwrap_or("None").to_string();
     let duration = tagged_file.properties().duration().as_secs();
+    (title, artist, album, duration)
+}
+
+pub fn make_texture(path: &PathBuf) -> Option<Texture> {
+    let tagged_file = Probe::open(path)
+        .expect("ERROR: Bad path provided!")
+        .read()
+        .expect("ERROR: Failed to read file!");
+
+    let tag = match tagged_file.primary_tag() {
+        Some(primary_tag) => primary_tag,
+        None => tagged_file.first_tag().expect("ERROR: No tags found!"),
+    };
+
     let cover_data = tag
         .pictures()
         .iter()
@@ -31,5 +46,9 @@ pub fn read_metadata(path: &PathBuf) -> (String, String, String, u64, Option<Vec
             )
         })
         .map(|pic| pic.data().to_vec());
-    (title, artist, album, duration, cover_data)
+
+    cover_data.as_ref().and_then(|icon_data| {
+        let bytes = gtk::glib::Bytes::from(&icon_data[..]);
+        gtk::gdk::Texture::from_bytes(&bytes).ok()
+    })
 }

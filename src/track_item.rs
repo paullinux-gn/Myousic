@@ -1,8 +1,8 @@
 use crate::AppModel;
 use crate::app::AppMsg;
+use crate::metadata::make_texture;
 use gtk::GestureClick;
 use gtk::gdk::Display;
-use gtk::gdk::Texture;
 use gtk::glib::SignalHandlerId;
 use gtk::prelude::*;
 use relm4::{gtk::glib, prelude::*, typed_view::grid::RelmGridItem};
@@ -15,7 +15,6 @@ pub struct TrackItem {
     pub album: String,
     pub title: String,
     pub duration: u64,
-    pub texture: Option<Texture>,
     pub sender: ComponentSender<AppModel>,
 }
 
@@ -138,8 +137,10 @@ impl RelmGridItem for TrackItem {
         let duration = format!("{:02}:{:02}", &self.duration / 60, &self.duration % 60);
         widgets.duration_label.set_label(&duration);
 
-        if let Some(texture) = &self.texture {
-            widgets.image.set_paintable(Some(texture));
+        let texture = make_texture(&self.path);
+
+        if let Some(texture) = texture {
+            widgets.image.set_paintable(Some(&texture));
             widgets.image.set_overflow(gtk::Overflow::Hidden);
         } else {
             widgets

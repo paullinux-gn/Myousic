@@ -12,6 +12,7 @@ use std::time::Duration;
 
 use crate::audio::audio_backend::*;
 use crate::audio::player_state::*;
+use crate::metadata::make_texture;
 use crate::open_files::open_files;
 use crate::track_controls::*;
 use crate::track_item::TrackItem;
@@ -72,8 +73,9 @@ pub fn update_ui(model: &mut AppModel, track: &TrackItem) {
     model.set_duration(track.duration as f64);
     model.set_currently_playing(true);
     model.set_play_pause("media-playback-pause-symbolic".to_string());
-    if let Some(texture) = &track.texture {
-        model.cover.set_paintable(Some(texture));
+    let texture = make_texture(&track.path);
+    if let Some(texture) = texture {
+        model.cover.set_paintable(Some(&texture));
     } else {
         model.cover.set_icon_name(Some("audio-x-generic-symbolic"));
     }
