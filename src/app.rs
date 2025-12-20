@@ -546,16 +546,18 @@ impl Component for AppModel {
 
                     let number = items.len();
 
+                    if self.tracks.is_empty() {
+                        state.current_track = Some(0);
+                        update_ui(self, &state.playlist[0]);
+                        initial_track(&mut state).unwrap();
+                        self.set_position(0.0);
+                        self.set_play_pause("media-playback-start-symbolic".to_string());
+                        self.set_currently_playing(false);
+                    }
+
                     for item in items.iter() {
                         self.tracks.append(item.clone());
                     }
-
-                    state.current_track = Some(0);
-                    update_ui(self, &state.playlist[0]);
-                    initial_track(&mut state).unwrap();
-                    self.set_position(0.0);
-                    self.set_play_pause("media-playback-start-symbolic".to_string());
-                    self.set_currently_playing(false);
 
                     let toast = adw::Toast::builder()
                         .title(format!("Added {} tracks", number))
