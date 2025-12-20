@@ -14,7 +14,7 @@ pub struct TrackItem {
     pub artist: String,
     pub album: String,
     pub title: String,
-    pub duration: String,
+    pub duration: u64,
     pub texture: Option<Texture>,
     pub sender: ComponentSender<AppModel>,
 }
@@ -135,7 +135,8 @@ impl RelmGridItem for TrackItem {
     fn bind(&mut self, widgets: &mut TrackWidgets, _root: &mut gtk::Box) {
         widgets.title_label.set_label(&self.title);
         widgets.artist_label.set_label(&self.artist);
-        widgets.duration_label.set_label(&self.duration);
+        let duration = format!("{:02}:{:02}", &self.duration / 60, &self.duration % 60);
+        widgets.duration_label.set_label(&duration);
 
         if let Some(texture) = &self.texture {
             widgets.image.set_paintable(Some(texture));

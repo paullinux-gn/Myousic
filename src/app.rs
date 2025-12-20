@@ -69,6 +69,7 @@ pub fn update_ui(model: &mut AppModel, track: &TrackItem) {
     model.set_label_title(track.title.to_string());
     model.set_label_artist(track.artist.to_string());
     model.set_label_album(track.album.to_string());
+    model.set_duration(track.duration as f64);
     model.set_currently_playing(true);
     model.set_play_pause("media-playback-pause-symbolic".to_string());
     if let Some(texture) = &track.texture {
@@ -550,6 +551,7 @@ impl Component for AppModel {
                     state.current_track = Some(0);
                     update_ui(self, &state.playlist[0]);
                     initial_track(&mut state).unwrap();
+                    self.set_position(0.0);
                     self.set_play_pause("media-playback-start-symbolic".to_string());
                     self.set_currently_playing(false);
 
