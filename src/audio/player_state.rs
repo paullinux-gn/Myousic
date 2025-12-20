@@ -12,6 +12,13 @@ impl PlayerState {
     pub fn is_playing(&self) -> bool {
         self.playbin.current_state() == gst::State::Playing
     }
+
+    pub fn clear(&mut self) {
+        self.playbin.set_state(gst::State::Null).unwrap();
+        self.playbin = gst::ElementFactory::make("playbin").build().unwrap();
+        self.playlist = Default::default();
+        self.current_track = Default::default()
+    }
 }
 
 pub fn create_state(playlist: Vec<TrackItem>) -> Arc<Mutex<PlayerState>> {
