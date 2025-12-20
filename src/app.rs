@@ -512,6 +512,8 @@ impl Component for AppModel {
                 }
             }
             AppMsg::ClearPlaylist => {
+                let mut player_state = PLAYER_STATE.lock().unwrap();
+                player_state.clear();
                 self.tracks.clear();
                 self.main_stack.set_visible_child_name("initial_view");
             }
@@ -544,6 +546,12 @@ impl Component for AppModel {
                     for item in items.iter() {
                         self.tracks.append(item.clone());
                     }
+
+                    state.current_track = Some(0);
+                    update_ui(self, &state.playlist[0]);
+                    initial_track(&mut state).unwrap();
+                    self.set_play_pause("media-playback-start-symbolic".to_string());
+                    self.set_currently_playing(false);
 
                     let toast = adw::Toast::builder()
                         .title(format!("Added {} tracks", number))
