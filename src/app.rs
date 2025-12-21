@@ -13,7 +13,7 @@ use std::time::Duration;
 use crate::audio::audio_backend::*;
 use crate::audio::player_state::*;
 use crate::metadata::make_texture;
-use crate::open_files::open_files;
+use crate::open_files::*;
 use crate::track_controls::*;
 use crate::track_item::TrackItem;
 
@@ -23,7 +23,9 @@ static PLAYER_STATE: Lazy<Arc<Mutex<PlayerState>>> = Lazy::new(|| create_state(V
 #[derive(Debug)]
 pub struct AppModel {
     #[tracker::no_eq]
-    open_dialog: Controller<OpenDialog>,
+    open_dialog_folder: Controller<OpenDialog>,
+    #[tracker::no_eq]
+    open_dialog_song: Controller<OpenDialog>,
     #[tracker::no_eq]
     tracks: TypedGridView<TrackItem, gtk::NoSelection>,
     #[tracker::no_eq]
@@ -48,6 +50,8 @@ pub struct AppModel {
 pub enum AppMsg {
     OpenRequest,
     OpenResponse(PathBuf),
+    OpenSong,
+    AddSong(PathBuf),
     Ignore,
     TrackSelected(usize),
     TrackPlayPause,
@@ -124,9 +128,9 @@ impl Component for AppModel {
                             connect_clicked => AppMsg::OpenRequest,
                         },
                         gtk::Button {
-                            // TODO: Add function this action
                             set_label: "Add Song",
                             add_css_class: "pill",
+                            connect_clicked => AppMsg::OpenSong,
                         }
                     }
                 }
@@ -304,9 +308,9 @@ impl Component for AppModel {
                                         add_css_class: "small-title"
                                     },
                                 },
-                                // TODO: Do function for this
                                 gtk::Button {
                                     add_css_class: "flat",
+                                    connect_clicked => AppMsg::OpenSong,
                                     gtk::Label {
                                         set_halign: gtk::Align::Start,
                                         set_label: "Add Song",
@@ -371,7 +375,7 @@ impl Component for AppModel {
 
         let tracks: TypedGridView<TrackItem, gtk::NoSelection> = TypedGridView::new();
 
-        let open_dialog = OpenDialog::builder()
+        let open_dialog_folder = OpenDialog::builder()
             .transient_for_native(&root)
             .launch(OpenDialogSettings {
                 folder_mode: true,
@@ -381,6 +385,33 @@ impl Component for AppModel {
                 OpenDialogResponse::Accept(path) => AppMsg::OpenResponse(path),
                 OpenDialogResponse::Cancel => AppMsg::Ignore,
             });
+
+        let open_dialog_song = {
+            let audio_filter = gtk::FileFilter::new();
+            audio_filter.set_name(Some("Audio Files"));
+
+            [
+                "audio/mpeg",
+                "audio/wav",
+                "audio/flac",
+                "audio/ogg",
+                "audio/aac",
+                "audio/x-m4a",
+            ]
+            .into_iter()
+            .for_each(|mime| audio_filter.add_mime_type(mime));
+
+            OpenDialog::builder()
+                .transient_for_native(&root)
+                .launch(OpenDialogSettings {
+                    filters: vec![audio_filter],
+                    ..Default::default()
+                })
+                .forward(sender.input_sender(), |response| match response {
+                    OpenDialogResponse::Accept(path) => AppMsg::AddSong(path),
+                    OpenDialogResponse::Cancel => AppMsg::Ignore,
+                })
+        };
 
         gtk::glib::timeout_add_local(
             Duration::from_millis(100),
@@ -397,7 +428,8 @@ impl Component for AppModel {
         let tracks_view = tracks.view.clone();
 
         let mut model = AppModel {
-            open_dialog,
+            open_dialog_folder,
+            open_dialog_song,
             tracks,
             toaster: Toaster::default(),
             tracker: 0,
@@ -428,17 +460,37 @@ impl Component for AppModel {
         self.reset();
         match msg {
             AppMsg::OpenRequest => {
-                self.open_dialog.emit(OpenDialogMsg::Open);
+                self.open_dialog_folder.emit(OpenDialogMsg::Open);
+            }
+            AppMsg::OpenSong => {
+                self.open_dialog_song.emit(OpenDialogMsg::Open);
             }
             AppMsg::OpenResponse(folder) => {
                 sender.oneshot_command(glib::clone!(
                     #[strong]
                     sender,
                     async move {
-                        let items = open_files(folder, sender).await;
+                        let items = open_folder(folder, sender).await;
                         CommandMsg::OpenFiles(items)
                     }
                 ));
+            }
+            AppMsg::AddSong(path) => {
+                let item = open_track(path, sender);
+                let mut state = PLAYER_STATE.lock().unwrap();
+                if self.tracks.is_empty() {
+                    state.playlist.push(item.clone());
+                    self.tracks.append(item);
+                    self.main_stack.set_visible_child_name("main_view");
+                } else {
+                    state.playlist.push(item.clone());
+                    self.tracks.append(item);
+                }
+                let toast = adw::Toast::builder()
+                    .title("Added Song".to_string())
+                    .timeout(2)
+                    .build();
+                self.toaster.add_toast(toast);
             }
             AppMsg::TrackSelected(index) => {
                 let mut player_state = PLAYER_STATE.lock().unwrap();

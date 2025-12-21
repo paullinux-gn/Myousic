@@ -6,7 +6,7 @@ use relm4::prelude::*;
 use std::path::PathBuf;
 use walkdir::WalkDir;
 
-pub async fn open_files(folder: PathBuf, sender: ComponentSender<AppModel>) -> Vec<TrackItem> {
+pub async fn open_folder(folder: PathBuf, sender: ComponentSender<AppModel>) -> Vec<TrackItem> {
     let audio_extensions = ["mp3", "flac", "wav", "ogg", "m4a", "opus"];
 
     let paths = tokio::task::spawn_blocking(move || {
@@ -47,4 +47,16 @@ pub async fn open_files(folder: PathBuf, sender: ComponentSender<AppModel>) -> V
                 })
                 .collect()
         })
+}
+
+pub fn open_track(path: PathBuf, sender: ComponentSender<AppModel>) -> TrackItem {
+    let (title, artist, album, duration) = read_metadata(&path);
+    TrackItem {
+        path,
+        title,
+        artist,
+        album,
+        duration,
+        sender,
+    }
 }
