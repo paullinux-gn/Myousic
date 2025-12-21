@@ -4,7 +4,7 @@ use std::sync::{Arc, Mutex};
 
 pub struct PlayerState {
     pub playlist: Vec<TrackItem>,
-    pub current_track: Option<usize>,
+    pub current_track: usize,
     pub playbin: gst::Element,
 }
 
@@ -24,7 +24,7 @@ impl PlayerState {
 pub fn create_state(playlist: Vec<TrackItem>) -> Arc<Mutex<PlayerState>> {
     Arc::new(Mutex::new(PlayerState {
         playlist,
-        current_track: None,
+        current_track: 0,
         playbin: gst::ElementFactory::make("playbin").build().unwrap(),
     }))
 }

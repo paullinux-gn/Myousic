@@ -481,6 +481,11 @@ impl Component for AppModel {
                 if self.tracks.is_empty() {
                     state.playlist.push(item.clone());
                     self.tracks.append(item);
+                    update_ui(self, &state.playlist[state.current_track]);
+                    initial_track(&mut state).unwrap();
+                    self.set_position(0.0);
+                    self.set_play_pause("media-playback-start-symbolic".to_string());
+                    self.set_currently_playing(false);
                     self.main_stack.set_visible_child_name("main_view");
                 } else {
                     state.playlist.push(item.clone());
@@ -494,9 +499,9 @@ impl Component for AppModel {
             }
             AppMsg::TrackSelected(index) => {
                 let mut player_state = PLAYER_STATE.lock().unwrap();
-                if player_state.current_track != Some(index) {
+                if player_state.current_track != index {
                     update_ui(self, &player_state.playlist[index]);
-                    player_state.current_track = Some(index);
+                    player_state.current_track = index;
                     play_track(&mut player_state).unwrap();
                 }
             }
@@ -555,16 +560,14 @@ impl Component for AppModel {
             }
             AppMsg::PlayNext(index) => {
                 let mut player_state = PLAYER_STATE.lock().unwrap();
-                if let Some(current_index) = player_state.current_track {
-                    let next_index = current_index + 1;
-                    let track_item = player_state.playlist[index].clone();
-                    player_state.playlist.insert(next_index, track_item);
-                    let toast = adw::Toast::builder()
-                        .title("Added to Queue")
-                        .timeout(2)
-                        .build();
-                    self.toaster.add_toast(toast);
-                }
+                let next_index = player_state.current_track + 1;
+                let track_item = player_state.playlist[index].clone();
+                player_state.playlist.insert(next_index, track_item);
+                let toast = adw::Toast::builder()
+                    .title("Added to Queue")
+                    .timeout(2)
+                    .build();
+                self.toaster.add_toast(toast);
             }
             AppMsg::ClearPlaylist => {
                 let mut player_state = PLAYER_STATE.lock().unwrap();
@@ -599,8 +602,7 @@ impl Component for AppModel {
                     let number = items.len();
 
                     if self.tracks.is_empty() {
-                        state.current_track = Some(0);
-                        update_ui(self, &state.playlist[0]);
+                        update_ui(self, &state.playlist[state.current_track]);
                         initial_track(&mut state).unwrap();
                         self.set_position(0.0);
                         self.set_play_pause("media-playback-start-symbolic".to_string());
