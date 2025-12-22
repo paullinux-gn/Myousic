@@ -36,7 +36,7 @@ pub struct AppModel {
     play_pause: &'static str,
     currently_playing: bool,
     cover: gtk::Image,
-    main_stack: gtk::Stack,
+    visible_main_stack_page: &'static str,
     pub position: f64,
     pub duration: f64,
     pub getting_position: bool,
@@ -99,6 +99,8 @@ impl Component for AppModel {
         #[name = "main_stack"]
         gtk::Stack {
         set_transition_type: gtk::StackTransitionType::Crossfade,
+        #[watch]
+        set_visible_child_name: model.visible_main_stack_page,
         add_child = &adw::ToolbarView {
             add_top_bar = &adw::HeaderBar {
                 set_show_title: false,
@@ -439,7 +441,7 @@ impl Component for AppModel {
             play_pause: "media-playback-start-symbolic",
             currently_playing: false,
             cover: gtk::Image::new(),
-            main_stack: gtk::Stack::new(),
+            visible_main_stack_page: "initial_view",
             position: 0.0,
             duration: 100.0,
             getting_position: false,
@@ -450,7 +452,6 @@ impl Component for AppModel {
         };
         let toast_overlay = model.toaster.overlay_widget();
         let widgets = view_output!();
-        model.main_stack = widgets.main_stack.clone();
         model.cover = widgets.cover.clone();
 
         ComponentParts { model, widgets }
@@ -486,7 +487,7 @@ impl Component for AppModel {
                     self.set_position(0.0);
                     self.set_play_pause("media-playback-start-symbolic");
                     self.set_currently_playing(false);
-                    self.main_stack.set_visible_child_name("main_view");
+                    self.set_visible_main_stack_page("main_view");
                 } else {
                     state.playlist.push(item.clone());
                     self.tracks.append(item);
@@ -573,7 +574,7 @@ impl Component for AppModel {
                 let mut player_state = PLAYER_STATE.lock().unwrap();
                 player_state.clear();
                 self.tracks.clear();
-                self.main_stack.set_visible_child_name("initial_view");
+                self.set_visible_main_stack_page("initial_view");
             }
             AppMsg::Ignore => {}
         }
@@ -594,7 +595,7 @@ impl Component for AppModel {
                         .build();
                     self.toaster.add_toast(toast);
                 } else {
-                    self.main_stack.set_visible_child_name("main_view");
+                    self.set_visible_main_stack_page("main_view");
 
                     let mut state = PLAYER_STATE.lock().unwrap();
                     state.playlist.extend(items.clone());
