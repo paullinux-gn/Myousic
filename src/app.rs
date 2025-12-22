@@ -33,7 +33,7 @@ pub struct AppModel {
     label_title: String,
     label_artist: String,
     label_album: String,
-    play_pause: String,
+    play_pause: &'static str,
     currently_playing: bool,
     cover: gtk::Image,
     main_stack: gtk::Stack,
@@ -41,9 +41,9 @@ pub struct AppModel {
     pub duration: f64,
     pub getting_position: bool,
     pub repeat_stage: bool,
-    repeat_icon: String,
+    repeat_icon: &'static str,
     volume_value: f64,
-    volume_icon: String,
+    volume_icon: &'static str,
 }
 
 #[derive(Debug)]
@@ -76,7 +76,7 @@ pub fn update_ui(model: &mut AppModel, track: &TrackItem) {
     model.set_label_album(track.album.to_string());
     model.set_duration(track.duration as f64);
     model.set_currently_playing(true);
-    model.set_play_pause("media-playback-pause-symbolic".to_string());
+    model.set_play_pause("media-playback-pause-symbolic");
     let texture = make_texture(&track.path);
     if let Some(texture) = texture {
         model.cover.set_paintable(Some(&texture));
@@ -436,7 +436,7 @@ impl Component for AppModel {
             label_album: "Album".to_string(),
             label_artist: "Artist".to_string(),
             label_title: "Title".to_string(),
-            play_pause: "media-playback-start-symbolic".to_string(),
+            play_pause: "media-playback-start-symbolic",
             currently_playing: false,
             cover: gtk::Image::new(),
             main_stack: gtk::Stack::new(),
@@ -444,9 +444,9 @@ impl Component for AppModel {
             duration: 100.0,
             getting_position: false,
             repeat_stage: false,
-            repeat_icon: "media-playlist-repeat-symbolic".to_string(),
+            repeat_icon: "media-playlist-repeat-symbolic",
             volume_value: 1.0,
-            volume_icon: "audio-volume-high-symbolic".to_string(),
+            volume_icon: "audio-volume-high-symbolic",
         };
         let toast_overlay = model.toaster.overlay_widget();
         let widgets = view_output!();
@@ -484,7 +484,7 @@ impl Component for AppModel {
                     update_ui(self, &state.playlist[state.current_track]);
                     initial_track(&mut state).unwrap();
                     self.set_position(0.0);
-                    self.set_play_pause("media-playback-start-symbolic".to_string());
+                    self.set_play_pause("media-playback-start-symbolic");
                     self.set_currently_playing(false);
                     self.main_stack.set_visible_child_name("main_view");
                 } else {
@@ -509,9 +509,9 @@ impl Component for AppModel {
                 let mut player_state = PLAYER_STATE.lock().unwrap();
 
                 if self.currently_playing {
-                    self.set_play_pause("media-playback-start-symbolic".to_string());
+                    self.set_play_pause("media-playback-start-symbolic");
                 } else {
-                    self.set_play_pause("media-playback-pause-symbolic".to_string());
+                    self.set_play_pause("media-playback-pause-symbolic");
                 }
                 self.set_currently_playing(!self.currently_playing);
                 if toggle_play_pause(&mut player_state).is_err() {}
@@ -528,9 +528,9 @@ impl Component for AppModel {
 
             AppMsg::RepeatTrack => {
                 if self.repeat_stage {
-                    self.set_repeat_icon("media-playlist-repeat-symbolic".to_string());
+                    self.set_repeat_icon("media-playlist-repeat-symbolic");
                 } else {
-                    self.set_repeat_icon("media-playlist-repeat-song-symbolic".to_string());
+                    self.set_repeat_icon("media-playlist-repeat-song-symbolic");
                 }
                 self.set_repeat_stage(!self.repeat_stage);
             }
@@ -545,13 +545,13 @@ impl Component for AppModel {
                     .playbin
                     .set_property("volume", self.volume_value);
                 if self.volume_value >= 0.8 {
-                    self.set_volume_icon("audio-volume-high-symbolic".to_string());
+                    self.set_volume_icon("audio-volume-high-symbolic");
                 } else if self.volume_value >= 0.5 && self.volume_value < 0.8 {
-                    self.set_volume_icon("audio-volume-medium-symbolic".to_string());
+                    self.set_volume_icon("audio-volume-medium-symbolic");
                 } else if self.volume_value > 0.0 && self.volume_value < 0.5 {
-                    self.set_volume_icon("audio-volume-low-symbolic".to_string());
+                    self.set_volume_icon("audio-volume-low-symbolic");
                 } else {
-                    self.set_volume_icon("audio-volume-muted-symbolic".to_string());
+                    self.set_volume_icon("audio-volume-muted-symbolic");
                 }
             }
             AppMsg::GetPosition(position) => {
@@ -605,7 +605,7 @@ impl Component for AppModel {
                         update_ui(self, &state.playlist[state.current_track]);
                         initial_track(&mut state).unwrap();
                         self.set_position(0.0);
-                        self.set_play_pause("media-playback-start-symbolic".to_string());
+                        self.set_play_pause("media-playback-start-symbolic");
                         self.set_currently_playing(false);
                     }
 
