@@ -4,7 +4,6 @@ use std::sync::MutexGuard;
 use crate::app::AppModel;
 use crate::app::AppMsg;
 use crate::app::update_ui;
-use crate::audio::audio_backend::play_track;
 use crate::audio::player_state::PlayerState;
 
 // Here the function gets i32 number -1 or 1, where -1 is the previous track, 1 is the next track
@@ -19,7 +18,7 @@ pub fn track_next_previous(
             player_state.current_track = index_next_track as usize;
             let next_track = &player_state.playlist[index_next_track as usize];
             update_ui(model, next_track);
-            play_track(player_state);
+            player_state.play_track();
         }
     }
 }
@@ -42,7 +41,7 @@ pub fn tick(
                 if model.repeat_stage {
                     let current_track = &player_state.playlist[player_state.current_track];
                     update_ui(model, current_track);
-                    play_track(player_state);
+                    player_state.play_track();
                 } else {
                     sender.input(AppMsg::TrackNext);
                 }

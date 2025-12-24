@@ -1,4 +1,5 @@
 use crate::track_item::TrackItem;
+use gst::glib;
 use gst::prelude::ElementExtManual;
 use gst_play::*;
 use std::sync::{Arc, Mutex};
@@ -18,6 +19,31 @@ impl PlayerState {
         self.player.stop();
         self.playlist = Default::default();
         self.current_track = Default::default()
+    }
+
+    pub fn play_track(&mut self) {
+        let uri = self.make_uri();
+        self.player.set_uri(Some(&uri));
+        self.player.play();
+    }
+
+    pub fn initial_track(&mut self) {
+        let uri = self.make_uri();
+        self.player.set_uri(Some(&uri));
+    }
+
+    pub fn toggle_play_pause(&mut self) {
+        if self.is_playing() {
+            self.player.pause();
+        } else {
+            self.player.play();
+        }
+    }
+
+    fn make_uri(&mut self) -> String {
+        let music_file = &self.playlist[self.current_track];
+        let path = &music_file.path;
+        glib::filename_to_uri(path, None).unwrap().to_string()
     }
 }
 

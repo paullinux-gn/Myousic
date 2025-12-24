@@ -10,7 +10,6 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use crate::audio::audio_backend::*;
 use crate::audio::player_state::*;
 use crate::metadata::make_texture;
 use crate::open_files::*;
@@ -138,7 +137,7 @@ impl Component for AppModel {
         } -> {
             set_name: "initial_view"
         },
-        
+
         #[watch]
         set_visible_child_name: model.visible_main_stack_page,
 
@@ -485,7 +484,7 @@ impl Component for AppModel {
                     state.playlist.push(item.clone());
                     self.tracks.append(item);
                     update_ui(self, &state.playlist[state.current_track]);
-                    initial_track(&mut state);
+                    state.initial_track();
                     self.set_position(0.0);
                     self.set_play_pause("media-playback-start-symbolic");
                     self.set_currently_playing(false);
@@ -505,7 +504,7 @@ impl Component for AppModel {
                 if player_state.current_track != index {
                     update_ui(self, &player_state.playlist[index]);
                     player_state.current_track = index;
-                    play_track(&mut player_state);
+                    player_state.play_track();
                 }
             }
             AppMsg::TrackPlayPause => {
@@ -517,7 +516,7 @@ impl Component for AppModel {
                     self.set_play_pause("media-playback-pause-symbolic");
                 }
                 self.set_currently_playing(!self.currently_playing);
-                toggle_play_pause(&mut player_state)
+                player_state.toggle_play_pause()
             }
 
             AppMsg::TrackNext => {
@@ -604,7 +603,7 @@ impl Component for AppModel {
 
                     if self.tracks.is_empty() {
                         update_ui(self, &state.playlist[state.current_track]);
-                        initial_track(&mut state);
+                        state.initial_track();
                         self.set_position(0.0);
                         self.set_play_pause("media-playback-start-symbolic");
                         self.set_currently_playing(false);
