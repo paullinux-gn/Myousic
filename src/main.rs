@@ -2,7 +2,6 @@ mod app;
 mod audio;
 mod metadata;
 mod open_files;
-mod track_controls;
 mod track_item;
 
 use app::AppModel;

@@ -1,7 +1,11 @@
+use crate::app::AppModel;
+use crate::app::AppMsg;
+use crate::app::update_ui;
 use crate::track_item::TrackItem;
 use gst::glib;
 use gst::prelude::ElementExtManual;
 use gst_play::*;
+use relm4::ComponentSender;
 use std::sync::{Arc, Mutex};
 
 pub struct PlayerState {
@@ -38,6 +42,49 @@ impl PlayerState {
         } else {
             self.player.play();
         }
+    }
+
+    pub fn track_next_previous(&mut self, model: &mut AppModel, next_previous: i32) {
+        if self.current_track as i32 - next_previous < self.playlist.len() as i32 {
+            let index_next_track = self.current_track as i32 - next_previous;
+            if index_next_track >= 0 {
+                self.current_track = index_next_track as usize;
+                let next_track = &self.playlist[index_next_track as usize];
+                update_ui(model, next_track);
+                self.play_track();
+            }
+        }
+    }
+
+    pub fn tick(&mut self, model: &mut AppModel, sender: &ComponentSender<AppModel>) {
+        if self.is_playing() {
+            if !model.getting_position
+                && let Some(position) = self.player.position()
+            {
+                model.position = position.seconds() as f64;
+            }
+            if let Some(duration) = self.player.duration() {
+                model.duration = duration.seconds() as f64;
+
+                if model.position >= model.duration && model.duration > 0.0 {
+                    if model.repeat_stage {
+                        let current_track = &self.playlist[self.current_track];
+                        update_ui(model, current_track);
+                        self.play_track();
+                    } else {
+                        sender.input(AppMsg::TrackNext);
+                    }
+                }
+            }
+        }
+    }
+
+    pub fn get_position(&self, model: &mut AppModel, position: f64) {
+        model.position = position;
+        let get_pos = gst::ClockTime::from_seconds(position as u64);
+
+        self.player.seek(get_pos);
+        model.getting_position = false;
     }
 
     fn make_uri(&mut self) -> String {

@@ -13,7 +13,6 @@ use std::time::Duration;
 use crate::audio::player_state::*;
 use crate::metadata::make_texture;
 use crate::open_files::*;
-use crate::track_controls::*;
 use crate::track_item::TrackItem;
 
 static PLAYER_STATE: Lazy<Arc<Mutex<PlayerState>>> = Lazy::new(|| create_state(Vec::new()));
@@ -32,10 +31,10 @@ pub struct AppModel {
     label_title: String,
     label_artist: String,
     label_album: String,
-    play_pause: &'static str,
-    currently_playing: bool,
+    pub play_pause: &'static str,
+    pub currently_playing: bool,
     cover: gtk::Image,
-    visible_main_stack_page: &'static str,
+    pub visible_main_stack_page: &'static str,
     pub position: f64,
     pub duration: f64,
     pub getting_position: bool,
@@ -521,11 +520,11 @@ impl Component for AppModel {
 
             AppMsg::TrackNext => {
                 let mut player_state = PLAYER_STATE.lock().unwrap();
-                track_next_previous(self, &mut player_state, -1);
+                player_state.track_next_previous(self, -1);
             }
             AppMsg::TrackPrevious => {
                 let mut player_state = PLAYER_STATE.lock().unwrap();
-                track_next_previous(self, &mut player_state, 1);
+                player_state.track_next_previous(self, 1);
             }
 
             AppMsg::RepeatTrack => {
@@ -538,7 +537,7 @@ impl Component for AppModel {
             }
             AppMsg::Tick => {
                 let mut player_state = PLAYER_STATE.lock().unwrap();
-                tick(self, &mut player_state, &sender);
+                player_state.tick(self, &sender);
             }
             AppMsg::ChangeVolume(value) => {
                 self.volume_value = value;
@@ -556,7 +555,7 @@ impl Component for AppModel {
             }
             AppMsg::GetPosition(position) => {
                 let player_state = PLAYER_STATE.lock().unwrap();
-                get_position(self, &player_state, position);
+                player_state.get_position(self, position);
             }
             AppMsg::PlayNext(index) => {
                 let mut player_state = PLAYER_STATE.lock().unwrap();
