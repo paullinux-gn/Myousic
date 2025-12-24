@@ -58,6 +58,6 @@ pub fn get_position(
     model.position = position;
     let get_pos = gst::ClockTime::from_seconds(position as u64);
 
-    let _ = player_state.player.seek(get_pos);
+    player_state.player.seek(get_pos);
     model.getting_position = false;
 }
