@@ -1,31 +1,29 @@
 use crate::audio::player_state::PlayerState;
 use anyhow;
-use gst::prelude::*;
+use gst::glib;
 
 pub fn play_track(state: &mut PlayerState) -> anyhow::Result<()> {
     let music_file = &state.playlist[state.current_track];
     let path = &music_file.path;
-    let uri = format!("file://{}", path.display());
-    state.playbin.set_state(gst::State::Null)?;
-    state.playbin.set_property("uri", &uri);
-    state.playbin.set_state(gst::State::Playing)?;
+    let uri = glib::filename_to_uri(path, None).unwrap().to_string();
+    state.player.set_uri(Some(&uri));
+    state.player.play();
     Ok(())
 }
 
 pub fn toggle_play_pause(state: &mut PlayerState) -> anyhow::Result<()> {
-    state.playbin.set_state(if state.is_playing() {
-        gst::State::Paused
+    if state.is_playing() {
+        state.player.pause();
     } else {
-        gst::State::Playing
-    })?;
+        state.player.play();
+    }
     Ok(())
 }
 
 pub fn initial_track(state: &mut PlayerState) -> anyhow::Result<()> {
     let music_file = &state.playlist[state.current_track];
     let path = &music_file.path;
-    let uri = format!("file://{}", path.display());
-    state.playbin.set_state(gst::State::Null)?;
-    state.playbin.set_property("uri", &uri);
+    let uri = glib::filename_to_uri(path, None).unwrap().to_string();
+    state.player.set_uri(Some(&uri));
     Ok(())
 }

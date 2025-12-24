@@ -1,4 +1,3 @@
-use gst::prelude::*;
 use relm4::ComponentSender;
 use std::sync::MutexGuard;
 
@@ -32,11 +31,11 @@ pub fn tick(
 ) {
     if player_state.is_playing() {
         if !model.getting_position
-            && let Some(position) = player_state.playbin.query_position::<gst::ClockTime>()
+            && let Some(position) = player_state.player.position()
         {
             model.position = position.seconds() as f64;
         }
-        if let Some(duration) = player_state.playbin.query_duration::<gst::ClockTime>() {
+        if let Some(duration) = player_state.player.duration() {
             model.duration = duration.seconds() as f64;
 
             if model.position >= model.duration && model.duration > 0.0 {
@@ -60,8 +59,6 @@ pub fn get_position(
     model.position = position;
     let get_pos = gst::ClockTime::from_seconds(position as u64);
 
-    let _ = player_state
-        .playbin
-        .seek_simple(gst::SeekFlags::FLUSH | gst::SeekFlags::KEY_UNIT, get_pos);
+    let _ = player_state.player.seek(get_pos);
     model.getting_position = false;
 }

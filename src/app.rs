@@ -542,9 +542,7 @@ impl Component for AppModel {
             AppMsg::ChangeVolume(value) => {
                 self.volume_value = value;
                 let player_state = PLAYER_STATE.lock().unwrap();
-                player_state
-                    .playbin
-                    .set_property("volume", self.volume_value);
+                player_state.player.set_volume(self.volume_value);
                 if self.volume_value >= 0.8 {
                     self.set_volume_icon("audio-volume-high-symbolic");
                 } else if self.volume_value >= 0.5 && self.volume_value < 0.8 {
