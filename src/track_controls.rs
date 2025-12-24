@@ -19,7 +19,7 @@ pub fn track_next_previous(
             player_state.current_track = index_next_track as usize;
             let next_track = &player_state.playlist[index_next_track as usize];
             update_ui(model, next_track);
-            play_track(player_state).unwrap();
+            play_track(player_state);
         }
     }
 }
@@ -42,7 +42,7 @@ pub fn tick(
                 if model.repeat_stage {
                     let current_track = &player_state.playlist[player_state.current_track];
                     update_ui(model, current_track);
-                    play_track(player_state).unwrap();
+                    play_track(player_state);
                 } else {
                     sender.input(AppMsg::TrackNext);
                 }

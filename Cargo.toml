@@ -64,11 +64,6 @@ version = "0.24.4"
 package = "once_cell"
 version =  "1.21.3"
 
-[dependencies.anyhow]
-package = "anyhow"
-version = "1.0.100"
-
-
 [profile.release]
 debug = true
 

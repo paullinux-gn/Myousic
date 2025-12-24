@@ -483,7 +483,7 @@ impl Component for AppModel {
                     state.playlist.push(item.clone());
                     self.tracks.append(item);
                     update_ui(self, &state.playlist[state.current_track]);
-                    initial_track(&mut state).unwrap();
+                    initial_track(&mut state);
                     self.set_position(0.0);
                     self.set_play_pause("media-playback-start-symbolic");
                     self.set_currently_playing(false);
@@ -503,7 +503,7 @@ impl Component for AppModel {
                 if player_state.current_track != index {
                     update_ui(self, &player_state.playlist[index]);
                     player_state.current_track = index;
-                    play_track(&mut player_state).unwrap();
+                    play_track(&mut player_state);
                 }
             }
             AppMsg::TrackPlayPause => {
@@ -515,7 +515,7 @@ impl Component for AppModel {
                     self.set_play_pause("media-playback-pause-symbolic");
                 }
                 self.set_currently_playing(!self.currently_playing);
-                if toggle_play_pause(&mut player_state).is_err() {}
+                toggle_play_pause(&mut player_state)
             }
 
             AppMsg::TrackNext => {
@@ -602,7 +602,7 @@ impl Component for AppModel {
 
                     if self.tracks.is_empty() {
                         update_ui(self, &state.playlist[state.current_track]);
-                        initial_track(&mut state).unwrap();
+                        initial_track(&mut state);
                         self.set_position(0.0);
                         self.set_play_pause("media-playback-start-symbolic");
                         self.set_currently_playing(false);
