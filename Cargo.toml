@@ -23,10 +23,6 @@ package = "relm4"
 version = "0.10.0"
 features = ["libadwaita", "gnome_47"] 
 
-[dependencies.rfd]
-package = "rfd"
-version = "0.16.0"
-
 [dependencies.relm4-components]
 package = "relm4-components"
 version = "0.10.0"
@@ -44,16 +40,8 @@ package = "tokio"
 version = "1.48.0"
 features = ["time"]
 
-[dependencies.lazy_static]
-package = "lazy_static"
-version = "1.5.0"
-
 [dependencies.gst]
 package = "gstreamer"
-version = "0.24.4"
-
-[dependencies.gst-audio]
-package = "gstreamer-audio"
 version = "0.24.4"
 
 [dependencies.gst-play]
