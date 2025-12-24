@@ -99,8 +99,6 @@ impl Component for AppModel {
         #[name = "main_stack"]
         gtk::Stack {
         set_transition_type: gtk::StackTransitionType::Crossfade,
-        #[watch]
-        set_visible_child_name: model.visible_main_stack_page,
         add_child = &adw::ToolbarView {
             add_top_bar = &adw::HeaderBar {
                 set_show_title: false,
@@ -140,6 +138,10 @@ impl Component for AppModel {
         } -> {
             set_name: "initial_view"
         },
+        
+        #[watch]
+        set_visible_child_name: model.visible_main_stack_page,
+
         add_child = &adw::OverlaySplitView {
             #[wrap(Some)]
             set_sidebar = &gtk::Box {
