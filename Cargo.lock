@@ -14,7 +14,6 @@ dependencies = [
  "rayon",
  "relm4",
  "relm4-components",
- "tokio",
  "tracker",
  "walkdir",
 ]

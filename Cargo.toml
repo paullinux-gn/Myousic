@@ -35,11 +35,6 @@ version = "0.10.3"
 package = "lofty"
 version = "0.22.4"
 
-[dependencies.tokio]
-package = "tokio"
-version = "1.48.0"
-features = ["time"]
-
 [dependencies.gst]
 package = "gstreamer"
 version = "0.24.4"
