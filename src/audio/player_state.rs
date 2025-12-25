@@ -1,4 +1,5 @@
 use crate::app::AppModel;
+use crate::app::AppModelWidgets;
 use crate::app::AppMsg;
 use crate::app::update_ui;
 use crate::track_item::TrackItem;
@@ -46,19 +47,29 @@ impl PlayerState {
         }
     }
 
-    pub fn track_next_previous(&mut self, model: &mut AppModel, next_previous: i32) {
+    pub fn track_next_previous(
+        &mut self,
+        model: &mut AppModel,
+        next_previous: i32,
+        widgets: &mut AppModelWidgets,
+    ) {
         if self.current_track as i32 - next_previous < self.playlist.len() as i32 {
             let index_next_track = self.current_track as i32 - next_previous;
             if index_next_track >= 0 {
                 self.current_track = index_next_track as usize;
                 let next_track = &self.playlist[index_next_track as usize];
-                update_ui(model, next_track);
+                update_ui(model, next_track, widgets);
                 self.play_track();
             }
         }
     }
 
-    pub fn tick(&mut self, model: &mut AppModel, sender: &ComponentSender<AppModel>) {
+    pub fn tick(
+        &mut self,
+        model: &mut AppModel,
+        sender: &ComponentSender<AppModel>,
+        widgets: &mut AppModelWidgets,
+    ) {
         if self.is_playing() {
             if !model.getting_position
                 && let Some(position) = self.player.position()
@@ -71,7 +82,7 @@ impl PlayerState {
                 if model.position >= model.duration && model.duration > 0.0 {
                     if model.repeat_stage {
                         let current_track = &self.playlist[self.current_track];
-                        update_ui(model, current_track);
+                        update_ui(model, current_track, widgets);
                         self.play_track();
                     } else {
                         sender.input(AppMsg::TrackNext);

@@ -32,9 +32,6 @@ pub struct AppModel {
     label_artist: String,
     label_album: String,
     pub play_pause: &'static str,
-    //FIXME: It's best not to use widgets in the AppModel
-    popover: gtk::Popover,
-    cover: gtk::Image,
     pub visible_main_stack_page: &'static str,
     pub position: f64,
     pub duration: f64,
@@ -69,7 +66,7 @@ pub enum CommandMsg {
     OpenFiles(Vec<TrackItem>),
 }
 
-pub fn update_ui(model: &mut AppModel, track: &TrackItem) {
+pub fn update_ui(model: &mut AppModel, track: &TrackItem, widgets: &mut AppModelWidgets) {
     model.set_label_title(track.title.to_string());
     model.set_label_artist(track.artist.to_string());
     model.set_label_album(track.album.to_string());
@@ -77,9 +74,11 @@ pub fn update_ui(model: &mut AppModel, track: &TrackItem) {
     model.set_play_pause("media-playback-pause-symbolic");
     let texture = make_texture(&track.path);
     if let Some(texture) = texture {
-        model.cover.set_paintable(Some(&texture));
+        widgets.cover.set_paintable(Some(&texture));
     } else {
-        model.cover.set_icon_name(Some("audio-x-generic-symbolic"));
+        widgets
+            .cover
+            .set_icon_name(Some("audio-x-generic-symbolic"));
     }
 }
 
@@ -428,7 +427,7 @@ impl Component for AppModel {
             ),
         );
 
-        let mut model = AppModel {
+        let model = AppModel {
             open_dialog_folder,
             open_dialog_song,
             tracks,
@@ -438,8 +437,6 @@ impl Component for AppModel {
             label_artist: "Artist".to_string(),
             label_title: "Title".to_string(),
             play_pause: "media-playback-start-symbolic",
-            popover: gtk::Popover::new(),
-            cover: gtk::Image::new(),
             visible_main_stack_page: "initial_view",
             position: 0.0,
             duration: 100.0,
@@ -452,22 +449,26 @@ impl Component for AppModel {
         let tracks_view = &model.tracks.view;
         let toast_overlay = model.toaster.overlay_widget();
         let widgets = view_output!();
-        model.cover = widgets.cover.clone();
-        model.popover = widgets.popover.clone();
-
         ComponentParts { model, widgets }
     }
 
-    fn update(&mut self, msg: AppMsg, sender: ComponentSender<Self>, _root: &Self::Root) {
+    fn update_with_view(
+        &mut self,
+        widgets: &mut Self::Widgets,
+        message: Self::Input,
+        sender: ComponentSender<Self>,
+        _root: &Self::Root,
+    ) {
         self.reset();
-        match msg {
+        self.update_view(widgets, sender.clone());
+        match message {
             AppMsg::OpenRequest => {
                 self.open_dialog_folder.emit(OpenDialogMsg::Open);
-                self.popover.set_visible(false);
+                widgets.popover.set_visible(false);
             }
             AppMsg::OpenSong => {
                 self.open_dialog_song.emit(OpenDialogMsg::Open);
-                self.popover.set_visible(false);
+                widgets.popover.set_visible(false);
             }
             AppMsg::OpenResponse(folder) => {
                 sender.oneshot_command(glib::clone!(
@@ -484,7 +485,7 @@ impl Component for AppModel {
                 let mut state = PLAYER_STATE.lock().unwrap();
                 state.playlist.push(item.clone());
                 if self.tracks.is_empty() {
-                    update_ui(self, &state.playlist[state.current_track]);
+                    update_ui(self, &state.playlist[state.current_track], widgets);
                     state.initial_track(self);
                     self.set_visible_main_stack_page("main_view");
                 }
@@ -498,7 +499,7 @@ impl Component for AppModel {
             AppMsg::TrackSelected(index) => {
                 let mut player_state = PLAYER_STATE.lock().unwrap();
                 if player_state.current_track != index {
-                    update_ui(self, &player_state.playlist[index]);
+                    update_ui(self, &player_state.playlist[index], widgets);
                     player_state.current_track = index;
                     player_state.play_track();
                 }
@@ -516,11 +517,11 @@ impl Component for AppModel {
 
             AppMsg::TrackNext => {
                 let mut player_state = PLAYER_STATE.lock().unwrap();
-                player_state.track_next_previous(self, -1);
+                player_state.track_next_previous(self, -1, widgets);
             }
             AppMsg::TrackPrevious => {
                 let mut player_state = PLAYER_STATE.lock().unwrap();
-                player_state.track_next_previous(self, 1);
+                player_state.track_next_previous(self, 1, widgets);
             }
 
             AppMsg::RepeatTrack => {
@@ -533,7 +534,7 @@ impl Component for AppModel {
             }
             AppMsg::Tick => {
                 let mut player_state = PLAYER_STATE.lock().unwrap();
-                player_state.tick(self, &sender);
+                player_state.tick(self, &sender, widgets);
             }
             AppMsg::ChangeVolume(value) => {
                 self.volume_value = value;
@@ -566,7 +567,7 @@ impl Component for AppModel {
             }
             AppMsg::ClearPlaylist => {
                 let mut player_state = PLAYER_STATE.lock().unwrap();
-                self.popover.set_visible(false);
+                widgets.popover.set_visible(false);
                 player_state.clear();
                 self.tracks.clear();
                 self.set_visible_main_stack_page("initial_view");
@@ -575,9 +576,10 @@ impl Component for AppModel {
         }
     }
 
-    fn update_cmd(
+    fn update_cmd_with_view(
         &mut self,
-        message: CommandMsg,
+        widgets: &mut Self::Widgets,
+        message: Self::CommandOutput,
         _sender: ComponentSender<Self>,
         _root: &Self::Root,
     ) {
@@ -598,7 +600,7 @@ impl Component for AppModel {
                     let number = items.len();
 
                     if self.tracks.is_empty() {
-                        update_ui(self, &state.playlist[state.current_track]);
+                        update_ui(self, &state.playlist[state.current_track], widgets);
                         state.initial_track(self);
                     }
 
