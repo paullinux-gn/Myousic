@@ -28,9 +28,6 @@ pub struct AppModel {
     tracks: TypedGridView<TrackItem, gtk::NoSelection>,
     #[tracker::no_eq]
     toaster: Toaster,
-    label_title: String,
-    label_artist: String,
-    label_album: String,
     pub play_pause: &'static str,
     pub visible_main_stack_page: &'static str,
     pub position: f64,
@@ -67,9 +64,9 @@ pub enum CommandMsg {
 }
 
 pub fn update_ui(model: &mut AppModel, track: &TrackItem, widgets: &mut AppModelWidgets) {
-    model.set_label_title(track.title.to_string());
-    model.set_label_artist(track.artist.to_string());
-    model.set_label_album(track.album.to_string());
+    widgets.title.set_label(&track.title);
+    widgets.artist.set_label(&track.artist);
+    widgets.album.set_label(&track.album);
     model.set_duration(track.duration as f64);
     model.set_play_pause("media-playback-pause-symbolic");
     let texture = make_texture(&track.path);
@@ -95,7 +92,7 @@ impl Component for AppModel {
             set_default_height: 600,
             #[local_ref]
             toast_overlay -> adw::ToastOverlay {
-                #[name = "main_stack"]
+                #[name(main_stack)]
                 gtk::Stack {
                 set_transition_type: gtk::StackTransitionType::Crossfade,
                 add_child = &adw::ToolbarView {
@@ -160,7 +157,7 @@ impl Component for AppModel {
                         set_vexpand: true,
                         set_margin_top: 32,
                         gtk::Box {
-                            #[name = "cover"]
+                            #[name(cover)]
                             gtk::Image {
                                 add_css_class: "song-cover",
                                 set_overflow: gtk::Overflow::Hidden,
@@ -178,20 +175,17 @@ impl Component for AppModel {
                             set_halign: gtk::Align::Fill,
                             set_valign: gtk::Align::End,
                             set_orientation: gtk::Orientation::Vertical,
+                            #[name(title)]
                             gtk::Label {
-                                #[watch]
-                                set_label: &model.label_title,
                                 add_css_class: "large-label",
                                 set_ellipsize: gtk::pango::EllipsizeMode::End,
                             },
+                            #[name(artist)]
                             gtk::Label {
-                                #[watch]
-                                set_label: &model.label_artist,
                                 set_ellipsize: gtk::pango::EllipsizeMode::End,
                             },
+                            #[name(album)]
                             gtk::Label {
-                                #[watch]
-                                set_label: &model.label_album,
                                 set_ellipsize: gtk::pango::EllipsizeMode::End,
                             },
                             gtk::Scale {
@@ -297,7 +291,7 @@ impl Component for AppModel {
                             set_icon_name: "view-more-symbolic",
                             set_halign: gtk::Align::Start,
                             #[wrap(Some)]
-                            #[name = "popover"]
+                            #[name(popover)]
                             set_popover = &gtk::Popover {
                                 add_css_class: "menu",
                                 gtk::Box {
@@ -433,9 +427,6 @@ impl Component for AppModel {
             tracks,
             toaster: Toaster::default(),
             tracker: 0,
-            label_album: "Album".to_string(),
-            label_artist: "Artist".to_string(),
-            label_title: "Title".to_string(),
             play_pause: "media-playback-start-symbolic",
             visible_main_stack_page: "initial_view",
             position: 0.0,
