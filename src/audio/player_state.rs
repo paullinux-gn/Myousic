@@ -31,9 +31,11 @@ impl PlayerState {
         self.player.play();
     }
 
-    pub fn initial_track(&mut self) {
+    pub fn initial_track(&mut self, model: &mut AppModel) {
         let uri = self.make_uri();
         self.player.set_uri(Some(&uri));
+        model.set_position(0.0);
+        model.set_play_pause("media-playback-start-symbolic");
     }
 
     pub fn toggle_play_pause(&mut self) {

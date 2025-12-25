@@ -483,18 +483,13 @@ impl Component for AppModel {
             AppMsg::AddSong(path) => {
                 let item = open_track(path, sender);
                 let mut state = PLAYER_STATE.lock().unwrap();
+                state.playlist.push(item.clone());
                 if self.tracks.is_empty() {
-                    state.playlist.push(item.clone());
-                    self.tracks.append(item);
                     update_ui(self, &state.playlist[state.current_track]);
-                    state.initial_track();
-                    self.set_position(0.0);
-                    self.set_play_pause("media-playback-start-symbolic");
+                    state.initial_track(self);
                     self.set_visible_main_stack_page("main_view");
-                } else {
-                    state.playlist.push(item.clone());
-                    self.tracks.append(item);
                 }
+                self.tracks.append(item);
                 let toast = adw::Toast::builder()
                     .title("Added Song".to_string())
                     .timeout(2)
@@ -605,9 +600,7 @@ impl Component for AppModel {
 
                     if self.tracks.is_empty() {
                         update_ui(self, &state.playlist[state.current_track]);
-                        state.initial_track();
-                        self.set_position(0.0);
-                        self.set_play_pause("media-playback-start-symbolic");
+                        state.initial_track(self);
                     }
 
                     for item in items.iter() {
