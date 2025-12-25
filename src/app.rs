@@ -33,6 +33,8 @@ pub struct AppModel {
     label_album: String,
     pub play_pause: &'static str,
     pub currently_playing: bool,
+    //FIXME: It's best not to use widgets in the AppModel
+    popover: gtk::Popover,
     cover: gtk::Image,
     pub visible_main_stack_page: &'static str,
     pub position: f64,
@@ -296,6 +298,7 @@ impl Component for AppModel {
                         set_icon_name: "view-more-symbolic",
                         set_halign: gtk::Align::Start,
                         #[wrap(Some)]
+                        #[name = "popover"]
                         set_popover = &gtk::Popover {
                             add_css_class: "menu",
                             gtk::Box {
@@ -440,6 +443,7 @@ impl Component for AppModel {
             label_title: "Title".to_string(),
             play_pause: "media-playback-start-symbolic",
             currently_playing: false,
+            popover: gtk::Popover::new(),
             cover: gtk::Image::new(),
             visible_main_stack_page: "initial_view",
             position: 0.0,
@@ -453,6 +457,7 @@ impl Component for AppModel {
         let toast_overlay = model.toaster.overlay_widget();
         let widgets = view_output!();
         model.cover = widgets.cover.clone();
+        model.popover = widgets.popover.clone();
 
         ComponentParts { model, widgets }
     }
@@ -462,9 +467,11 @@ impl Component for AppModel {
         match msg {
             AppMsg::OpenRequest => {
                 self.open_dialog_folder.emit(OpenDialogMsg::Open);
+                self.popover.set_visible(false);
             }
             AppMsg::OpenSong => {
                 self.open_dialog_song.emit(OpenDialogMsg::Open);
+                self.popover.set_visible(false);
             }
             AppMsg::OpenResponse(folder) => {
                 sender.oneshot_command(glib::clone!(
@@ -570,6 +577,7 @@ impl Component for AppModel {
             }
             AppMsg::ClearPlaylist => {
                 let mut player_state = PLAYER_STATE.lock().unwrap();
+                self.popover.set_visible(false);
                 player_state.clear();
                 self.tracks.clear();
                 self.set_visible_main_stack_page("initial_view");
