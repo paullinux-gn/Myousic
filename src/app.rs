@@ -32,7 +32,6 @@ pub struct AppModel {
     label_artist: String,
     label_album: String,
     pub play_pause: &'static str,
-    pub currently_playing: bool,
     //FIXME: It's best not to use widgets in the AppModel
     popover: gtk::Popover,
     cover: gtk::Image,
@@ -75,7 +74,6 @@ pub fn update_ui(model: &mut AppModel, track: &TrackItem) {
     model.set_label_artist(track.artist.to_string());
     model.set_label_album(track.album.to_string());
     model.set_duration(track.duration as f64);
-    model.set_currently_playing(true);
     model.set_play_pause("media-playback-pause-symbolic");
     let texture = make_texture(&track.path);
     if let Some(texture) = texture {
@@ -93,273 +91,273 @@ impl Component for AppModel {
     type CommandOutput = CommandMsg;
 
     view! {
-    adw::ApplicationWindow {
-        set_default_width: 750,
-        set_default_height: 600,
-        #[local_ref]
-        toast_overlay -> adw::ToastOverlay {
-            #[name = "main_stack"]
-            gtk::Stack {
-            set_transition_type: gtk::StackTransitionType::Crossfade,
-            add_child = &adw::ToolbarView {
-                add_top_bar = &adw::HeaderBar {
-                    set_show_title: false,
-                },
-                adw::Clamp {
-                    set_maximum_size: 450,
-                    set_vexpand: true,
-                    set_valign: gtk::Align::Fill,
-                    adw::StatusPage {
-                        set_margin_start: 12,
-                        set_margin_end: 12,
-                        set_title: "Vinyl",
-                        set_description: Some("Simple Adwaita player, developed on relm4 and gst-rs"),
-                        gtk::Box {
-                            set_orientation: gtk::Orientation::Vertical,
-                            set_halign: gtk::Align::Center,
-                            set_homogeneous: true,
-                            set_spacing: 12,
-                            gtk::Button {
-                                // TODO: Add function this action
-                                set_label: "Restore playlist",
-                                set_css_classes: &["pill", "suggested-action"],
-                            },
-                            gtk::Button {
-                                set_label: "Open Folder",
-                                add_css_class: "pill",
-                                connect_clicked => AppMsg::OpenRequest,
-                            },
-                            gtk::Button {
-                                set_label: "Add Song",
-                                add_css_class: "pill",
-                                connect_clicked => AppMsg::OpenSong,
-                            }
-                        }
-                    }
-                }
-            } -> {
-                set_name: "initial_view"
-            },
-
-            #[watch]
-            set_visible_child_name: model.visible_main_stack_page,
-
-            add_child = &adw::OverlaySplitView {
-                #[wrap(Some)]
-                set_sidebar = &gtk::Box {
-                    set_size_request: (350, 500),
-                    set_orientation: gtk::Orientation::Vertical,
-                    adw::ToolbarView {
-                        add_top_bar = &adw::HeaderBar {
-                            set_show_title: false,
-                        },
+        adw::ApplicationWindow {
+            set_default_width: 750,
+            set_default_height: 600,
+            #[local_ref]
+            toast_overlay -> adw::ToastOverlay {
+                #[name = "main_stack"]
+                gtk::Stack {
+                set_transition_type: gtk::StackTransitionType::Crossfade,
+                add_child = &adw::ToolbarView {
+                    add_top_bar = &adw::HeaderBar {
+                        set_show_title: false,
                     },
-
-                gtk::Box {
-                    set_orientation: gtk::Orientation::Vertical,
-                    set_valign: gtk::Align::Center,
-                    set_halign: gtk::Align::Fill,
-                    set_hexpand: true,
-                    set_vexpand: true,
-                    set_margin_top: 32,
-                    gtk::Box {
-                        #[name = "cover"]
-                        gtk::Image {
-                            add_css_class: "song-cover",
-                            set_overflow: gtk::Overflow::Hidden,
-                            set_hexpand: true,
-                            set_vexpand: true,
-                            set_halign: gtk::Align::Center,
-                            set_valign: gtk::Align::Center,
-                            set_pixel_size: 250,
-                            set_margin_all: 16
-                        }
-                    },
-
-                gtk::Overlay {
-                    gtk::Box {
-                        set_halign: gtk::Align::Fill,
-                        set_valign: gtk::Align::End,
-                        set_orientation: gtk::Orientation::Vertical,
-                        gtk::Label {
-                            #[watch]
-                            set_label: &model.label_title,
-                            add_css_class: "large-label",
-                            set_ellipsize: gtk::pango::EllipsizeMode::End,
-                        },
-                        gtk::Label {
-                            #[watch]
-                            set_label: &model.label_artist,
-                            set_ellipsize: gtk::pango::EllipsizeMode::End,
-                        },
-                        gtk::Label {
-                            #[watch]
-                            set_label: &model.label_album,
-                            set_ellipsize: gtk::pango::EllipsizeMode::End,
-                        },
-                        gtk::Scale {
-                            set_orientation: gtk::Orientation::Horizontal,
-                            set_margin_start: 24,
-                            set_margin_end: 24,
-                            set_margin_top: 24,
-                            #[watch]
-                            set_range: (0.0, model.duration),
-                            #[watch]
-                            set_value: model.position,
-                            // FIXME: Stop play track without reason
-                            // TODO: Seek to value after drag complete
-                            connect_change_value[sender] => move |_, _, value| {
-                                    sender.input(AppMsg::GetPosition(value));
-                                    gtk::glib::Propagation::Stop
-                            },
-                        },
-                        gtk::Box {
-                            set_orientation: gtk::Orientation::Horizontal,
-                            set_margin_bottom: 24,
-                            gtk::Label {
-                                set_margin_start: 24,
-                                #[watch]
-                                set_label: &format!("{:02}:{:02}", model.position as u32 / 60, model.position as u32  % 60),
-                            },
-                            gtk::Label {
-                                set_halign: gtk::Align::End,
-                                set_hexpand: true,
-                                set_margin_end: 24,
-                                #[watch]
-                                set_label: &format!("{:02}:{:02}", model.duration as u32 / 60, model.duration as u32  % 60),
-                            }
-                        },
-
-                        gtk::Box {
-                            set_orientation: gtk::Orientation::Horizontal,
-                            set_align: gtk::Align::Center,
-                            set_margin_bottom: 24,
-                            gtk::Button {
-                                set_margin_end: 16,
-                                set_align: gtk::Align::Center,
-                                #[watch]
-                                set_icon_name: &model.repeat_icon,
-                                add_css_class: "flat",
-                                connect_clicked => AppMsg::RepeatTrack,
-                            },
-                            gtk::Button {
-                                set_margin_end: 12,
-                                set_align: gtk::Align::Center,
-                                add_css_class: "circular",
-                                set_icon_name: "media-skip-backward-symbolic",
-                                connect_clicked => AppMsg::TrackPrevious
-                            },
-                            gtk::Button {
-                                set_align: gtk::Align::Center,
-                                set_css_classes: &["suggested-action", "circular", "play-pause-button"],
-                                #[watch]
-                                set_icon_name: &model.play_pause,
-                                connect_clicked => AppMsg::TrackPlayPause
-
-                            },
-                            gtk::Button {
-                                set_margin_start: 12,
-                                set_align: gtk::Align::Center,
-                                add_css_class: "circular",
-                                set_icon_name: "media-skip-forward-symbolic",
-                                connect_clicked => AppMsg::TrackNext
-                            },
-                            gtk::MenuButton {
-                                set_margin_start: 16,
-                                set_align: gtk::Align::Center,
-                                #[watch]
-                                set_icon_name: &model.volume_icon,
-                                add_css_class: "flat",
-                                #[wrap(Some)]
-                                set_popover = &gtk::Popover {
-                                    set_size_request: (50, 150),
-                                    gtk::Scale {
-                                        set_orientation: gtk::Orientation::Vertical,
-                                        set_range: (0.0, 1.0),
-                                        #[watch]
-                                        set_value: model.volume_value,
-                                        set_inverted: true,
-                                        connect_change_value[sender] => move |_, _, value| {
-                                            sender.input(AppMsg::ChangeVolume(value));
-                                            gtk::glib::Propagation::Proceed
-                                        },
-                                    }
+                    adw::Clamp {
+                        set_maximum_size: 450,
+                        set_vexpand: true,
+                        set_valign: gtk::Align::Fill,
+                        adw::StatusPage {
+                            set_margin_start: 12,
+                            set_margin_end: 12,
+                            set_title: "Vinyl",
+                            set_description: Some("Simple Adwaita player, developed on relm4 and gst-rs"),
+                            gtk::Box {
+                                set_orientation: gtk::Orientation::Vertical,
+                                set_halign: gtk::Align::Center,
+                                set_homogeneous: true,
+                                set_spacing: 12,
+                                gtk::Button {
+                                    // TODO: Add function this action
+                                    set_label: "Restore playlist",
+                                    set_css_classes: &["pill", "suggested-action"],
+                                },
+                                gtk::Button {
+                                    set_label: "Open Folder",
+                                    add_css_class: "pill",
+                                    connect_clicked => AppMsg::OpenRequest,
+                                },
+                                gtk::Button {
+                                    set_label: "Add Song",
+                                    add_css_class: "pill",
+                                    connect_clicked => AppMsg::OpenSong,
                                 }
                             }
                         }
+                    }
+                } -> {
+                    set_name: "initial_view"
+                },
+
+                #[watch]
+                set_visible_child_name: model.visible_main_stack_page,
+
+                add_child = &adw::OverlaySplitView {
+                    #[wrap(Some)]
+                    set_sidebar = &gtk::Box {
+                        set_size_request: (350, 500),
+                        set_orientation: gtk::Orientation::Vertical,
+                        adw::ToolbarView {
+                            add_top_bar = &adw::HeaderBar {
+                                set_show_title: false,
+                            },
+                        },
+
+                    gtk::Box {
+                        set_orientation: gtk::Orientation::Vertical,
+                        set_valign: gtk::Align::Center,
+                        set_halign: gtk::Align::Fill,
+                        set_hexpand: true,
+                        set_vexpand: true,
+                        set_margin_top: 32,
+                        gtk::Box {
+                            #[name = "cover"]
+                            gtk::Image {
+                                add_css_class: "song-cover",
+                                set_overflow: gtk::Overflow::Hidden,
+                                set_hexpand: true,
+                                set_vexpand: true,
+                                set_halign: gtk::Align::Center,
+                                set_valign: gtk::Align::Center,
+                                set_pixel_size: 250,
+                                set_margin_all: 16
+                            }
+                        },
+
+                    gtk::Overlay {
+                        gtk::Box {
+                            set_halign: gtk::Align::Fill,
+                            set_valign: gtk::Align::End,
+                            set_orientation: gtk::Orientation::Vertical,
+                            gtk::Label {
+                                #[watch]
+                                set_label: &model.label_title,
+                                add_css_class: "large-label",
+                                set_ellipsize: gtk::pango::EllipsizeMode::End,
+                            },
+                            gtk::Label {
+                                #[watch]
+                                set_label: &model.label_artist,
+                                set_ellipsize: gtk::pango::EllipsizeMode::End,
+                            },
+                            gtk::Label {
+                                #[watch]
+                                set_label: &model.label_album,
+                                set_ellipsize: gtk::pango::EllipsizeMode::End,
+                            },
+                            gtk::Scale {
+                                set_orientation: gtk::Orientation::Horizontal,
+                                set_margin_start: 24,
+                                set_margin_end: 24,
+                                set_margin_top: 24,
+                                #[watch]
+                                set_range: (0.0, model.duration),
+                                #[watch]
+                                set_value: model.position,
+                                // FIXME: Stop play track without reason
+                                // TODO: Seek to value after drag complete
+                                connect_change_value[sender] => move |_, _, value| {
+                                        sender.input(AppMsg::GetPosition(value));
+                                        gtk::glib::Propagation::Stop
+                                },
+                            },
+                            gtk::Box {
+                                set_orientation: gtk::Orientation::Horizontal,
+                                set_margin_bottom: 24,
+                                gtk::Label {
+                                    set_margin_start: 24,
+                                    #[watch]
+                                    set_label: &format!("{:02}:{:02}", model.position as u32 / 60, model.position as u32  % 60),
+                                },
+                                gtk::Label {
+                                    set_halign: gtk::Align::End,
+                                    set_hexpand: true,
+                                    set_margin_end: 24,
+                                    #[watch]
+                                    set_label: &format!("{:02}:{:02}", model.duration as u32 / 60, model.duration as u32  % 60),
+                                }
+                            },
+
+                            gtk::Box {
+                                set_orientation: gtk::Orientation::Horizontal,
+                                set_align: gtk::Align::Center,
+                                set_margin_bottom: 24,
+                                gtk::Button {
+                                    set_margin_end: 16,
+                                    set_align: gtk::Align::Center,
+                                    #[watch]
+                                    set_icon_name: &model.repeat_icon,
+                                    add_css_class: "flat",
+                                    connect_clicked => AppMsg::RepeatTrack,
+                                },
+                                gtk::Button {
+                                    set_margin_end: 12,
+                                    set_align: gtk::Align::Center,
+                                    add_css_class: "circular",
+                                    set_icon_name: "media-skip-backward-symbolic",
+                                    connect_clicked => AppMsg::TrackPrevious
+                                },
+                                gtk::Button {
+                                    set_align: gtk::Align::Center,
+                                    set_css_classes: &["suggested-action", "circular", "play-pause-button"],
+                                    #[watch]
+                                    set_icon_name: &model.play_pause,
+                                    connect_clicked => AppMsg::TrackPlayPause
+
+                                },
+                                gtk::Button {
+                                    set_margin_start: 12,
+                                    set_align: gtk::Align::Center,
+                                    add_css_class: "circular",
+                                    set_icon_name: "media-skip-forward-symbolic",
+                                    connect_clicked => AppMsg::TrackNext
+                                },
+                                gtk::MenuButton {
+                                    set_margin_start: 16,
+                                    set_align: gtk::Align::Center,
+                                    #[watch]
+                                    set_icon_name: &model.volume_icon,
+                                    add_css_class: "flat",
+                                    #[wrap(Some)]
+                                    set_popover = &gtk::Popover {
+                                        set_size_request: (50, 150),
+                                        gtk::Scale {
+                                            set_orientation: gtk::Orientation::Vertical,
+                                            set_range: (0.0, 1.0),
+                                            #[watch]
+                                            set_value: model.volume_value,
+                                            set_inverted: true,
+                                            connect_change_value[sender] => move |_, _, value| {
+                                                sender.input(AppMsg::ChangeVolume(value));
+                                                gtk::glib::Propagation::Proceed
+                                            },
+                                        }
+                                    }
+                                }
+                            }
+                        },
                     },
                 },
             },
-        },
-            #[wrap(Some)]
-            set_content = &adw::ToolbarView {
-                add_top_bar = &adw::HeaderBar {
-                    set_show_title: false,
-                    add_css_class: "menu",
-                    pack_start = &gtk::MenuButton {
-                        set_icon_name: "view-more-symbolic",
-                        set_halign: gtk::Align::Start,
-                        #[wrap(Some)]
-                        #[name = "popover"]
-                        set_popover = &gtk::Popover {
-                            add_css_class: "menu",
-                            gtk::Box {
-                                set_orientation: gtk::Orientation::Vertical,
-                                set_halign: gtk::Align::Fill,
-                                gtk::Button {
-                                    add_css_class: "flat",
-                                    connect_clicked => AppMsg::OpenRequest,
-                                    gtk::Label {
-                                        set_halign: gtk::Align::Start,
-                                        set_label: "Add Folder",
-                                        add_css_class: "small-title"
+                #[wrap(Some)]
+                set_content = &adw::ToolbarView {
+                    add_top_bar = &adw::HeaderBar {
+                        set_show_title: false,
+                        add_css_class: "menu",
+                        pack_start = &gtk::MenuButton {
+                            set_icon_name: "view-more-symbolic",
+                            set_halign: gtk::Align::Start,
+                            #[wrap(Some)]
+                            #[name = "popover"]
+                            set_popover = &gtk::Popover {
+                                add_css_class: "menu",
+                                gtk::Box {
+                                    set_orientation: gtk::Orientation::Vertical,
+                                    set_halign: gtk::Align::Fill,
+                                    gtk::Button {
+                                        add_css_class: "flat",
+                                        connect_clicked => AppMsg::OpenRequest,
+                                        gtk::Label {
+                                            set_halign: gtk::Align::Start,
+                                            set_label: "Add Folder",
+                                            add_css_class: "small-title"
+                                        },
                                     },
-                                },
-                                gtk::Button {
-                                    add_css_class: "flat",
-                                    connect_clicked => AppMsg::OpenSong,
-                                    gtk::Label {
-                                        set_halign: gtk::Align::Start,
-                                        set_label: "Add Song",
-                                        add_css_class: "small-title"
+                                    gtk::Button {
+                                        add_css_class: "flat",
+                                        connect_clicked => AppMsg::OpenSong,
+                                        gtk::Label {
+                                            set_halign: gtk::Align::Start,
+                                            set_label: "Add Song",
+                                            add_css_class: "small-title"
+                                        },
                                     },
-                                },
-                                gtk::Button {
-                                    add_css_class: "flat",
-                                    connect_clicked => AppMsg::ClearPlaylist,
-                                    gtk::Label {
-                                        set_halign: gtk::Align::Start,
-                                        set_label: "Clear",
-                                        add_css_class: "small-title"
-                                       },
-                                    }
+                                    gtk::Button {
+                                        add_css_class: "flat",
+                                        connect_clicked => AppMsg::ClearPlaylist,
+                                        gtk::Label {
+                                            set_halign: gtk::Align::Start,
+                                            set_label: "Clear",
+                                            add_css_class: "small-title"
+                                           },
+                                        }
+                                    },
                                 },
                             },
                         },
+                    gtk::Box {
+                        set_orientation: gtk::Orientation::Vertical,
+                            gtk::ScrolledWindow {
+                                set_halign: gtk::Align::Fill,
+                                set_vexpand: true,
+                                set_hscrollbar_policy: gtk::PolicyType::Never,
+                                set_vscrollbar_policy: gtk::PolicyType::Automatic,
+                                set_propagate_natural_height: true,
+                                #[local_ref]
+                                tracks_view -> gtk::GridView {
+                                    add_css_class: "track-list",
+                                    set_single_click_activate: true,
+                                },
+                            }
+                        },
                     },
-                gtk::Box {
-                    set_orientation: gtk::Orientation::Vertical,
-                        gtk::ScrolledWindow {
-                            set_halign: gtk::Align::Fill,
-                            set_vexpand: true,
-                            set_hscrollbar_policy: gtk::PolicyType::Never,
-                            set_vscrollbar_policy: gtk::PolicyType::Automatic,
-                            set_propagate_natural_height: true,
-                            #[local_ref]
-                            tracks_view -> gtk::GridView {
-                                add_css_class: "track-list",
-                                set_single_click_activate: true,
-                            },
-                        }
-                    },
+                } -> {
+                        set_name: "main_view"
+                    }
                 },
-            } -> {
-                    set_name: "main_view"
-                }
-            },
+            }
         }
     }
-}
 
     fn init(
         _: Self::Init,
@@ -442,7 +440,6 @@ impl Component for AppModel {
             label_artist: "Artist".to_string(),
             label_title: "Title".to_string(),
             play_pause: "media-playback-start-symbolic",
-            currently_playing: false,
             popover: gtk::Popover::new(),
             cover: gtk::Image::new(),
             visible_main_stack_page: "initial_view",
@@ -493,7 +490,6 @@ impl Component for AppModel {
                     state.initial_track();
                     self.set_position(0.0);
                     self.set_play_pause("media-playback-start-symbolic");
-                    self.set_currently_playing(false);
                     self.set_visible_main_stack_page("main_view");
                 } else {
                     state.playlist.push(item.clone());
@@ -516,12 +512,11 @@ impl Component for AppModel {
             AppMsg::TrackPlayPause => {
                 let mut player_state = PLAYER_STATE.lock().unwrap();
 
-                if self.currently_playing {
+                if player_state.is_playing() {
                     self.set_play_pause("media-playback-start-symbolic");
                 } else {
                     self.set_play_pause("media-playback-pause-symbolic");
                 }
-                self.set_currently_playing(!self.currently_playing);
                 player_state.toggle_play_pause()
             }
 
@@ -613,7 +608,6 @@ impl Component for AppModel {
                         state.initial_track();
                         self.set_position(0.0);
                         self.set_play_pause("media-playback-start-symbolic");
-                        self.set_currently_playing(false);
                     }
 
                     for item in items.iter() {
