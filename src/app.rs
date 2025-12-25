@@ -428,8 +428,6 @@ impl Component for AppModel {
             ),
         );
 
-        let tracks_view = tracks.view.clone();
-
         let mut model = AppModel {
             open_dialog_folder,
             open_dialog_song,
@@ -451,6 +449,7 @@ impl Component for AppModel {
             volume_value: 1.0,
             volume_icon: "audio-volume-high-symbolic",
         };
+        let tracks_view = &model.tracks.view;
         let toast_overlay = model.toaster.overlay_widget();
         let widgets = view_output!();
         model.cover = widgets.cover.clone();
