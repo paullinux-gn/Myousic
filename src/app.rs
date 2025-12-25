@@ -96,83 +96,85 @@ impl Component for AppModel {
     adw::ApplicationWindow {
         set_default_width: 750,
         set_default_height: 600,
-        #[name = "main_stack"]
-        gtk::Stack {
-        set_transition_type: gtk::StackTransitionType::Crossfade,
-        add_child = &adw::ToolbarView {
-            add_top_bar = &adw::HeaderBar {
-                set_show_title: false,
-            },
-            adw::Clamp {
-                set_maximum_size: 450,
-                set_vexpand: true,
-                set_valign: gtk::Align::Fill,
-                adw::StatusPage {
-                    set_margin_start: 12,
-                    set_margin_end: 12,
-                    set_title: "Vinyl",
-                    set_description: Some("Simple Adwaita player, developed on relm4 and gst-rs"),
-                    gtk::Box {
-                        set_orientation: gtk::Orientation::Vertical,
-                        set_halign: gtk::Align::Center,
-                        set_homogeneous: true,
-                        set_spacing: 12,
-                        gtk::Button {
-                            // TODO: Add function this action
-                            set_label: "Restore playlist",
-                            set_css_classes: &["pill", "suggested-action"],
-                        },
-                        gtk::Button {
-                            set_label: "Open Folder",
-                            add_css_class: "pill",
-                            connect_clicked => AppMsg::OpenRequest,
-                        },
-                        gtk::Button {
-                            set_label: "Add Song",
-                            add_css_class: "pill",
-                            connect_clicked => AppMsg::OpenSong,
+        #[local_ref]
+        toast_overlay -> adw::ToastOverlay {
+            #[name = "main_stack"]
+            gtk::Stack {
+            set_transition_type: gtk::StackTransitionType::Crossfade,
+            add_child = &adw::ToolbarView {
+                add_top_bar = &adw::HeaderBar {
+                    set_show_title: false,
+                },
+                adw::Clamp {
+                    set_maximum_size: 450,
+                    set_vexpand: true,
+                    set_valign: gtk::Align::Fill,
+                    adw::StatusPage {
+                        set_margin_start: 12,
+                        set_margin_end: 12,
+                        set_title: "Vinyl",
+                        set_description: Some("Simple Adwaita player, developed on relm4 and gst-rs"),
+                        gtk::Box {
+                            set_orientation: gtk::Orientation::Vertical,
+                            set_halign: gtk::Align::Center,
+                            set_homogeneous: true,
+                            set_spacing: 12,
+                            gtk::Button {
+                                // TODO: Add function this action
+                                set_label: "Restore playlist",
+                                set_css_classes: &["pill", "suggested-action"],
+                            },
+                            gtk::Button {
+                                set_label: "Open Folder",
+                                add_css_class: "pill",
+                                connect_clicked => AppMsg::OpenRequest,
+                            },
+                            gtk::Button {
+                                set_label: "Add Song",
+                                add_css_class: "pill",
+                                connect_clicked => AppMsg::OpenSong,
+                            }
                         }
                     }
                 }
-            }
-        } -> {
-            set_name: "initial_view"
-        },
+            } -> {
+                set_name: "initial_view"
+            },
 
-        #[watch]
-        set_visible_child_name: model.visible_main_stack_page,
+            #[watch]
+            set_visible_child_name: model.visible_main_stack_page,
 
-        add_child = &adw::OverlaySplitView {
-            #[wrap(Some)]
-            set_sidebar = &gtk::Box {
-                set_size_request: (350, 500),
-                set_orientation: gtk::Orientation::Vertical,
-                adw::ToolbarView {
-                    add_top_bar = &adw::HeaderBar {
-                        set_show_title: false,
+            add_child = &adw::OverlaySplitView {
+                #[wrap(Some)]
+                set_sidebar = &gtk::Box {
+                    set_size_request: (350, 500),
+                    set_orientation: gtk::Orientation::Vertical,
+                    adw::ToolbarView {
+                        add_top_bar = &adw::HeaderBar {
+                            set_show_title: false,
+                        },
                     },
-                },
 
-            gtk::Box {
-                set_orientation: gtk::Orientation::Vertical,
-                set_valign: gtk::Align::Center,
-                set_halign: gtk::Align::Fill,
-                set_hexpand: true,
-                set_vexpand: true,
-                set_margin_top: 32,
                 gtk::Box {
-                    #[name = "cover"]
-                    gtk::Image {
-                        add_css_class: "song-cover",
-                        set_overflow: gtk::Overflow::Hidden,
-                        set_hexpand: true,
-                        set_vexpand: true,
-                        set_halign: gtk::Align::Center,
-                        set_valign: gtk::Align::Center,
-                        set_pixel_size: 250,
-                        set_margin_all: 16
-                    }
-                },
+                    set_orientation: gtk::Orientation::Vertical,
+                    set_valign: gtk::Align::Center,
+                    set_halign: gtk::Align::Fill,
+                    set_hexpand: true,
+                    set_vexpand: true,
+                    set_margin_top: 32,
+                    gtk::Box {
+                        #[name = "cover"]
+                        gtk::Image {
+                            add_css_class: "song-cover",
+                            set_overflow: gtk::Overflow::Hidden,
+                            set_hexpand: true,
+                            set_vexpand: true,
+                            set_halign: gtk::Align::Center,
+                            set_valign: gtk::Align::Center,
+                            set_pixel_size: 250,
+                            set_margin_all: 16
+                        }
+                    },
 
                 gtk::Overlay {
                     gtk::Box {
@@ -337,21 +339,18 @@ impl Component for AppModel {
                     },
                 gtk::Box {
                     set_orientation: gtk::Orientation::Vertical,
-                        #[local_ref]
-                        toast_overlay -> adw::ToastOverlay {
-                            gtk::ScrolledWindow {
-                                set_halign: gtk::Align::Fill,
-                                set_vexpand: true,
-                                set_hscrollbar_policy: gtk::PolicyType::Never,
-                                set_vscrollbar_policy: gtk::PolicyType::Automatic,
-                                set_propagate_natural_height: true,
-                                #[local_ref]
-                                tracks_view -> gtk::GridView {
-                                    add_css_class: "track-list",
-                                    set_single_click_activate: true,
-                                },
-                            }
-                        },
+                        gtk::ScrolledWindow {
+                            set_halign: gtk::Align::Fill,
+                            set_vexpand: true,
+                            set_hscrollbar_policy: gtk::PolicyType::Never,
+                            set_vscrollbar_policy: gtk::PolicyType::Automatic,
+                            set_propagate_natural_height: true,
+                            #[local_ref]
+                            tracks_view -> gtk::GridView {
+                                add_css_class: "track-list",
+                                set_single_click_activate: true,
+                            },
+                        }
                     },
                 },
             } -> {
@@ -360,6 +359,7 @@ impl Component for AppModel {
             },
         }
     }
+}
 
     fn init(
         _: Self::Init,
