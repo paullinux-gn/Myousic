@@ -39,6 +39,7 @@ impl RelmGridItem for TrackItem {
     fn setup(item: &gtk::ListItem) -> (gtk::Box, TrackWidgets) {
         relm4::view! {
             item.set_activatable(false),
+            item.set_focusable(false),
             root = gtk::Box {
                 #[name = "button"]
                 gtk::Button {
