@@ -2,6 +2,7 @@ use gtk::gdk::Display;
 use gtk::prelude::*;
 use once_cell::sync::Lazy;
 use relm4::abstractions::Toaster;
+use relm4::actions::{RelmAction, RelmActionGroup};
 use relm4::prelude::*;
 use relm4::typed_view::grid::TypedGridView;
 use relm4::{ComponentParts, ComponentSender, adw, gtk::glib};
@@ -87,6 +88,7 @@ impl Component for AppModel {
     type CommandOutput = CommandMsg;
 
     view! {
+        #[name(main_window)]
         adw::ApplicationWindow {
             set_default_width: 750,
             set_default_height: 600,
@@ -288,44 +290,10 @@ impl Component for AppModel {
                         set_show_title: false,
                         add_css_class: "menu",
                         pack_start = &gtk::MenuButton {
-                            set_icon_name: "view-more-symbolic",
+                            set_icon_name: "open-menu-symbolic",
                             set_halign: gtk::Align::Start,
                             #[wrap(Some)]
-                            #[name(popover)]
-                            set_popover = &gtk::Popover {
-                                add_css_class: "menu",
-                                gtk::Box {
-                                    set_orientation: gtk::Orientation::Vertical,
-                                    set_halign: gtk::Align::Fill,
-                                    gtk::Button {
-                                        add_css_class: "flat",
-                                        connect_clicked => AppMsg::OpenRequest,
-                                        gtk::Label {
-                                            set_halign: gtk::Align::Start,
-                                            set_label: "Add Folder",
-                                            add_css_class: "small-title"
-                                        },
-                                    },
-                                    gtk::Button {
-                                        add_css_class: "flat",
-                                        connect_clicked => AppMsg::OpenSong,
-                                        gtk::Label {
-                                            set_halign: gtk::Align::Start,
-                                            set_label: "Add Song",
-                                            add_css_class: "small-title"
-                                        },
-                                    },
-                                    gtk::Button {
-                                        add_css_class: "flat",
-                                        connect_clicked => AppMsg::ClearPlaylist,
-                                        gtk::Label {
-                                            set_halign: gtk::Align::Start,
-                                            set_label: "Clear",
-                                            add_css_class: "small-title"
-                                           },
-                                        }
-                                    },
-                                },
+                                set_popover = &gtk::PopoverMenu::from_model(Some(&main_menu)),
                             },
                         },
                     gtk::Box {
@@ -349,6 +317,15 @@ impl Component for AppModel {
                     }
                 },
             }
+        }
+    }
+
+    menu! {
+        main_menu: {
+            custom: "main_menu",
+            "Add Folder" => ActionOpenRequest,
+            "Add Song" => ActionOpenSong,
+            "Clear" => ActionClearPlaylist,
         }
     }
 
@@ -440,6 +417,43 @@ impl Component for AppModel {
         let tracks_view = &model.tracks.view;
         let toast_overlay = model.toaster.overlay_widget();
         let widgets = view_output!();
+
+        let action_open_request: RelmAction<ActionOpenRequest> = {
+            RelmAction::new_stateless(glib::clone!(
+                #[strong]
+                sender,
+                move |_| {
+                    sender.input(AppMsg::OpenRequest);
+                }
+            ))
+        };
+
+        let action_open_song: RelmAction<ActionOpenSong> = {
+            RelmAction::new_stateless(glib::clone!(
+                #[strong]
+                sender,
+                move |_| {
+                    sender.input(AppMsg::OpenSong);
+                }
+            ))
+        };
+
+        let action_clear_playlist: RelmAction<ActionClearPlaylist> = {
+            RelmAction::new_stateless(glib::clone!(
+                #[strong]
+                sender,
+                move |_| {
+                    sender.input(AppMsg::ClearPlaylist);
+                }
+            ))
+        };
+
+        let mut actions_group = RelmActionGroup::<MainMenuActionGroup>::new();
+        actions_group.add_action(action_open_request);
+        actions_group.add_action(action_open_song);
+        actions_group.add_action(action_clear_playlist);
+        actions_group.register_for_widget(&widgets.main_window);
+
         ComponentParts { model, widgets }
     }
 
@@ -455,11 +469,9 @@ impl Component for AppModel {
         match message {
             AppMsg::OpenRequest => {
                 self.open_dialog_folder.emit(OpenDialogMsg::Open);
-                widgets.popover.set_visible(false);
             }
             AppMsg::OpenSong => {
                 self.open_dialog_song.emit(OpenDialogMsg::Open);
-                widgets.popover.set_visible(false);
             }
             AppMsg::OpenResponse(folder) => {
                 sender.oneshot_command(glib::clone!(
@@ -558,7 +570,6 @@ impl Component for AppModel {
             }
             AppMsg::ClearPlaylist => {
                 let mut player_state = PLAYER_STATE.lock().unwrap();
-                widgets.popover.set_visible(false);
                 player_state.clear();
                 self.tracks.clear();
                 self.set_visible_main_stack_page("initial_view");
@@ -609,3 +620,9 @@ impl Component for AppModel {
         }
     }
 }
+
+relm4::new_action_group!(MainMenuActionGroup, "main_menu_action_group");
+
+relm4::new_stateless_action!(ActionOpenRequest, MainMenuActionGroup, "open_request");
+relm4::new_stateless_action!(ActionOpenSong, MainMenuActionGroup, "open_song");
+relm4::new_stateless_action!(ActionClearPlaylist, MainMenuActionGroup, "clear_playlist");
