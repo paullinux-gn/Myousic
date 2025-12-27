@@ -1,8 +1,8 @@
 use gtk::gdk::Display;
 use gtk::prelude::*;
 use once_cell::sync::Lazy;
-use relm4::actions::{RelmAction, RelmActionGroup};
 use relm4::abstractions::Toaster;
+use relm4::actions::{RelmAction, RelmActionGroup};
 use relm4::prelude::*;
 use relm4::typed_view::grid::TypedGridView;
 use relm4::{ComponentParts, ComponentSender, adw, gtk::glib};
@@ -88,7 +88,8 @@ impl Component for AppModel {
     type CommandOutput = CommandMsg;
 
     view! {
-        main_window = adw::ApplicationWindow {
+        #[name(main_window)]
+        adw::ApplicationWindow {
             set_default_width: 750,
             set_default_height: 600,
             #[local_ref]
@@ -292,7 +293,7 @@ impl Component for AppModel {
                             set_icon_name: "open-menu-symbolic",
                             set_halign: gtk::Align::Start,
                             #[wrap(Some)]
-                                set_popover = &gtk::PopoverMenu::from_model(Some(&main_menu)), 
+                                set_popover = &gtk::PopoverMenu::from_model(Some(&main_menu)),
                             },
                         },
                     gtk::Box {
@@ -426,7 +427,7 @@ impl Component for AppModel {
                 }
             ))
         };
-        
+
         let action_open_song: RelmAction<ActionOpenSong> = {
             RelmAction::new_stateless(glib::clone!(
                 #[strong]
@@ -436,7 +437,7 @@ impl Component for AppModel {
                 }
             ))
         };
-        
+
         let action_clear_playlist: RelmAction<ActionClearPlaylist> = {
             RelmAction::new_stateless(glib::clone!(
                 #[strong]
