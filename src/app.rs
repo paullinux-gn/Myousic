@@ -57,6 +57,7 @@ pub enum AppMsg {
     ChangeVolume(f64),
     PlayNext(usize),
     ClearPlaylist,
+    Signal,
 }
 
 #[derive(Debug)]
@@ -69,6 +70,7 @@ pub fn update_ui(model: &mut AppModel, track: &TrackItem, widgets: &mut AppModel
     widgets.artist.set_label(&track.artist);
     widgets.album.set_label(&track.album);
     model.set_duration(track.duration as f64);
+    model.set_position(0.0);
     model.set_play_pause("media-playback-pause-symbolic");
     let texture = make_texture(&track.path);
     if let Some(texture) = texture {
@@ -398,7 +400,7 @@ impl Component for AppModel {
             ),
         );
 
-        let model = AppModel {
+        let mut model = AppModel {
             open_dialog_folder,
             open_dialog_song,
             tracks,
@@ -416,7 +418,9 @@ impl Component for AppModel {
         };
         let tracks_view = &model.tracks.view;
         let toast_overlay = model.toaster.overlay_widget();
-        let widgets = view_output!();
+        let mut widgets = view_output!();
+
+        model.update_with_view(&mut widgets, AppMsg::Signal, sender.clone(), &root);
 
         let action_open_request: RelmAction<ActionOpenRequest> = {
             RelmAction::new_stateless(glib::clone!(
@@ -468,12 +472,13 @@ impl Component for AppModel {
         self.update_view(widgets, sender.clone());
         let mut state = PLAYER_STATE.lock().unwrap();
         match message {
-            AppMsg::OpenRequest => {
-                self.open_dialog_folder.emit(OpenDialogMsg::Open);
-            }
-            AppMsg::OpenSong => {
-                self.open_dialog_song.emit(OpenDialogMsg::Open);
-            }
+            AppMsg::Signal => state.signal_handler(&sender),
+            AppMsg::OpenRequest => self.open_dialog_folder.emit(OpenDialogMsg::Open),
+            AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
+            AppMsg::GetPosition(position) => state.get_position(self, position),
+            AppMsg::TrackNext => state.track_next_previous(self, -1, widgets),
+            AppMsg::TrackPrevious => state.track_next_previous(self, 1, widgets),
+            AppMsg::Tick => state.tick(self),
             AppMsg::OpenResponse(folder) => {
                 sender.oneshot_command(glib::clone!(
                     #[strong]
@@ -514,14 +519,6 @@ impl Component for AppModel {
                 }
                 state.toggle_play_pause()
             }
-
-            AppMsg::TrackNext => {
-                state.track_next_previous(self, -1, widgets);
-            }
-            AppMsg::TrackPrevious => {
-                state.track_next_previous(self, 1, widgets);
-            }
-
             AppMsg::RepeatTrack => {
                 if self.repeat_stage {
                     self.set_repeat_icon("media-playlist-repeat-symbolic");
@@ -529,9 +526,6 @@ impl Component for AppModel {
                     self.set_repeat_icon("media-playlist-repeat-song-symbolic");
                 }
                 self.set_repeat_stage(!self.repeat_stage);
-            }
-            AppMsg::Tick => {
-                state.tick(self, &sender, widgets);
             }
             AppMsg::ChangeVolume(value) => {
                 self.volume_value = value;
@@ -545,9 +539,6 @@ impl Component for AppModel {
                 } else {
                     self.set_volume_icon("audio-volume-muted-symbolic");
                 }
-            }
-            AppMsg::GetPosition(position) => {
-                state.get_position(self, position);
             }
             AppMsg::PlayNext(index) => {
                 let next_index = state.current_track + 1;

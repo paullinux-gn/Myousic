@@ -64,12 +64,34 @@ impl PlayerState {
         }
     }
 
-    pub fn tick(
-        &mut self,
-        model: &mut AppModel,
-        sender: &ComponentSender<AppModel>,
-        widgets: &mut AppModelWidgets,
-    ) {
+    //TODO: Implement repeat track
+    pub fn signal_handler(&self, sender: &ComponentSender<AppModel>) {
+        glib::clone!(
+            #[strong(rename_to=player)]
+            self.player,
+            #[strong]
+            sender,
+            move || {
+                std::thread::spawn(move || {
+                    for msg in player.message_bus().iter_timed(gst::ClockTime::NONE) {
+                        match PlayMessage::parse(&msg) {
+                            Ok(PlayMessage::EndOfStream(_)) => {
+                                println!("EOS");
+                                sender.input(AppMsg::TrackNext);
+                            }
+                            Ok(PlayMessage::Error(_msg)) => {
+                                println!("Error");
+                            }
+                            Ok(_) => (),
+                            Err(_) => unreachable!(),
+                        }
+                    }
+                });
+            }
+        )();
+    }
+
+    pub fn tick(&mut self, model: &mut AppModel) {
         if self.is_playing() {
             if !model.getting_position
                 && let Some(position) = self.player.position()
@@ -78,16 +100,6 @@ impl PlayerState {
             }
             if let Some(duration) = self.player.duration() {
                 model.duration = duration.seconds() as f64;
-
-                if model.position >= model.duration && model.duration > 0.0 {
-                    if model.repeat_stage {
-                        let current_track = &self.playlist[self.current_track];
-                        update_ui(model, current_track, widgets);
-                        self.play_track();
-                    } else {
-                        sender.input(AppMsg::TrackNext);
-                    }
-                }
             }
         }
     }
