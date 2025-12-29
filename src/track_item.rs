@@ -138,6 +138,7 @@ impl RelmGridItem for TrackItem {
         let duration = format!("{:02}:{:02}", &self.duration / 60, &self.duration % 60);
         widgets.duration_label.set_label(&duration);
 
+        // FIXME: Blocking main thread
         let texture = make_texture(&self.path);
 
         if let Some(texture) = texture {

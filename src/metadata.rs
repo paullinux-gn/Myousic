@@ -25,6 +25,7 @@ pub fn read_metadata(path: &PathBuf) -> (String, String, String, u64) {
     (title, artist, album, duration)
 }
 
+// FIXME: Too slow function, not the best way to use cover from metadata
 pub fn make_texture(path: &PathBuf) -> Option<Texture> {
     let tagged_file = Probe::open(path)
         .expect("ERROR: Bad path provided!")
