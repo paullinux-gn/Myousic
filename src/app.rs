@@ -58,6 +58,7 @@ pub enum AppMsg {
     PlayNext(usize),
     ClearPlaylist,
     Signal,
+    RepeatOrNextTrack,
 }
 
 #[derive(Debug)]
@@ -479,6 +480,14 @@ impl Component for AppModel {
             AppMsg::TrackNext => state.track_next_previous(self, -1, widgets),
             AppMsg::TrackPrevious => state.track_next_previous(self, 1, widgets),
             AppMsg::Tick => state.tick(self),
+            AppMsg::RepeatOrNextTrack => {
+                if self.repeat_stage {
+                    self.set_position(0.0);
+                    state.play_track();
+                } else {
+                    sender.input(AppMsg::TrackNext);
+                }
+            }
             AppMsg::OpenResponse(folder) => {
                 sender.oneshot_command(glib::clone!(
                     #[strong]

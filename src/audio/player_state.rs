@@ -64,7 +64,6 @@ impl PlayerState {
         }
     }
 
-    //TODO: Implement repeat track
     pub fn signal_handler(&self, sender: &ComponentSender<AppModel>) {
         glib::clone!(
             #[strong(rename_to=player)]
@@ -74,10 +73,10 @@ impl PlayerState {
             move || {
                 std::thread::spawn(move || {
                     for msg in player.message_bus().iter_timed(gst::ClockTime::NONE) {
+                        println!("{:?}", msg);
                         match PlayMessage::parse(&msg) {
                             Ok(PlayMessage::EndOfStream(_)) => {
-                                println!("EOS");
-                                sender.input(AppMsg::TrackNext);
+                                sender.input(AppMsg::RepeatOrNextTrack);
                             }
                             Ok(PlayMessage::Error(_msg)) => {
                                 println!("Error");
