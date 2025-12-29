@@ -73,7 +73,6 @@ impl PlayerState {
             move || {
                 std::thread::spawn(move || {
                     for msg in player.message_bus().iter_timed(gst::ClockTime::NONE) {
-                        println!("{:?}", msg);
                         match PlayMessage::parse(&msg) {
                             Ok(PlayMessage::EndOfStream(_)) => {
                                 sender.input(AppMsg::RepeatOrNextTrack);
