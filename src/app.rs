@@ -59,6 +59,7 @@ pub enum AppMsg {
     ClearPlaylist,
     Signal,
     RepeatOrNextTrack,
+    PlayRepeatTrack,
 }
 
 #[derive(Debug)]
@@ -480,11 +481,14 @@ impl Component for AppModel {
             AppMsg::TrackNext => state.track_next_previous(self, -1, widgets),
             AppMsg::TrackPrevious => state.track_next_previous(self, 1, widgets),
             AppMsg::Tick => state.tick(self),
+            AppMsg::PlayRepeatTrack => state.play_track(),
             AppMsg::RepeatOrNextTrack => {
                 if self.repeat_stage {
-                    self.set_position(0.0);
-                    state.play_track();
+                    sender.input(AppMsg::PlayRepeatTrack);
                 } else {
+                    if state.current_track == state.playlist.len() - 1 {
+                        sender.input(AppMsg::TrackPlayPause);
+                    }
                     sender.input(AppMsg::TrackNext);
                 }
             }
