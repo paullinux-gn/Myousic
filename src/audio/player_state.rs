@@ -96,9 +96,6 @@ impl PlayerState {
             {
                 model.position = position.seconds() as f64;
             }
-            if let Some(duration) = self.player.duration() {
-                model.duration = duration.seconds() as f64;
-            }
         }
     }
 
