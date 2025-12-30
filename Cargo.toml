@@ -24,12 +24,12 @@ version = "2"
 
 [dependencies.relm4]
 package = "relm4"
-version = "0.10.0"
+version = "0.10.1"
 features = ["libadwaita", "gnome_47"] 
 
 [dependencies.relm4-components]
 package = "relm4-components"
-version = "0.10.0"
+version = "0.10.1"
 
 [dependencies.gtk]
 package = "gtk4"
