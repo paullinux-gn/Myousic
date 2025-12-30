@@ -11,7 +11,6 @@ dependencies = [
  "gstreamer-play",
  "gtk4",
  "lofty",
- "once_cell",
  "rayon",
  "relm4",
  "relm4-components",

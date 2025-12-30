@@ -92,10 +92,10 @@ impl PlayerState {
     pub fn tick(&mut self, model: &mut AppModel) {
         if self.is_playing()
             && !model.getting_position
-                && let Some(position) = self.player.position()
-            {
-                model.position = position.seconds() as f64;
-            }
+            && let Some(position) = self.player.position()
+        {
+            model.position = position.seconds() as f64;
+        }
     }
 
     pub fn get_position(&self, model: &mut AppModel, position: f64) {

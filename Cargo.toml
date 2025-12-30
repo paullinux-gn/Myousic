@@ -47,10 +47,6 @@ version = "0.24.4"
 package = "gstreamer-play"
 version = "0.24.4"
 
-[dependencies.once_cell]
-package = "once_cell"
-version =  "1.21.3"
-
 [profile.release]
 debug = true
 

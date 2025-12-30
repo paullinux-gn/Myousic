@@ -1,6 +1,5 @@
 use gtk::gdk::Display;
 use gtk::prelude::*;
-use once_cell::sync::Lazy;
 use relm4::abstractions::Toaster;
 use relm4::actions::{RelmAction, RelmActionGroup};
 use relm4::prelude::*;
@@ -8,6 +7,7 @@ use relm4::typed_view::grid::TypedGridView;
 use relm4::{ComponentParts, ComponentSender, adw, gtk::glib};
 use relm4_components::open_dialog::*;
 use std::path::PathBuf;
+use std::sync::LazyLock;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -16,7 +16,7 @@ use crate::metadata::make_texture;
 use crate::open_files::*;
 use crate::track_item::TrackItem;
 
-static PLAYER_STATE: Lazy<Arc<Mutex<PlayerState>>> = Lazy::new(|| create_state(Vec::new()));
+static PLAYER_STATE: LazyLock<Arc<Mutex<PlayerState>>> = LazyLock::new(|| create_state(Vec::new()));
 
 #[tracker::track]
 #[derive(Debug)]
