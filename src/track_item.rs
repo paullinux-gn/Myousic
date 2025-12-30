@@ -138,18 +138,39 @@ impl RelmGridItem for TrackItem {
         let duration = format!("{:02}:{:02}", &self.duration / 60, &self.duration % 60);
         widgets.duration_label.set_label(&duration);
 
-        // FIXME: Blocking main thread
-        let texture = make_texture(&self.path);
+        // FIXME: Too much CPU/RAM usage when there are a large number of objects
+        // TODO: Need implement cache
+        let (sender_async_channel, receiver) = async_channel::bounded(1);
 
-        if let Some(texture) = texture {
-            widgets.image.set_paintable(Some(&texture));
-            widgets.image.set_overflow(gtk::Overflow::Hidden);
-        } else {
-            widgets
-                .image
-                .set_icon_name(Some("audio-x-generic-symbolic"));
-        }
-        widgets.image.set_pixel_size(40);
+        glib::clone!(
+            #[strong(rename_to = path)]
+            self.path,
+            #[strong]
+            sender_async_channel,
+            move || {
+                relm4::spawn_blocking(move || {
+                    let texture = make_texture(&path);
+
+                    sender_async_channel.send_blocking(texture).unwrap();
+                });
+            }
+        )();
+
+        glib::spawn_future_local(glib::clone!(
+            #[weak(rename_to = image)]
+            widgets.image,
+            async move {
+                if let Ok(texture) = receiver.recv().await {
+                    if let Some(texture) = texture {
+                        image.set_paintable(Some(&texture));
+                        image.set_overflow(gtk::Overflow::Hidden);
+                    } else {
+                        image.set_icon_name(Some("audio-x-generic-symbolic"));
+                    }
+                    image.set_pixel_size(40);
+                }
+            }
+        ));
 
         let index = widgets.grid_item.position() as usize;
         let handler_id = widgets.button.connect_clicked(glib::clone!(

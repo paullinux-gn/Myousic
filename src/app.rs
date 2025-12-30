@@ -74,14 +74,37 @@ pub fn update_ui(model: &mut AppModel, track: &TrackItem, widgets: &mut AppModel
     model.set_duration(track.duration as f64);
     model.set_position(0.0);
     model.set_play_pause("media-playback-pause-symbolic");
-    let texture = make_texture(&track.path);
-    if let Some(texture) = texture {
-        widgets.cover.set_paintable(Some(&texture));
-    } else {
-        widgets
-            .cover
-            .set_icon_name(Some("audio-x-generic-symbolic"));
-    }
+    // FIXME: Too much CPU usage
+    // TODO: Need implement cache
+    let (sender_async_channel, receiver) = async_channel::bounded(1);
+
+    glib::clone!(
+        #[strong(rename_to = path)]
+        track.path,
+        #[strong]
+        sender_async_channel,
+        move || {
+            gtk::gio::spawn_blocking(move || {
+                let texture = make_texture(&path);
+
+                sender_async_channel.send_blocking(texture).unwrap();
+            });
+        }
+    )();
+
+    glib::spawn_future_local(glib::clone!(
+        #[weak(rename_to = cover)]
+        widgets.cover,
+        async move {
+            if let Ok(texture) = receiver.recv().await {
+                if let Some(texture) = texture {
+                    cover.set_paintable(Some(&texture));
+                } else {
+                    cover.set_icon_name(Some("audio-x-generic-symbolic"));
+                }
+            }
+        }
+    ));
 }
 
 #[relm4::component(pub)]
