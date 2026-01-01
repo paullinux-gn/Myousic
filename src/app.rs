@@ -60,51 +60,14 @@ pub enum AppMsg {
     Signal,
     RepeatOrNextTrack,
     PlayRepeatTrack,
+    UpdateMusicBox(usize),
+    UpdateUiInitialTrack(usize),
+    UpdateUiSimpleTrack(usize),
 }
 
 #[derive(Debug)]
 pub enum CommandMsg {
     OpenFiles(Vec<TrackItem>),
-}
-
-pub fn update_ui(model: &mut AppModel, track: &TrackItem, widgets: &mut AppModelWidgets) {
-    widgets.title.set_label(&track.title);
-    widgets.artist.set_label(&track.artist);
-    widgets.album.set_label(&track.album);
-    model.set_duration(track.duration as f64);
-    model.set_position(0.0);
-    model.set_play_pause("media-playback-pause-symbolic");
-    // FIXME: Too much CPU usage
-    // TODO: Need implement cache
-    let (sender_async_channel, receiver) = async_channel::bounded(1);
-
-    glib::clone!(
-        #[strong(rename_to = path)]
-        track.path,
-        #[strong]
-        sender_async_channel,
-        move || {
-            gtk::gio::spawn_blocking(move || {
-                let texture = make_texture(&path);
-
-                sender_async_channel.send_blocking(texture).unwrap();
-            });
-        }
-    )();
-
-    glib::spawn_future_local(glib::clone!(
-        #[weak(rename_to = cover)]
-        widgets.cover,
-        async move {
-            if let Ok(texture) = receiver.recv().await {
-                if let Some(texture) = texture {
-                    cover.set_paintable(Some(&texture));
-                } else {
-                    cover.set_icon_name(Some("audio-x-generic-symbolic"));
-                }
-            }
-        }
-    ));
 }
 
 #[relm4::component(pub)]
@@ -501,10 +464,56 @@ impl Component for AppModel {
             AppMsg::OpenRequest => self.open_dialog_folder.emit(OpenDialogMsg::Open),
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
             AppMsg::GetPosition(position) => state.get_position(self, position),
-            AppMsg::TrackNext => state.track_next_previous(self, -1, widgets),
-            AppMsg::TrackPrevious => state.track_next_previous(self, 1, widgets),
+            AppMsg::TrackNext => state.track_next_previous(-1, &sender),
+            AppMsg::TrackPrevious => state.track_next_previous(1, &sender),
             AppMsg::Tick => state.tick(self),
             AppMsg::PlayRepeatTrack => state.play_track(),
+            AppMsg::UpdateMusicBox(index) => {
+                widgets.title.set_label(&state.playlist[index].title);
+                widgets.artist.set_label(&state.playlist[index].artist);
+                widgets.album.set_label(&state.playlist[index].album);
+                self.set_duration(state.playlist[index].duration as f64);
+                self.set_position(0.0);
+                // FIXME: Too much CPU usage
+                // TODO: Need implement cache
+                let (sender_async_channel, receiver) = async_channel::bounded(1);
+
+                glib::clone!(
+                    #[strong(rename_to = path)]
+                    state.playlist[index].path,
+                    #[strong]
+                    sender_async_channel,
+                    move || {
+                        gtk::gio::spawn_blocking(move || {
+                            let texture = make_texture(&path);
+
+                            sender_async_channel.send_blocking(texture).unwrap();
+                        });
+                    }
+                )();
+
+                glib::spawn_future_local(glib::clone!(
+                    #[weak(rename_to = cover)]
+                    widgets.cover,
+                    async move {
+                        if let Ok(texture) = receiver.recv().await {
+                            if let Some(texture) = texture {
+                                cover.set_paintable(Some(&texture));
+                            } else {
+                                cover.set_icon_name(Some("audio-x-generic-symbolic"));
+                            }
+                        }
+                    }
+                ));
+            }
+            AppMsg::UpdateUiInitialTrack(index) => {
+                sender.input(AppMsg::UpdateMusicBox(index));
+                self.set_play_pause("media-playback-start-symbolic");
+            }
+            AppMsg::UpdateUiSimpleTrack(index) => {
+                sender.input(AppMsg::UpdateMusicBox(index));
+                self.set_play_pause("media-playback-pause-symbolic");
+            }
             AppMsg::RepeatOrNextTrack => {
                 if self.repeat_stage {
                     sender.input(AppMsg::PlayRepeatTrack);
@@ -526,11 +535,10 @@ impl Component for AppModel {
                 ));
             }
             AppMsg::AddSong(path) => {
-                let item = open_track(path, sender);
+                let item = open_track(path, sender.clone());
                 state.playlist.push(item.clone());
                 if self.tracks.is_empty() {
-                    update_ui(self, &state.playlist[state.current_track], widgets);
-                    state.initial_track(self);
+                    state.initial_track(&sender);
                     self.set_visible_main_stack_page("main_view");
                 }
                 self.tracks.append(item);
@@ -542,7 +550,7 @@ impl Component for AppModel {
             }
             AppMsg::TrackSelected(index) => {
                 if state.current_track != index {
-                    update_ui(self, &state.playlist[index], widgets);
+                    sender.input(AppMsg::UpdateUiSimpleTrack(index));
                     state.current_track = index;
                     state.play_track();
                 }
@@ -595,11 +603,10 @@ impl Component for AppModel {
         }
     }
 
-    fn update_cmd_with_view(
+    fn update_cmd(
         &mut self,
-        widgets: &mut Self::Widgets,
         message: Self::CommandOutput,
-        _sender: ComponentSender<Self>,
+        sender: ComponentSender<Self>,
         _root: &Self::Root,
     ) {
         match message {
@@ -619,8 +626,7 @@ impl Component for AppModel {
                     let number = items.len();
 
                     if self.tracks.is_empty() {
-                        update_ui(self, &state.playlist[state.current_track], widgets);
-                        state.initial_track(self);
+                        state.initial_track(&sender);
                     }
 
                     for item in items.iter() {

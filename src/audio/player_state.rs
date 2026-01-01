@@ -1,7 +1,5 @@
 use crate::app::AppModel;
-use crate::app::AppModelWidgets;
 use crate::app::AppMsg;
-use crate::app::update_ui;
 use crate::track_item::TrackItem;
 use gst::glib;
 use gst::prelude::ElementExtManual;
@@ -32,11 +30,10 @@ impl PlayerState {
         self.player.play();
     }
 
-    pub fn initial_track(&mut self, model: &mut AppModel) {
+    pub fn initial_track(&mut self, sender: &ComponentSender<AppModel>) {
         let uri = self.make_uri();
         self.player.set_uri(Some(&uri));
-        model.set_position(0.0);
-        model.set_play_pause("media-playback-start-symbolic");
+        sender.input(AppMsg::UpdateUiInitialTrack(self.current_track));
     }
 
     pub fn toggle_play_pause(&mut self) {
@@ -47,18 +44,13 @@ impl PlayerState {
         }
     }
 
-    pub fn track_next_previous(
-        &mut self,
-        model: &mut AppModel,
-        next_previous: i32,
-        widgets: &mut AppModelWidgets,
-    ) {
+    pub fn track_next_previous(&mut self, next_previous: i32, sender: &ComponentSender<AppModel>) {
         if self.current_track as i32 - next_previous < self.playlist.len() as i32 {
             let index_next_track = self.current_track as i32 - next_previous;
             if index_next_track >= 0 {
-                self.current_track = index_next_track as usize;
-                let next_track = &self.playlist[index_next_track as usize];
-                update_ui(model, next_track, widgets);
+                let index_next = index_next_track as usize;
+                self.current_track = index_next;
+                sender.input(AppMsg::UpdateUiSimpleTrack(index_next));
                 self.play_track();
             }
         }
