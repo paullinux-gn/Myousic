@@ -81,21 +81,9 @@ impl PlayerState {
         )();
     }
 
-    pub fn tick(&mut self, model: &mut AppModel) {
-        if self.is_playing()
-            && !model.getting_position
-            && let Some(position) = self.player.position()
-        {
-            model.position = position.seconds() as f64;
-        }
-    }
-
-    pub fn get_position(&self, model: &mut AppModel, position: f64) {
-        model.position = position;
+    pub fn get_position(&self, position: f64) {
         let get_pos = gst::ClockTime::from_seconds(position as u64);
-
         self.player.seek(get_pos);
-        model.getting_position = false;
     }
 
     fn make_uri(&mut self) -> String {

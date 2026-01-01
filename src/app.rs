@@ -463,10 +463,8 @@ impl Component for AppModel {
             AppMsg::Signal => state.signal_handler(&sender),
             AppMsg::OpenRequest => self.open_dialog_folder.emit(OpenDialogMsg::Open),
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
-            AppMsg::GetPosition(position) => state.get_position(self, position),
             AppMsg::TrackNext => state.track_next_previous(-1, &sender),
             AppMsg::TrackPrevious => state.track_next_previous(1, &sender),
-            AppMsg::Tick => state.tick(self),
             AppMsg::PlayRepeatTrack => state.play_track(),
             AppMsg::UpdateMusicBox(index) => {
                 widgets.title.set_label(&state.playlist[index].title);
@@ -523,6 +521,19 @@ impl Component for AppModel {
                     }
                     sender.input(AppMsg::TrackNext);
                 }
+            }
+            AppMsg::Tick => {
+                if state.is_playing()
+                    && !self.getting_position
+                    && let Some(position) = state.player.position()
+                {
+                    self.set_position(position.seconds() as f64);
+                }
+            }
+            AppMsg::GetPosition(position) => {
+                self.set_position(position);
+                state.get_position(position);
+                self.set_getting_position(false);
             }
             AppMsg::OpenResponse(folder) => {
                 sender.oneshot_command(glib::clone!(
