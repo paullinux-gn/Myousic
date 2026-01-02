@@ -2,13 +2,17 @@ use gtk::gdk::Texture;
 use lofty::picture::PictureType;
 use lofty::prelude::*;
 use lofty::probe::Probe;
+use relm4::ComponentSender;
 use std::path::PathBuf;
 
-pub fn read_metadata(path: &PathBuf) -> (String, String, String, u64) {
+use crate::app::AppModel;
+use crate::track_item::TrackItem;
+
+pub fn read_track_metadata(path: PathBuf, sender: ComponentSender<AppModel>) -> TrackItem {
     // This function attempts to extract metadata (title, artist, album, duration) from an audio file using `lofty`.
     // If tags are missing or unreadable, it falls back to default placeholder values.
     // The duration is formatted as MM:SS.
-    let tagged_file = Probe::open(path)
+    let tagged_file = Probe::open(&path)
         .expect("ERROR: Bad path provided!")
         .read()
         .expect("ERROR: Failed to read file!");
@@ -22,7 +26,15 @@ pub fn read_metadata(path: &PathBuf) -> (String, String, String, u64) {
     let artist = tag.artist().as_deref().unwrap_or("None").to_string();
     let album = tag.album().as_deref().unwrap_or("None").to_string();
     let duration = tagged_file.properties().duration().as_secs();
-    (title, artist, album, duration)
+
+    TrackItem {
+        path,
+        title,
+        artist,
+        album,
+        duration,
+        sender,
+    }
 }
 
 // FIXME: Too slow function, not the best way to use cover from metadata

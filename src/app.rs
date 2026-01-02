@@ -12,7 +12,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use crate::audio::player_state::*;
-use crate::metadata::make_texture;
+use crate::metadata::{make_texture, read_track_metadata};
 use crate::open_files::*;
 use crate::track_item::TrackItem;
 
@@ -546,7 +546,7 @@ impl Component for AppModel {
                 ));
             }
             AppMsg::AddSong(path) => {
-                let item = open_track(path, sender.clone());
+                let item = read_track_metadata(path, sender.clone());
                 state.playlist.push(item.clone());
                 if self.tracks.is_empty() {
                     state.initial_track(&sender);
