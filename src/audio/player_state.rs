@@ -58,24 +58,23 @@ impl PlayerState {
 
     pub fn signal_handler(&self, sender: &ComponentSender<AppModel>) {
         glib::clone!(
-            #[strong(rename_to=player)]
-            self.player,
+            #[strong(rename_to=bus)]
+            self.player.message_bus(),
             #[strong]
             sender,
             move || {
-                std::thread::spawn(move || {
-                    for msg in player.message_bus().iter_timed(gst::ClockTime::NONE) {
-                        match PlayMessage::parse(&msg) {
-                            Ok(PlayMessage::EndOfStream(_)) => {
-                                sender.input(AppMsg::RepeatOrNextTrack);
-                            }
-                            Ok(PlayMessage::Error(_msg)) => {
-                                println!("Error");
-                            }
-                            Ok(_) => (),
-                            Err(_) => unreachable!(),
+                bus.set_sync_handler(move |_bus, msg| {
+                    match PlayMessage::parse(msg) {
+                        Ok(PlayMessage::EndOfStream(_)) => {
+                            sender.input(AppMsg::RepeatOrNextTrack);
                         }
+                        Ok(PlayMessage::Error(_msg)) => {
+                            println!("Error");
+                        }
+                        Ok(_) => (),
+                        Err(_) => unreachable!(),
                     }
+                    gst::BusSyncReply::Drop
                 });
             }
         )();
