@@ -11,9 +11,9 @@ use std::path::PathBuf;
 #[derive(Debug, Clone)]
 pub struct TrackItem {
     pub path: PathBuf,
-    pub artist: String,
-    pub album: String,
-    pub title: String,
+    pub artist: Option<String>,
+    pub album: Option<String>,
+    pub title: Option<String>,
     pub duration: u64,
     pub sender: ComponentSender<AppModel>,
 }
@@ -133,8 +133,18 @@ impl RelmGridItem for TrackItem {
     }
 
     fn bind(&mut self, widgets: &mut TrackWidgets, _root: &mut gtk::Box) {
-        widgets.title_label.set_label(&self.title);
-        widgets.artist_label.set_label(&self.artist);
+        if let Some(title) = &self.title {
+            widgets.title_label.set_label(title);
+        } else {
+            widgets.title_label.set_label("Invalid Title");
+        }
+
+        if let Some(artist) = &self.artist {
+            widgets.artist_label.set_label(artist);
+        } else {
+            widgets.artist_label.set_label("Invalid Artist");
+        }
+
         let duration = format!("{:02}:{:02}", &self.duration / 60, &self.duration % 60);
         widgets.duration_label.set_label(&duration);
 

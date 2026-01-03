@@ -467,9 +467,24 @@ impl Component for AppModel {
             AppMsg::TrackPrevious => state.track_next_previous(1, &sender),
             AppMsg::PlayRepeatTrack => state.play_track(),
             AppMsg::UpdateMusicBox(index) => {
-                widgets.title.set_label(&state.playlist[index].title);
-                widgets.artist.set_label(&state.playlist[index].artist);
-                widgets.album.set_label(&state.playlist[index].album);
+                if let Some(title) = &state.playlist[index].title {
+                    widgets.title.set_label(title);
+                } else {
+                    widgets.title.set_label("Invalid Title");
+                }
+
+                if let Some(artist) = &state.playlist[index].artist {
+                    widgets.artist.set_label(artist);
+                } else {
+                    widgets.artist.set_label("Invalid Artist");
+                }
+
+                if let Some(album) = &state.playlist[index].album {
+                    widgets.album.set_label(album);
+                } else {
+                    widgets.album.set_label("Invalid Album");
+                }
+
                 self.set_duration(state.playlist[index].duration as f64);
                 self.set_position(0.0);
                 // FIXME: Too much CPU usage

@@ -1,7 +1,6 @@
 use gtk::gdk::Texture;
 use lofty::picture::PictureType;
 use lofty::prelude::*;
-use lofty::probe::Probe;
 use relm4::ComponentSender;
 use std::path::PathBuf;
 
@@ -9,23 +8,38 @@ use crate::app::AppModel;
 use crate::track_item::TrackItem;
 
 pub fn read_track_metadata(path: PathBuf, sender: ComponentSender<AppModel>) -> TrackItem {
-    // This function attempts to extract metadata (title, artist, album, duration) from an audio file using `lofty`.
-    // If tags are missing or unreadable, it falls back to default placeholder values.
-    // The duration is formatted as MM:SS.
-    let tagged_file = Probe::open(&path)
-        .expect("ERROR: Bad path provided!")
-        .read()
-        .expect("ERROR: Failed to read file!");
-
-    let tag = match tagged_file.primary_tag() {
-        Some(primary_tag) => primary_tag,
-        None => tagged_file.first_tag().expect("ERROR: No tags found!"),
+    let tagged_file = match lofty::read_from_path(&path) {
+        Ok(f) => f,
+        Err(_) => {
+            return TrackItem {
+                path,
+                artist: None,
+                title: None,
+                album: None,
+                duration: 0,
+                sender,
+            };
+        }
     };
 
-    let title = tag.title().as_deref().unwrap_or("None").to_string();
-    let artist = tag.artist().as_deref().unwrap_or("None").to_string();
-    let album = tag.album().as_deref().unwrap_or("None").to_string();
-    let duration = tagged_file.properties().duration().as_secs();
+    let mut artist = None;
+    let mut title = None;
+    let mut album = None;
+
+    if let Some(tag) = tagged_file.primary_tag() {
+        artist = tag.artist().map(|s| s.to_string());
+        title = tag.title().map(|s| s.to_string());
+        album = tag.album().map(|s| s.to_string());
+    } else {
+        for tag in tagged_file.tags() {
+            artist = tag.artist().map(|s| s.to_string());
+            title = tag.title().map(|s| s.to_string());
+            album = tag.album().map(|s| s.to_string());
+        }
+    }
+
+    let properties = lofty::prelude::AudioFile::properties(&tagged_file);
+    let duration = properties.duration().as_secs();
 
     TrackItem {
         path,
@@ -39,26 +53,43 @@ pub fn read_track_metadata(path: PathBuf, sender: ComponentSender<AppModel>) -> 
 
 // FIXME: Too slow function, not the best way to use cover from metadata
 pub fn make_texture(path: &PathBuf) -> Option<Texture> {
-    let tagged_file = Probe::open(path)
-        .expect("ERROR: Bad path provided!")
-        .read()
-        .expect("ERROR: Failed to read file!");
-
-    let tag = match tagged_file.primary_tag() {
-        Some(primary_tag) => primary_tag,
-        None => tagged_file.first_tag().expect("ERROR: No tags found!"),
+    let tagged_file = match lofty::read_from_path(path) {
+        Ok(f) => f,
+        Err(_) => {
+            return None;
+        }
     };
 
-    let cover_data = tag
-        .pictures()
-        .iter()
-        .find(|p| {
-            matches!(
-                p.pic_type(),
-                PictureType::CoverFront | PictureType::CoverBack | PictureType::Other
-            )
-        })
-        .map(|pic| pic.data().to_vec());
+    let mut cover_data: Option<Vec<u8>> = None;
+
+    if let Some(tag) = tagged_file.primary_tag() {
+        cover_data = tag
+            .pictures()
+            .iter()
+            .find(|p| {
+                matches!(
+                    p.pic_type(),
+                    PictureType::CoverFront | PictureType::CoverBack | PictureType::Other
+                )
+            })
+            .map(|pic| pic.data().to_vec());
+    } else {
+        for tag in tagged_file.tags() {
+            cover_data = tag
+                .pictures()
+                .iter()
+                .find(|p| {
+                    matches!(
+                        p.pic_type(),
+                        PictureType::CoverFront | PictureType::CoverBack | PictureType::Other
+                    )
+                })
+                .map(|pic| pic.data().to_vec());
+            if cover_data.is_some() {
+                break;
+            }
+        }
+    }
 
     cover_data.as_ref().and_then(|icon_data| {
         let bytes = gtk::glib::Bytes::from(&icon_data[..]);
