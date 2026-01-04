@@ -9,7 +9,6 @@ use relm4_components::open_dialog::*;
 use std::path::PathBuf;
 use std::sync::LazyLock;
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
 
 use crate::audio::player_state::*;
 use crate::metadata::{make_texture, read_track_metadata};
@@ -51,7 +50,6 @@ pub enum AppMsg {
     TrackPlayPause,
     TrackNext,
     TrackPrevious,
-    Tick,
     GetPosition(f64),
     RepeatTrack,
     ChangeVolume(f64),
@@ -62,6 +60,7 @@ pub enum AppMsg {
     UpdateMusicBox(usize),
     UpdateUiInitialTrack(usize),
     UpdateUiSimpleTrack(usize),
+    UpdatePosition(u64),
 }
 
 #[derive(Debug)]
@@ -375,18 +374,6 @@ impl Component for AppModel {
                 })
         };
 
-        gtk::glib::timeout_add_local(
-            Duration::from_millis(100),
-            glib::clone!(
-                #[strong]
-                sender,
-                move || {
-                    sender.input(AppMsg::Tick);
-                    gtk::glib::ControlFlow::Continue
-                }
-            ),
-        );
-
         let mut model = AppModel {
             open_dialog_folder,
             open_dialog_song,
@@ -535,12 +522,9 @@ impl Component for AppModel {
                     sender.input(AppMsg::TrackNext);
                 }
             }
-            AppMsg::Tick => {
-                if state.is_playing()
-                    && !self.getting_position
-                    && let Some(position) = state.player_position()
-                {
-                    self.set_position(position.seconds() as f64);
+            AppMsg::UpdatePosition(position) => {
+                if state.is_playing() && !self.getting_position {
+                    self.set_position(position as f64);
                 }
             }
             AppMsg::GetPosition(position) => {

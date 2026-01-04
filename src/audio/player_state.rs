@@ -1,7 +1,6 @@
 use crate::app::AppModel;
 use crate::app::AppMsg;
 use crate::track_item::TrackItem;
-use gst::ClockTime;
 use gst::glib;
 use gst::prelude::ElementExtManual;
 use gst_play::*;
@@ -45,10 +44,6 @@ impl PlayerState {
         }
     }
 
-    pub fn player_position(&self) -> Option<ClockTime> {
-        self.player.position()
-    }
-
     pub fn set_volume(&mut self, volume: f64) {
         self.player.set_volume(volume);
     }
@@ -76,6 +71,11 @@ impl PlayerState {
                     match PlayMessage::parse(msg) {
                         Ok(PlayMessage::EndOfStream(_)) => {
                             sender.input(AppMsg::RepeatOrNextTrack);
+                        }
+                        Ok(PlayMessage::PositionUpdated(position)) => {
+                            if let Some(position) = position.position() {
+                                sender.input(AppMsg::UpdatePosition(position.seconds()));
+                            }
                         }
                         Ok(PlayMessage::Error(_msg)) => {
                             println!("Error");
