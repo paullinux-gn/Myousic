@@ -55,7 +55,6 @@ pub enum AppMsg {
     GetPosition(f64),
     RepeatTrack,
     ChangeVolume(f64),
-    PlayNext(usize),
     ClearPlaylist,
     Signal,
     RepeatOrNextTrack,
@@ -608,16 +607,6 @@ impl Component for AppModel {
                 } else {
                     self.set_volume_icon("audio-volume-muted-symbolic");
                 }
-            }
-            AppMsg::PlayNext(index) => {
-                let next_index = state.current_track + 1;
-                let track_item = state.playlist[index].clone();
-                state.playlist.insert(next_index, track_item);
-                let toast = adw::Toast::builder()
-                    .title("Added to Queue")
-                    .timeout(2)
-                    .build();
-                self.toaster.add_toast(toast);
             }
             AppMsg::ClearPlaylist => {
                 state.clear();

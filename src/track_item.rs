@@ -1,7 +1,6 @@
 use crate::AppModel;
 use crate::app::AppMsg;
 use crate::metadata::make_texture;
-use gtk::GestureClick;
 use gtk::gdk::Display;
 use gtk::glib::SignalHandlerId;
 use gtk::prelude::*;
@@ -26,9 +25,6 @@ pub struct TrackWidgets {
     duration_label: gtk::Label,
     image: gtk::Image,
     grid_item: gtk::ListItem,
-    popover: gtk::Popover,
-    menu_box: gtk::Box,
-    play_next: gtk::Button,
     click_handler: Option<SignalHandlerId>,
 }
 
@@ -83,24 +79,6 @@ impl RelmGridItem for TrackItem {
                         }
                     },
                 },
-                #[name = "popover"]
-                gtk::Popover {
-                    add_css_class: "menu",
-                    set_has_arrow: false,
-                    #[name = "menu_box"]
-                    gtk::Box {
-                        set_orientation: gtk::Orientation::Vertical,
-                        #[name = "play_next"]
-                        gtk::Button {
-                            set_halign: gtk::Align::Fill,
-                            gtk::Label {
-                                set_label: "Play Next",
-                                add_css_class: "small-title"
-                            },
-                            add_css_class: "flat"
-                        },
-                    }
-                }
             }
         }
 
@@ -123,9 +101,6 @@ impl RelmGridItem for TrackItem {
             duration_label,
             image,
             grid_item: item.clone(),
-            popover,
-            menu_box,
-            play_next,
             click_handler: None,
         };
 
@@ -192,35 +167,6 @@ impl RelmGridItem for TrackItem {
             }
         ));
         widgets.click_handler = Some(handler_id);
-
-        // FIXME: Incorrect trigger when there are a large number of objects
-        widgets.play_next.connect_clicked(glib::clone!(
-            #[strong(rename_to = sender)]
-            self.sender,
-            #[weak(rename_to = popover)]
-            widgets.popover,
-            move |_btn| {
-                // Use the cloned sender to send a message
-                sender.input(AppMsg::PlayNext(index));
-                // Use the cloned popover to set a false visible
-                popover.set_visible(false);
-            }
-        ));
-
-        let gesture = GestureClick::new();
-        gesture.set_button(gtk::gdk::BUTTON_SECONDARY);
-        gesture.connect_pressed(glib::clone!(
-            #[weak(rename_to = popover)]
-            widgets.popover,
-            #[weak(rename_to = menu_box)]
-            widgets.menu_box,
-            move |_, _, x, y| {
-                popover.set_child(Some(&menu_box));
-                popover.set_pointing_to(Some(&gtk::gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
-                popover.popup();
-            }
-        ));
-        widgets.button.add_controller(gesture);
     }
 
     fn unbind(&mut self, widgets: &mut Self::Widgets, _root: &mut Self::Root) {
