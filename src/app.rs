@@ -540,7 +540,7 @@ impl Component for AppModel {
             AppMsg::Tick => {
                 if state.is_playing()
                     && !self.getting_position
-                    && let Some(position) = state.player.position()
+                    && let Some(position) = state.player_position()
                 {
                     self.set_position(position.seconds() as f64);
                 }
@@ -599,7 +599,7 @@ impl Component for AppModel {
             }
             AppMsg::ChangeVolume(value) => {
                 self.volume_value = value;
-                state.player.set_volume(self.volume_value);
+                state.set_volume(self.volume_value);
                 if self.volume_value >= 0.8 {
                     self.set_volume_icon("audio-volume-high-symbolic");
                 } else if self.volume_value >= 0.5 && self.volume_value < 0.8 {

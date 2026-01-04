@@ -1,6 +1,7 @@
 use crate::app::AppModel;
 use crate::app::AppMsg;
 use crate::track_item::TrackItem;
+use gst::ClockTime;
 use gst::glib;
 use gst::prelude::ElementExtManual;
 use gst_play::*;
@@ -10,7 +11,7 @@ use std::sync::{Arc, Mutex};
 pub struct PlayerState {
     pub playlist: Vec<TrackItem>,
     pub current_track: usize,
-    pub player: gst_play::Play,
+    player: gst_play::Play,
 }
 
 impl PlayerState {
@@ -42,6 +43,14 @@ impl PlayerState {
         } else {
             self.player.play();
         }
+    }
+
+    pub fn player_position(&self) -> Option<ClockTime> {
+        self.player.position()
+    }
+
+    pub fn set_volume(&mut self, volume: f64) {
+        self.player.set_volume(volume);
     }
 
     pub fn track_next_previous(&mut self, next_previous: i32, sender: &ComponentSender<AppModel>) {
