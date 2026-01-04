@@ -408,8 +408,6 @@ impl Component for AppModel {
         let toast_overlay = model.toaster.overlay_widget();
         let mut widgets = view_output!();
 
-        model.update_with_view(&mut widgets, AppMsg::Signal, sender.clone(), &root);
-
         let action_open_request: RelmAction<ActionOpenRequest> = {
             RelmAction::new_stateless(glib::clone!(
                 #[strong]
@@ -439,6 +437,8 @@ impl Component for AppModel {
                 }
             ))
         };
+
+        model.update_with_view(&mut widgets, AppMsg::Signal, sender, &root);
 
         let mut actions_group = RelmActionGroup::<MainMenuActionGroup>::new();
         actions_group.add_action(action_open_request);
