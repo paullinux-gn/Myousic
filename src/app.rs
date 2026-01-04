@@ -457,7 +457,6 @@ impl Component for AppModel {
         _root: &Self::Root,
     ) {
         self.reset();
-        self.update_view(widgets, sender.clone());
         let mut state = PLAYER_STATE.lock().unwrap();
         match message {
             AppMsg::Signal => state.signal_handler(&sender),
@@ -627,6 +626,7 @@ impl Component for AppModel {
             }
             AppMsg::Ignore => {}
         }
+        self.update_view(widgets, sender);
     }
 
     fn update_cmd(
