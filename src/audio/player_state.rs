@@ -102,9 +102,18 @@ impl PlayerState {
 }
 
 pub fn create_state(playlist: Vec<TrackItem>) -> Arc<Mutex<PlayerState>> {
-    Arc::new(Mutex::new(PlayerState {
+    let player = {
+        let player_state = gst_play::Play::default();
+        let mut config = player_state.config();
+        config.set_position_update_interval(100);
+        player_state
+    };
+
+    let player_state = PlayerState {
         playlist,
         current_track: 0,
-        player: gst_play::Play::default(),
-    }))
+        player,
+    };
+
+    Arc::new(Mutex::new(player_state))
 }
