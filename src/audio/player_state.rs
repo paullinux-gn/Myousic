@@ -48,7 +48,11 @@ impl PlayerState {
         self.player.set_volume(volume);
     }
 
-    pub fn track_next_previous(&mut self, next_previous: isize, sender: &ComponentSender<AppModel>) {
+    pub fn track_next_previous(
+        &mut self,
+        next_previous: isize,
+        sender: &ComponentSender<AppModel>,
+    ) {
         if self.current_track as isize - next_previous < self.playlist.len() as isize {
             let index_next_track = self.current_track as isize - next_previous;
             if index_next_track >= 0 {
