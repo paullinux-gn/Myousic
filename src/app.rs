@@ -496,7 +496,7 @@ impl Component for AppModel {
                 if let Some(lyrics) = &state.playlist[index].lyrics {
                     widgets.lyrics.set_label(lyrics);
                 } else {
-                    widgets.album.set_label("No lyrics available");
+                    widgets.lyrics.set_label("No lyrics available");
                 }
 
                 self.set_duration(state.playlist[index].duration as f64);
