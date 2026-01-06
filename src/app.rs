@@ -283,7 +283,7 @@ impl Component for AppModel {
                                             },
                                         }
                                     },
-                                    add_titled_with_icon[Some("Lyric"), "Lyric", "view-continuous-symbolic"] = &gtk::Overlay {
+                                    add_titled_with_icon[Some("Lyrics"), "Lyrics", "view-continuous-symbolic"] = &gtk::Overlay {
                                         gtk::ScrolledWindow {
                                             #[name(lyrics)]
                                             gtk::Label {
