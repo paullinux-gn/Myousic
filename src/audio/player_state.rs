@@ -74,8 +74,8 @@ impl PlayerState {
                         }
                         Ok(PlayMessage::PositionUpdated(position)) => {
                             if let Some(position) = position.position() {
-                                // FIXME: Cargo clippy
-                                let _ = sender.input(AppMsg::UpdatePosition(position.seconds()));
+                                // FIXME: Rare panic when app close
+                                sender.input(AppMsg::UpdatePosition(position.seconds()));
                             }
                         }
                         Ok(PlayMessage::Error(_msg)) => {
