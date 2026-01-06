@@ -78,7 +78,7 @@ impl PlayerState {
                         }
                         Ok(PlayMessage::PositionUpdated(position)) => {
                             if let Some(position) = position.position() {
-                                sender.input(AppMsg::UpdatePosition(position.seconds()));
+                                let _ = sender.input(AppMsg::UpdatePosition(position.seconds()));
                             }
                         }
                         Ok(PlayMessage::Error(_msg)) => {
