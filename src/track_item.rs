@@ -13,6 +13,7 @@ pub struct TrackItem {
     pub artist: Option<String>,
     pub album: Option<String>,
     pub title: Option<String>,
+    pub lyrics: Option<String>,
     pub duration: u64,
     pub sender: ComponentSender<AppModel>,
 }

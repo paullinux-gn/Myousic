@@ -16,6 +16,7 @@ pub fn read_track_metadata(path: &PathBuf, sender: ComponentSender<AppModel>) ->
                 artist: None,
                 title: None,
                 album: None,
+                lyrics: None,
                 duration: 0,
                 sender,
             };
@@ -25,16 +26,19 @@ pub fn read_track_metadata(path: &PathBuf, sender: ComponentSender<AppModel>) ->
     let mut artist = None;
     let mut title = None;
     let mut album = None;
+    let mut lyrics = None;
 
     if let Some(tag) = tagged_file.primary_tag() {
         artist = tag.artist().map(|s| s.to_string());
         title = tag.title().map(|s| s.to_string());
         album = tag.album().map(|s| s.to_string());
+        lyrics = tag.get_string(&ItemKey::Lyrics).map(|s| s.to_string());
     } else {
         for tag in tagged_file.tags() {
             artist = tag.artist().map(|s| s.to_string());
             title = tag.title().map(|s| s.to_string());
             album = tag.album().map(|s| s.to_string());
+            lyrics = tag.get_string(&ItemKey::Lyrics).map(|s| s.to_string());
         }
     }
 
@@ -46,6 +50,7 @@ pub fn read_track_metadata(path: &PathBuf, sender: ComponentSender<AppModel>) ->
         title,
         artist,
         album,
+        lyrics,
         duration,
         sender,
     }
