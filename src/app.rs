@@ -208,7 +208,6 @@ impl Component for AppModel {
                                                 },
                                                 gtk::Box {
                                                     set_orientation: gtk::Orientation::Horizontal,
-                                                    set_margin_bottom: 24,
                                                     gtk::Label {
                                                         set_margin_start: 24,
                                                         #[watch]
@@ -224,60 +223,76 @@ impl Component for AppModel {
                                                 },
 
                                                 gtk::Box {
-                                                    set_orientation: gtk::Orientation::Horizontal,
+                                                    set_orientation: gtk::Orientation::Vertical,
                                                     set_align: gtk::Align::Center,
                                                     set_margin_bottom: 24,
-                                                    gtk::Button {
-                                                        set_margin_end: 16,
-                                                        set_align: gtk::Align::Center,
-                                                        #[watch]
-                                                        set_icon_name: &model.repeat_icon,
-                                                        add_css_class: "flat",
-                                                        connect_clicked => AppMsg::RepeatTrack,
+                                                    gtk::Box {
+                                                        set_orientation: gtk::Orientation::Horizontal,
+                                                        gtk::Button {
+                                                            set_margin_end: 12,
+                                                            set_align: gtk::Align::Center,
+                                                            add_css_class: "circular",
+                                                            set_icon_name: "media-skip-backward-symbolic",
+                                                            connect_clicked => AppMsg::TrackPrevious
+                                                        },
+                                                        gtk::Button {
+                                                            set_align: gtk::Align::Center,
+                                                            set_css_classes: &["suggested-action", "pill"],
+                                                            #[watch]
+                                                            set_icon_name: &model.play_pause,
+                                                            connect_clicked => AppMsg::TrackPlayPause
+                                                        },
+                                                        gtk::Button {
+                                                            set_margin_start: 12,
+                                                            set_align: gtk::Align::Center,
+                                                            add_css_class: "circular",
+                                                            set_icon_name: "media-skip-forward-symbolic",
+                                                            connect_clicked => AppMsg::TrackNext
+                                                        },
                                                     },
-                                                    gtk::Button {
-                                                        set_margin_end: 12,
+                                                    gtk::Box {
                                                         set_align: gtk::Align::Center,
-                                                        add_css_class: "circular",
-                                                        set_icon_name: "media-skip-backward-symbolic",
-                                                        connect_clicked => AppMsg::TrackPrevious
-                                                    },
-                                                    gtk::Button {
-                                                        set_align: gtk::Align::Center,
-                                                        set_css_classes: &["suggested-action", "circular", "play-pause-button"],
-                                                        #[watch]
-                                                        set_icon_name: &model.play_pause,
-                                                        connect_clicked => AppMsg::TrackPlayPause
-
-                                                    },
-                                                    gtk::Button {
-                                                        set_margin_start: 12,
-                                                        set_align: gtk::Align::Center,
-                                                        add_css_class: "circular",
-                                                        set_icon_name: "media-skip-forward-symbolic",
-                                                        connect_clicked => AppMsg::TrackNext
-                                                    },
-                                                    gtk::MenuButton {
-                                                        set_margin_start: 16,
-                                                        set_align: gtk::Align::Center,
-                                                        #[watch]
-                                                        set_icon_name: &model.volume_icon,
-                                                        add_css_class: "flat",
-                                                        #[wrap(Some)]
-                                                        set_popover = &gtk::Popover {
-                                                            set_size_request: (50, 150),
-                                                            gtk::Scale {
-                                                                set_orientation: gtk::Orientation::Vertical,
-                                                                set_range: (0.0, 1.0),
-                                                                #[watch]
-                                                                set_value: model.volume_value,
-                                                                set_inverted: true,
-                                                                connect_change_value[sender] => move |_, _, value| {
-                                                                    sender.input(AppMsg::ChangeVolume(value));
-                                                                    gtk::glib::Propagation::Proceed
-                                                                },
+                                                        set_orientation: gtk::Orientation::Horizontal,
+                                                        set_margin_top: 8,
+                                                        gtk::MenuButton {
+                                                            set_margin_start: 16,
+                                                            set_align: gtk::Align::Center,
+                                                            #[watch]
+                                                            set_icon_name: &model.volume_icon,
+                                                            add_css_class: "flat",
+                                                            #[wrap(Some)]
+                                                            set_popover = &gtk::Popover {
+                                                                set_size_request: (50, 150),
+                                                                gtk::Scale {
+                                                                    set_orientation: gtk::Orientation::Vertical,
+                                                                    set_range: (0.0, 1.0),
+                                                                    #[watch]
+                                                                    set_value: model.volume_value,
+                                                                    set_inverted: true,
+                                                                    connect_change_value[sender] => move |_, _, value| {
+                                                                        sender.input(AppMsg::ChangeVolume(value));
+                                                                        gtk::glib::Propagation::Proceed
+                                                                    },
+                                                                }
                                                             }
-                                                        }
+                                                        },
+                                                        gtk::Button {
+                                                            set_margin_start: 3,
+                                                            set_margin_end: 3,
+                                                            set_align: gtk::Align::Center,
+                                                            #[watch]
+                                                            set_icon_name: &model.repeat_icon,
+                                                            add_css_class: "flat",
+                                                            connect_clicked => AppMsg::RepeatTrack,
+                                                        },
+                                                        gtk::Button {
+                                                            set_margin_end: 16,
+                                                            set_align: gtk::Align::Center,
+                                                            // TODO: Do function for shuffle
+                                                            set_icon_name: "media-playlist-shuffle-symbolic",
+                                                            add_css_class: "flat",
+                                                            connect_clicked => AppMsg::RepeatTrack,
+                                                        },
                                                     }
                                                 }
                                             },
