@@ -21,7 +21,7 @@ version = "2"
 [dependencies.relm4]
 package = "relm4"
 version = "0.10.1"
-features = ["libadwaita", "gnome_47"] 
+features = ["libadwaita", "gnome_48"] 
 
 [dependencies.relm4-components]
 package = "relm4-components"
