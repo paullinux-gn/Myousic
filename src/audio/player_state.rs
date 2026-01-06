@@ -74,11 +74,12 @@ impl PlayerState {
                         }
                         Ok(PlayMessage::PositionUpdated(position)) => {
                             if let Some(position) = position.position() {
+                                // FIXME: Cargo clippy
                                 let _ = sender.input(AppMsg::UpdatePosition(position.seconds()));
                             }
                         }
                         Ok(PlayMessage::Error(_msg)) => {
-                            println!("Error");
+                            sender.input(AppMsg::AdwToastBuild("Gst Error".into()));
                         }
                         Ok(_) => (),
                         Err(_) => unreachable!(),

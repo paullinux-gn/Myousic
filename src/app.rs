@@ -1,3 +1,4 @@
+use gst::glib::GString;
 use gtk::gdk::Display;
 use gtk::prelude::*;
 use relm4::abstractions::Toaster;
@@ -61,6 +62,7 @@ pub enum AppMsg {
     UpdateUiInitialTrack(usize),
     UpdateUiSimpleTrack(usize),
     UpdatePosition(u64),
+    AdwToastBuild(GString),
 }
 
 #[derive(Debug)]
@@ -512,6 +514,10 @@ impl Component for AppModel {
                 sender.input(AppMsg::UpdateMusicBox(index));
                 self.set_play_pause("media-playback-pause-symbolic");
             }
+            AppMsg::AdwToastBuild(message) => {
+                let toast = adw::Toast::builder().title(message).timeout(2).build();
+                self.toaster.add_toast(toast);
+            }
             AppMsg::RepeatOrNextTrack => {
                 if self.repeat_stage {
                     sender.input(AppMsg::PlayRepeatTrack);
@@ -550,11 +556,7 @@ impl Component for AppModel {
                     self.set_visible_main_stack_page("main_view");
                 }
                 self.tracks.append(item);
-                let toast = adw::Toast::builder()
-                    .title("Added Song".to_string())
-                    .timeout(2)
-                    .build();
-                self.toaster.add_toast(toast);
+                sender.input(AppMsg::AdwToastBuild("Added song".into()))
             }
             AppMsg::TrackSelected(index) => {
                 if state.current_track != index {
@@ -610,12 +612,8 @@ impl Component for AppModel {
     ) {
         match message {
             CommandMsg::OpenFiles(items) => {
-                if items.is_empty() {
-                    let toast = adw::Toast::builder()
-                        .title("There are no tracks in the catalog")
-                        .timeout(2)
-                        .build();
-                    self.toaster.add_toast(toast);
+                let message = if items.is_empty() {
+                    "There are no tracks in the catalog".into()
                 } else {
                     self.set_visible_main_stack_page("main_view");
 
@@ -632,12 +630,9 @@ impl Component for AppModel {
                         self.tracks.append(item.clone());
                     }
 
-                    let toast = adw::Toast::builder()
-                        .title(format!("Added {} tracks", number))
-                        .timeout(2)
-                        .build();
-                    self.toaster.add_toast(toast);
-                }
+                    format!("Added {} tracks", number).into()
+                };
+                sender.input(AppMsg::AdwToastBuild(message));
             }
         }
     }
