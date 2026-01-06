@@ -6,20 +6,28 @@ use relm4::tokio;
 use std::path::PathBuf;
 use walkdir::WalkDir;
 
-pub async fn open_folder(folder: PathBuf, sender: ComponentSender<AppModel>) -> Vec<TrackItem> {
+pub async fn open_folder(
+    folders: Vec<PathBuf>,
+    sender: ComponentSender<AppModel>,
+) -> Vec<TrackItem> {
     let audio_extensions = ["mp3", "flac", "wav", "ogg", "m4a", "opus"];
 
     let paths = tokio::task::spawn_blocking(move || {
-        WalkDir::new(&folder)
+        folders
             .into_iter()
-            .filter_map(Result::ok)
-            .filter(|e| e.file_type().is_file())
-            .map(|e| e.path().to_path_buf())
-            .filter(|p| {
-                p.extension()
-                    .and_then(|ext| ext.to_str())
-                    .map(|ext| audio_extensions.contains(&ext.to_lowercase().as_str()))
-                    .unwrap_or(false)
+            .flat_map(|folder| {
+                WalkDir::new(&folder)
+                    .into_iter()
+                    .filter_map(Result::ok)
+                    .filter(|e| e.file_type().is_file())
+                    .map(|e| e.path().to_path_buf())
+                    .filter(|p| {
+                        p.extension()
+                            .and_then(|ext| ext.to_str())
+                            .map(|ext| audio_extensions.contains(&ext.to_lowercase().as_str()))
+                            .unwrap_or(false)
+                    })
+                    .collect::<Vec<_>>()
             })
             .collect::<Vec<_>>()
     })
@@ -28,6 +36,6 @@ pub async fn open_folder(folder: PathBuf, sender: ComponentSender<AppModel>) -> 
 
     paths
         .into_iter()
-        .map(|path| read_track_metadata(path, sender.clone()))
+        .map(|path| read_track_metadata(&path, sender.clone()))
         .collect()
 }

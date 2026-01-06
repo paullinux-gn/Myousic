@@ -7,12 +7,12 @@ use std::path::PathBuf;
 use crate::app::AppModel;
 use crate::track_item::TrackItem;
 
-pub fn read_track_metadata(path: PathBuf, sender: ComponentSender<AppModel>) -> TrackItem {
-    let tagged_file = match lofty::read_from_path(&path) {
+pub fn read_track_metadata(path: &PathBuf, sender: ComponentSender<AppModel>) -> TrackItem {
+    let tagged_file = match lofty::read_from_path(path) {
         Ok(f) => f,
         Err(_) => {
             return TrackItem {
-                path,
+                path: path.to_path_buf(),
                 artist: None,
                 title: None,
                 album: None,
@@ -42,7 +42,7 @@ pub fn read_track_metadata(path: PathBuf, sender: ComponentSender<AppModel>) -> 
     let duration = properties.duration().as_secs();
 
     TrackItem {
-        path,
+        path: path.to_path_buf(),
         title,
         artist,
         album,

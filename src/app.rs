@@ -22,9 +22,9 @@ static PLAYER_STATE: LazyLock<Arc<Mutex<PlayerState>>> = LazyLock::new(|| create
 #[derive(Debug)]
 pub struct AppModel {
     #[tracker::no_eq]
-    open_dialog_folder: Controller<OpenDialog>,
+    open_dialog_folder: Controller<OpenDialogMulti>,
     #[tracker::no_eq]
-    open_dialog_song: Controller<OpenDialog>,
+    open_dialog_song: Controller<OpenDialogMulti>,
     #[tracker::no_eq]
     tracks: TypedGridView<TrackItem, gtk::NoSelection>,
     #[tracker::no_eq]
@@ -43,9 +43,9 @@ pub struct AppModel {
 #[derive(Debug)]
 pub enum AppMsg {
     OpenRequest,
-    OpenResponse(PathBuf),
+    OpenResponse(Vec<PathBuf>),
     OpenSong,
-    AddSong(PathBuf),
+    AddSong(Vec<PathBuf>),
     Ignore,
     TrackSelected(usize),
     TrackPlayPause,
@@ -338,14 +338,14 @@ impl Component for AppModel {
 
         let tracks: TypedGridView<TrackItem, gtk::NoSelection> = TypedGridView::new();
 
-        let open_dialog_folder = OpenDialog::builder()
+        let open_dialog_folder = OpenDialogMulti::builder()
             .transient_for_native(&root)
             .launch(OpenDialogSettings {
                 folder_mode: true,
                 ..Default::default()
             })
             .forward(sender.input_sender(), |response| match response {
-                OpenDialogResponse::Accept(path) => AppMsg::OpenResponse(path),
+                OpenDialogResponse::Accept(paths) => AppMsg::OpenResponse(paths),
                 OpenDialogResponse::Cancel => AppMsg::Ignore,
             });
 
@@ -364,14 +364,14 @@ impl Component for AppModel {
             .into_iter()
             .for_each(|mime| audio_filter.add_mime_type(mime));
 
-            OpenDialog::builder()
+            OpenDialogMulti::builder()
                 .transient_for_native(&root)
                 .launch(OpenDialogSettings {
                     filters: vec![audio_filter],
                     ..Default::default()
                 })
                 .forward(sender.input_sender(), |response| match response {
-                    OpenDialogResponse::Accept(path) => AppMsg::AddSong(path),
+                    OpenDialogResponse::Accept(paths) => AppMsg::AddSong(paths),
                     OpenDialogResponse::Cancel => AppMsg::Ignore,
                 })
         };
@@ -548,15 +548,22 @@ impl Component for AppModel {
                     }
                 ));
             }
-            AppMsg::AddSong(path) => {
-                let item = read_track_metadata(path, sender.clone());
-                state.playlist.push(item.clone());
-                if self.tracks.is_empty() {
-                    state.initial_track(&sender);
-                    self.set_visible_main_stack_page("main_view");
+            AppMsg::AddSong(paths) => {
+                for path in paths.iter() {
+                    let item = read_track_metadata(path, sender.clone());
+                    state.playlist.push(item.clone());
+                    if self.tracks.is_empty() {
+                        state.initial_track(&sender);
+                        self.set_visible_main_stack_page("main_view");
+                    }
+                    self.tracks.append(item);
                 }
-                self.tracks.append(item);
-                sender.input(AppMsg::AdwToastBuild("Added song".into()))
+                let message = if paths.len() == 1 {
+                    "Added track".into()
+                } else {
+                    format!("Added {} tracks", paths.len()).into()
+                };
+                sender.input(AppMsg::AdwToastBuild(message))
             }
             AppMsg::TrackSelected(index) => {
                 if state.current_track != index {
