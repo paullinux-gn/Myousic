@@ -35,14 +35,16 @@
                 "cargo build --release",
                 "install -Dm0755 target/release/Vinyl ${FLATPAK_DEST}/bin/Vinyl",
                 "install -Dm0644 data/hicolor/scalable/apps/page.codeberg.M23Snezhok.Vinyl.svg ${FLATPAK_DEST}/share/icons/hicolor/scalable/apps/${FLATPAK_ID}.svg",
+                "install -Dm0644 data/hicolor/symbolic/apps/page.codeberg.M23Snezhok.Vinyl-symbolic.svg ${FLATPAK_DEST}/share/icons/hicolor/symbolic/apps/${FLATPAK_ID}.svg",
                 "install -Dm0644 data/page.codeberg.M23Snezhok.Vinyl.desktop ${FLATPAK_DEST}/share/applications/${FLATPAK_ID}.desktop",
                 "install -Dm0644 data/page.codeberg.M23Snezhok.Vinyl.service ${FLATPAK_DEST}/share/dbus-1/services/${FLATPAK_ID}.service",
                 "install -Dm0644 data/page.codeberg.M23Snezhok.Vinyl.metainfo.xml ${FLATPAK_DEST}/share/metainfo/${FLATPAK_ID}.metainfo.xml"
             ],
             "sources" : [
                 {
-                    "type" : "dir",
-                    "path": "../Vinyl"
+                    "type" : "git",
+                    "url" : "https://codeberg.org/M23Snezhok/Vinyl.git",
+                    "branch": "main"
                 }
             ]
         }
