@@ -63,6 +63,12 @@ flatpak-builder --force-clean --user --install-deps-from=flathub --repo=repo --i
 flatpak run org.flatpak.Builder --force-clean --user --install-deps-from=flathub --repo=repo --install -- builddir page.codeberg.M23Snezhok.Vinyl.json
 ```
 
+After build run:
+
+```sh
+flatpak run --log-session-bus page.codeberg.M23Snezhok.Vinyl
+```
+
 If you want to test local changes with flatpak build use .Devel manifest
 
 ## License
