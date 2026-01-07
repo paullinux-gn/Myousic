@@ -83,4 +83,4 @@ Licensed under
 ## Special Thanks
 - [Developers](https://github.com/Relm4/Relm4/graphs/contributors) and [Maintainer](https://github.com/AaronErhardt) of GUI library for gtk4, [relm4](https://relm4.org/)
 
-- [grinka](https://codeberg.org/grinka) - Logo designer and helper with a flatpack build. Thanks you a lot friend.
+- [grinka](https://codeberg.org/grinka) - Logo designer and helper with a flatpak build. Thanks you a lot friend.
