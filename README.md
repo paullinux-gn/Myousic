@@ -1,6 +1,6 @@
 # Vinyl
 
-Simple adwaita audio player, developed on [relm4](https://relm4.org/) and [gst-rs](https://gitlab.freedesktop.org/gstreamer/gstreamer-rs)
+Simple adwaita music player, developed on [relm4](https://relm4.org/) and [gst-rs](https://gitlab.freedesktop.org/gstreamer/gstreamer-rs)
 
 ## Preview
 ![preview1](./images/preview1.png)
@@ -14,12 +14,54 @@ Firstly, run require rust, gtk4, libadwaita, gstreamer and you're favorite Linux
 
 Secondly,
 
-```
+```sh
 cargo run --release
 ```
 
 ## Build with flatpak
-Coming soon...
+
+Install flatpak-builder from your repository or from flathub:
+
+```sh
+# Flathub
+# If you don't have flathub set up see https://flathub.org/en/setup
+flatpak install flathub org.flatpak.Builder
+```
+
+```sh
+# Fedora/RHEL
+sudo dnf install flatpak-builder
+```
+
+Add flathub repository userwide:
+
+```sh
+flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+```
+
+If you don't want to add flathub userwide instead of next steps use:
+
+```sh
+# Won't install dependencies automatically!
+flatpak-builder --force-clean --user --repo=repo --install builddir page.codeberg.M23Snezhok.Vinyl.json
+```
+
+```sh
+# Won't install dependencies automatically!
+# Using builder from flatpak
+flatpak run org.flatpak.Builder --force-clean --user --repo=repo --install -- builddir page.codeberg.M23Snezhok.Vinyl.json
+```
+
+Then run:
+
+```sh
+flatpak-builder --force-clean --user --install-deps-from=flathub --repo=repo --install builddir page.codeberg.M23Snezhok.Vinyl.json
+```
+
+```sh
+# Using builder from flatpak
+flatpak run org.flatpak.Builder --force-clean --user --install-deps-from=flathub --repo=repo --install -- builddir page.codeberg.M23Snezhok.Vinyl.json
+```
 
 ## License
 Licensed under
