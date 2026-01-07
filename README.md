@@ -19,6 +19,9 @@ cargo run --release
 ```
 
 ## Build with flatpak
+**IMPORTANT**
+If you want to test local changes with flatpak build use .Devel manifest 
+(page.codeberg.M23Snezhok.Vinyl.Devel.json instead of page.codeberg.M23Snezhok.Vinyl.json)
 
 Install flatpak-builder from your repository or from flathub:
 
@@ -33,23 +36,11 @@ flatpak install flathub org.flatpak.Builder
 sudo dnf install flatpak-builder
 ```
 
+### First method
 Add flathub repository userwide:
 
 ```sh
 flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-```
-
-If you don't want to add flathub userwide instead of next steps use:
-
-```sh
-# Won't install dependencies automatically!
-flatpak-builder --force-clean --user --repo=repo --install builddir page.codeberg.M23Snezhok.Vinyl.json
-```
-
-```sh
-# Won't install dependencies automatically!
-# Using builder from flatpak
-flatpak run org.flatpak.Builder --force-clean --user --repo=repo --install -- builddir page.codeberg.M23Snezhok.Vinyl.json
 ```
 
 Then run:
@@ -63,13 +54,25 @@ flatpak-builder --force-clean --user --install-deps-from=flathub --repo=repo --i
 flatpak run org.flatpak.Builder --force-clean --user --install-deps-from=flathub --repo=repo --install -- builddir page.codeberg.M23Snezhok.Vinyl.json
 ```
 
+### Second method
+If you don't want to add flathub userwide instead of next steps use:
+
+```sh
+# Won't install dependencies automatically!
+flatpak-builder --force-clean --user --repo=repo --install builddir page.codeberg.M23Snezhok.Vinyl.json
+```
+
+```sh
+# Won't install dependencies automatically!
+# Using builder from flatpak
+flatpak run org.flatpak.Builder --force-clean --user --repo=repo --install -- builddir page.codeberg.M23Snezhok.Vinyl.json
+```
+
 After build run:
 
 ```sh
-flatpak run --log-session-bus page.codeberg.M23Snezhok.Vinyl
+flatpak run page.codeberg.M23Snezhok.Vinyl
 ```
-
-If you want to test local changes with flatpak build use .Devel manifest
 
 ## License
 Licensed under
