@@ -1,6 +1,6 @@
 # Vinyl
 
-Simple adwaita audio player, developed on [relm4](https://relm4.org/) and [gst-rs](https://gitlab.freedesktop.org/gstreamer/gstreamer-rs)
+Simple adwaita music player, developed on [relm4](https://relm4.org/) and [gst-rs](https://gitlab.freedesktop.org/gstreamer/gstreamer-rs)
 
 ## Preview
 ![preview1](./images/preview1.png)
@@ -14,12 +14,65 @@ Firstly, run require rust, gtk4, libadwaita, gstreamer and you're favorite Linux
 
 Secondly,
 
-```
+```sh
 cargo run --release
 ```
 
 ## Build with flatpak
-Coming soon...
+> [!IMPORTANT]
+> If you want to test local changes with flatpak build use .Devel manifest 
+> (page.codeberg.M23Snezhok.Vinyl.Devel.json instead of page.codeberg.M23Snezhok.Vinyl.json)
+
+Install flatpak-builder from your repository or from flathub:
+
+```sh
+# Flathub
+# If you don't have flathub set up see https://flathub.org/en/setup
+flatpak install flathub org.flatpak.Builder
+```
+
+```sh
+# Fedora/RHEL
+sudo dnf install flatpak-builder
+```
+
+### First method
+Add flathub repository userwide:
+
+```sh
+flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+```
+
+Then run:
+
+```sh
+flatpak-builder --force-clean --user --install-deps-from=flathub --repo=repo --install builddir page.codeberg.M23Snezhok.Vinyl.json
+```
+
+```sh
+# Using builder from flatpak
+flatpak run org.flatpak.Builder --force-clean --user --install-deps-from=flathub --repo=repo --install -- builddir page.codeberg.M23Snezhok.Vinyl.json
+```
+
+### Second method
+If you don't want to add flathub userwide, you need to follow next steps:
+
+```sh
+# Won't install dependencies automatically!
+flatpak-builder --force-clean --user --repo=repo --install builddir page.codeberg.M23Snezhok.Vinyl.json
+```
+
+```sh
+# Won't install dependencies automatically!
+# Using builder from flatpak
+flatpak run org.flatpak.Builder --force-clean --user --repo=repo --install -- builddir page.codeberg.M23Snezhok.Vinyl.json
+```
+
+After build run:
+
+```sh
+flatpak run page.codeberg.M23Snezhok.Vinyl
+```
 
 ## License
 Licensed under
@@ -28,4 +81,6 @@ Licensed under
 **Feedback and contributions are highly appreciated!**
 
 ## Special Thanks
-[Developers](https://github.com/Relm4/Relm4/graphs/contributors) and [Maintainer](https://github.com/AaronErhardt) of GUI library for gtk4, [relm4](https://relm4.org/)
+- [Developers](https://github.com/Relm4/Relm4/graphs/contributors) and [Maintainer](https://github.com/AaronErhardt) of GUI library for gtk4, [relm4](https://relm4.org/)
+
+- [grinka](https://codeberg.org/grinka) - Logo designer and helper with a flatpack build. Thanks you a lot friend.
