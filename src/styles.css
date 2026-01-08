@@ -9,11 +9,6 @@
     font-weight: bold;
 }
 
-.play-pause-button {
-    min-width: 50px;
-    min-height: 50px;
-}
-
 .track-list {
     background-color: transparent;
     box-shadow: none;
