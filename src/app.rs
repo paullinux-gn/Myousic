@@ -209,11 +209,13 @@ impl Component for AppModel {
                                                 gtk::Box {
                                                     set_orientation: gtk::Orientation::Horizontal,
                                                     gtk::Label {
+                                                        add_css_class: "numeric",
                                                         set_margin_start: 24,
                                                         #[watch]
                                                         set_label: &format!("{:02}:{:02}", model.position as u32 / 60, model.position as u32  % 60),
                                                     },
                                                     gtk::Label {
+                                                        add_css_class: "numeric",
                                                         set_halign: gtk::Align::End,
                                                         set_hexpand: true,
                                                         set_margin_end: 24,

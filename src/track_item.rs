@@ -75,6 +75,7 @@ impl RelmGridItem for TrackItem {
                         },
                         #[name = "duration_label"]
                         gtk::Label {
+                            add_css_class: "numeric",
                             set_halign: gtk::Align::End,
                             set_margin_end: 7,
                         }
