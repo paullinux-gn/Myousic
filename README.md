@@ -1,8 +1,21 @@
-# Vinyl
+Vinyl
+=======
+
+<img 
+    src="./data/hicolor/scalable/apps/page.codeberg.M23Snezhok.Vinyl.svg" 
+    width="150" 
+    height="150" 
+    alt="Vinyl logo" 
+/>
 
 Simple adwaita music player, developed on [relm4](https://relm4.org/) and [gst-rs](https://gitlab.freedesktop.org/gstreamer/gstreamer-rs)
 
-## Preview
+Vinyl inspired by another music player, [Amberol](https://gitlab.gnome.org/World/amberol). In other words, it just plays music. Nothing superfluous.
+
+One of the most important aim of Vinyl is a simple codebase that does not lag behind or overtake [Amberol](https://gitlab.gnome.org/World/amberol) in functionality. Relm4 and GstPlayApi are responsible for this.
+
+However, this is not the case now :D
+
 ![preview1](./images/preview1.png)
 
 ## Run
