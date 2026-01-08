@@ -38,12 +38,12 @@ impl RelmGridItem for TrackItem {
             item.set_activatable(false),
             item.set_focusable(false),
             root = gtk::Box {
-                #[name = "button"]
+                #[name(button)]
                 gtk::Button {
                     add_css_class: "flat",
                     gtk::Box {
                         set_orientation: gtk::Orientation::Horizontal,
-                        #[name = "image"]
+                        #[name(image)]
                         append = &gtk::Image {
                             add_css_class: "rounded-image",
                             set_overflow: gtk::Overflow::Hidden,
@@ -55,14 +55,14 @@ impl RelmGridItem for TrackItem {
                             set_margin_top: 5,
                             set_width_request: 200,
 
-                            #[name = "title_label"]
+                            #[name(title_label)]
                             gtk::Label {
                                 add_css_class: "large-title",
                                 set_halign: gtk::Align::Start,
                                 set_ellipsize: gtk::pango::EllipsizeMode::End,
                             },
 
-                            #[name = "artist_label"]
+                            #[name(artist_label)]
                             gtk::Label {
                                 add_css_class: "small-title",
                                 set_halign: gtk::Align::Start,
@@ -73,7 +73,7 @@ impl RelmGridItem for TrackItem {
                             set_hexpand: true,
                             set_margin_end: 15
                         },
-                        #[name = "duration_label"]
+                        #[name(duration_label)]
                         gtk::Label {
                             add_css_class: "numeric",
                             set_halign: gtk::Align::End,
