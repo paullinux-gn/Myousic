@@ -391,16 +391,9 @@ impl Component for AppModel {
             let audio_filter = gtk::FileFilter::new();
             audio_filter.set_name(Some("Audio Files"));
 
-            [
-                "audio/mpeg",
-                "audio/wav",
-                "audio/flac",
-                "audio/ogg",
-                "audio/aac",
-                "audio/x-m4a",
-            ]
-            .into_iter()
-            .for_each(|mime| audio_filter.add_mime_type(mime));
+            ["audio/*"]
+                .into_iter()
+                .for_each(|mime| audio_filter.add_mime_type(mime));
 
             OpenDialogMulti::builder()
                 .transient_for_native(&root)
