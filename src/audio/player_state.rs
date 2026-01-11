@@ -7,6 +7,7 @@ use gst_play::*;
 use relm4::ComponentSender;
 use std::sync::{Arc, Mutex};
 
+#[derive(Debug)]
 pub struct PlayerState {
     pub playlist: Vec<TrackItem>,
     pub current_track: usize,
@@ -14,6 +15,21 @@ pub struct PlayerState {
 }
 
 impl PlayerState {
+    pub fn new(playlist: Vec<TrackItem>) -> Self {
+        let player = {
+            let player_state = gst_play::Play::default();
+            let mut config = player_state.config();
+            config.set_position_update_interval(100);
+            player_state
+        };
+
+        PlayerState {
+            playlist,
+            current_track: 0,
+            player,
+        }
+    }
+
     pub fn is_playing(&self) -> bool {
         self.player.pipeline().current_state() == gst::State::Playing
     }
@@ -100,21 +116,4 @@ impl PlayerState {
         let path = &music_file.path;
         glib::filename_to_uri(path, None).unwrap().to_string()
     }
-}
-
-pub fn create_state(playlist: Vec<TrackItem>) -> Arc<Mutex<PlayerState>> {
-    let player = {
-        let player_state = gst_play::Play::default();
-        let mut config = player_state.config();
-        config.set_position_update_interval(100);
-        player_state
-    };
-
-    let player_state = PlayerState {
-        playlist,
-        current_track: 0,
-        player,
-    };
-
-    Arc::new(Mutex::new(player_state))
 }

@@ -8,15 +8,11 @@ use relm4::typed_view::grid::TypedGridView;
 use relm4::{ComponentParts, ComponentSender, adw, gtk::glib};
 use relm4_components::open_dialog::*;
 use std::path::PathBuf;
-use std::sync::LazyLock;
-use std::sync::{Arc, Mutex};
 
-use crate::audio::player_state::*;
+use crate::audio::player_state::PlayerState;
 use crate::metadata::{make_texture, read_track_metadata};
 use crate::open_files::*;
 use crate::track_item::TrackItem;
-
-static PLAYER_STATE: LazyLock<Arc<Mutex<PlayerState>>> = LazyLock::new(|| create_state(Vec::new()));
 
 #[tracker::track]
 #[derive(Debug)]
@@ -29,6 +25,8 @@ pub struct AppModel {
     tracks: TypedGridView<TrackItem, gtk::NoSelection>,
     #[tracker::no_eq]
     toaster: Toaster,
+    #[tracker::no_eq]
+    player_state: PlayerState,
     pub play_pause: &'static str,
     pub visible_main_stack_page: &'static str,
     pub position: f64,
@@ -407,9 +405,12 @@ impl Component for AppModel {
                 })
         };
 
+        let player_state = PlayerState::new(Vec::new());
+
         let mut model = AppModel {
             open_dialog_folder,
             open_dialog_song,
+            player_state,
             tracks,
             toaster: Toaster::default(),
             tracker: 0,
@@ -476,40 +477,39 @@ impl Component for AppModel {
         _root: &Self::Root,
     ) {
         self.reset();
-        let mut state = PLAYER_STATE.lock().unwrap();
         match message {
-            AppMsg::Signal => state.signal_handler(&sender),
+            AppMsg::Signal => self.player_state.signal_handler(&sender),
             AppMsg::OpenRequest => self.open_dialog_folder.emit(OpenDialogMsg::Open),
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
-            AppMsg::TrackNext => state.track_next_previous(-1, &sender),
-            AppMsg::TrackPrevious => state.track_next_previous(1, &sender),
-            AppMsg::PlayRepeatTrack => state.play_track(),
+            AppMsg::TrackNext => self.player_state.track_next_previous(-1, &sender),
+            AppMsg::TrackPrevious => self.player_state.track_next_previous(1, &sender),
+            AppMsg::PlayRepeatTrack => self.player_state.play_track(),
             AppMsg::UpdateMusicBox(index) => {
-                if let Some(title) = &state.playlist[index].title {
+                if let Some(title) = &self.player_state.playlist[index].title {
                     widgets.title.set_label(title);
                 } else {
                     widgets.title.set_label("Invalid Title");
                 }
 
-                if let Some(artist) = &state.playlist[index].artist {
+                if let Some(artist) = &self.player_state.playlist[index].artist {
                     widgets.artist.set_label(artist);
                 } else {
                     widgets.artist.set_label("Invalid Artist");
                 }
 
-                if let Some(album) = &state.playlist[index].album {
+                if let Some(album) = &self.player_state.playlist[index].album {
                     widgets.album.set_label(album);
                 } else {
                     widgets.album.set_label("Invalid Album");
                 }
 
-                if let Some(lyrics) = &state.playlist[index].lyrics {
+                if let Some(lyrics) = &self.player_state.playlist[index].lyrics {
                     widgets.lyrics.set_label(lyrics);
                 } else {
                     widgets.lyrics.set_label("No lyrics available");
                 }
 
-                self.set_duration(state.playlist[index].duration as f64);
+                self.set_duration(self.player_state.playlist[index].duration as f64);
                 self.set_position(0.0);
                 // FIXME: Too much CPU usage
                 // TODO: Need implement cache
@@ -517,7 +517,7 @@ impl Component for AppModel {
 
                 glib::clone!(
                     #[strong(rename_to = path)]
-                    state.playlist[index].path,
+                    self.player_state.playlist[index].path,
                     #[strong]
                     sender_async_channel,
                     move || {
@@ -559,20 +559,20 @@ impl Component for AppModel {
                 if self.repeat_stage {
                     sender.input(AppMsg::PlayRepeatTrack);
                 } else {
-                    if state.current_track == state.playlist.len() - 1 {
+                    if self.player_state.current_track == self.player_state.playlist.len() - 1 {
                         sender.input(AppMsg::TrackPlayPause);
                     }
                     sender.input(AppMsg::TrackNext);
                 }
             }
             AppMsg::UpdatePosition(position) => {
-                if state.is_playing() && !self.getting_position {
+                if self.player_state.is_playing() && !self.getting_position {
                     self.set_position(position as f64);
                 }
             }
             AppMsg::GetPosition(position) => {
                 self.set_position(position);
-                state.get_position(position);
+                self.player_state.get_position(position);
                 self.set_getting_position(false);
             }
             AppMsg::OpenResponse(folder) => {
@@ -588,9 +588,9 @@ impl Component for AppModel {
             AppMsg::AddSong(paths) => {
                 for path in paths.iter() {
                     let item = read_track_metadata(path, sender.clone());
-                    state.playlist.push(item.clone());
+                    self.player_state.playlist.push(item.clone());
                     if self.tracks.is_empty() {
-                        state.initial_track(&sender);
+                        self.player_state.initial_track(&sender);
                         self.set_visible_main_stack_page("main_view");
                     }
                     self.tracks.append(item);
@@ -603,19 +603,19 @@ impl Component for AppModel {
                 sender.input(AppMsg::AdwToastBuild(message))
             }
             AppMsg::TrackSelected(index) => {
-                if state.current_track != index {
+                if self.player_state.current_track != index {
                     sender.input(AppMsg::UpdateUiSimpleTrack(index));
-                    state.current_track = index;
-                    state.play_track();
+                    self.player_state.current_track = index;
+                    self.player_state.play_track();
                 }
             }
             AppMsg::TrackPlayPause => {
-                if state.is_playing() {
+                if self.player_state.is_playing() {
                     self.set_play_pause("media-playback-start-symbolic");
                 } else {
                     self.set_play_pause("media-playback-pause-symbolic");
                 }
-                state.toggle_play_pause()
+                self.player_state.toggle_play_pause();
             }
             AppMsg::RepeatTrack => {
                 if self.repeat_stage {
@@ -627,7 +627,7 @@ impl Component for AppModel {
             }
             AppMsg::ChangeVolume(value) => {
                 self.volume_value = value;
-                state.set_volume(self.volume_value);
+                self.player_state.set_volume(self.volume_value);
                 if self.volume_value >= 0.8 {
                     self.set_volume_icon("audio-volume-high-symbolic");
                 } else if self.volume_value >= 0.5 && self.volume_value < 0.8 {
@@ -639,7 +639,7 @@ impl Component for AppModel {
                 }
             }
             AppMsg::ClearPlaylist => {
-                state.clear();
+                self.player_state.clear();
                 self.tracks.clear();
                 self.set_visible_main_stack_page("initial_view");
             }
@@ -661,13 +661,12 @@ impl Component for AppModel {
                 } else {
                     self.set_visible_main_stack_page("main_view");
 
-                    let mut state = PLAYER_STATE.lock().unwrap();
-                    state.playlist.extend(items.clone());
+                    self.player_state.playlist.extend(items.clone());
 
                     let number = items.len();
 
                     if self.tracks.is_empty() {
-                        state.initial_track(&sender);
+                        self.player_state.initial_track(&sender);
                     }
 
                     for item in items.iter() {
