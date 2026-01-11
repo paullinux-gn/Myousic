@@ -53,7 +53,6 @@ pub enum AppMsg {
     RepeatTrack,
     ChangeVolume(f64),
     ClearPlaylist,
-    Signal,
     RepeatOrNextTrack,
     PlayRepeatTrack,
     UpdateMusicBox(usize),
@@ -405,9 +404,9 @@ impl Component for AppModel {
                 })
         };
 
-        let player_state = PlayerState::new(Vec::new());
+        let player_state = PlayerState::new(Vec::new(), &sender);
 
-        let mut model = AppModel {
+        let model = AppModel {
             open_dialog_folder,
             open_dialog_song,
             player_state,
@@ -426,7 +425,7 @@ impl Component for AppModel {
         };
         let tracks_view = &model.tracks.view;
         let toast_overlay = model.toaster.overlay_widget();
-        let mut widgets = view_output!();
+        let widgets = view_output!();
 
         let action_open_request: RelmAction<ActionOpenRequest> = {
             RelmAction::new_stateless(glib::clone!(
@@ -458,8 +457,6 @@ impl Component for AppModel {
             ))
         };
 
-        model.update_with_view(&mut widgets, AppMsg::Signal, sender, &root);
-
         let mut actions_group = RelmActionGroup::<MainMenuActionGroup>::new();
         actions_group.add_action(action_open_request);
         actions_group.add_action(action_open_song);
@@ -478,7 +475,6 @@ impl Component for AppModel {
     ) {
         self.reset();
         match message {
-            AppMsg::Signal => self.player_state.signal_handler(&sender),
             AppMsg::OpenRequest => self.open_dialog_folder.emit(OpenDialogMsg::Open),
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
             AppMsg::TrackNext => self.player_state.track_next_previous(-1, &sender),

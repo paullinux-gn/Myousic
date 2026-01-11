@@ -5,7 +5,6 @@ use gst::glib;
 use gst::prelude::ElementExtManual;
 use gst_play::*;
 use relm4::ComponentSender;
-use std::sync::{Arc, Mutex};
 
 #[derive(Debug)]
 pub struct PlayerState {
@@ -15,7 +14,7 @@ pub struct PlayerState {
 }
 
 impl PlayerState {
-    pub fn new(playlist: Vec<TrackItem>) -> Self {
+    pub fn new(playlist: Vec<TrackItem>, sender: &ComponentSender<AppModel>) -> Self {
         let player = {
             let player_state = gst_play::Play::default();
             let mut config = player_state.config();
@@ -23,11 +22,15 @@ impl PlayerState {
             player_state
         };
 
-        PlayerState {
+        let player_state = PlayerState {
             playlist,
             current_track: 0,
             player,
-        }
+        };
+        
+        player_state.signal_handler(sender);
+
+        player_state
     }
 
     pub fn is_playing(&self) -> bool {
@@ -76,7 +79,7 @@ impl PlayerState {
         }
     }
 
-    pub fn signal_handler(&self, sender: &ComponentSender<AppModel>) {
+    fn signal_handler(&self, sender: &ComponentSender<AppModel>) {
         glib::clone!(
             #[strong(rename_to=bus)]
             self.player.message_bus(),
