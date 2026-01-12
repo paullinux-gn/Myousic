@@ -404,7 +404,7 @@ impl Component for AppModel {
                 })
         };
 
-        let player_state = PlayerState::new(Vec::new(), &sender);
+        let player_state = PlayerState::new(Vec::new(), sender.clone());
 
         let model = AppModel {
             open_dialog_folder,
@@ -477,8 +477,8 @@ impl Component for AppModel {
         match message {
             AppMsg::OpenRequest => self.open_dialog_folder.emit(OpenDialogMsg::Open),
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
-            AppMsg::TrackNext => self.player_state.track_next_previous(-1, &sender),
-            AppMsg::TrackPrevious => self.player_state.track_next_previous(1, &sender),
+            AppMsg::TrackNext => self.player_state.track_next_previous(-1),
+            AppMsg::TrackPrevious => self.player_state.track_next_previous(1),
             AppMsg::PlayRepeatTrack => self.player_state.play_track(),
             AppMsg::UpdateMusicBox(index) => {
                 if let Some(title) = &self.player_state.playlist[index].title {
@@ -586,7 +586,7 @@ impl Component for AppModel {
                     let item = read_track_metadata(path, sender.clone());
                     self.player_state.playlist.push(item.clone());
                     if self.tracks.is_empty() {
-                        self.player_state.initial_track(&sender);
+                        self.player_state.initial_track();
                         self.set_visible_main_stack_page("main_view");
                     }
                     self.tracks.append(item);
@@ -662,7 +662,7 @@ impl Component for AppModel {
                     let number = items.len();
 
                     if self.tracks.is_empty() {
-                        self.player_state.initial_track(&sender);
+                        self.player_state.initial_track();
                     }
 
                     for item in items.iter() {

@@ -11,10 +11,11 @@ pub struct PlayerState {
     pub playlist: Vec<TrackItem>,
     pub current_track: usize,
     player: gst_play::Play,
+    sender: ComponentSender<AppModel>,
 }
 
 impl PlayerState {
-    pub fn new(playlist: Vec<TrackItem>, sender: &ComponentSender<AppModel>) -> Self {
+    pub fn new(playlist: Vec<TrackItem>, sender: ComponentSender<AppModel>) -> Self {
         let player = {
             let player_state = gst_play::Play::default();
             let mut config = player_state.config();
@@ -26,9 +27,10 @@ impl PlayerState {
             playlist,
             current_track: 0,
             player,
+            sender,
         };
-        
-        player_state.signal_handler(sender);
+
+        player_state.signal_handler();
 
         player_state
     }
@@ -49,10 +51,11 @@ impl PlayerState {
         self.player.play();
     }
 
-    pub fn initial_track(&mut self, sender: &ComponentSender<AppModel>) {
+    pub fn initial_track(&mut self) {
         let uri = self.make_uri();
         self.player.set_uri(Some(&uri));
-        sender.input(AppMsg::UpdateUiInitialTrack(self.current_track));
+        self.sender
+            .input(AppMsg::UpdateUiInitialTrack(self.current_track));
     }
 
     pub fn toggle_play_pause(&mut self) {
@@ -67,24 +70,24 @@ impl PlayerState {
         self.player.set_volume(volume);
     }
 
-    pub fn track_next_previous(&mut self, next_previous: i32, sender: &ComponentSender<AppModel>) {
+    pub fn track_next_previous(&mut self, next_previous: i32) {
         if self.current_track as i32 - next_previous < self.playlist.len() as i32 {
             let index_next_track = self.current_track as i32 - next_previous;
             if index_next_track >= 0 {
                 let index_next = index_next_track as usize;
                 self.current_track = index_next;
-                sender.input(AppMsg::UpdateUiSimpleTrack(index_next));
+                self.sender.input(AppMsg::UpdateUiSimpleTrack(index_next));
                 self.play_track();
             }
         }
     }
 
-    fn signal_handler(&self, sender: &ComponentSender<AppModel>) {
+    fn signal_handler(&self) {
         glib::clone!(
             #[strong(rename_to=bus)]
             self.player.message_bus(),
-            #[strong]
-            sender,
+            #[strong(rename_to=sender)]
+            self.sender,
             move || {
                 bus.set_sync_handler(move |_bus, msg| {
                     match PlayMessage::parse(msg) {
