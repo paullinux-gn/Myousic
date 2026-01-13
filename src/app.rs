@@ -1,6 +1,7 @@
 use gst::glib::GString;
 use gtk::gdk::Display;
 use gtk::prelude::*;
+use rand::prelude::*;
 use relm4::abstractions::Toaster;
 use relm4::actions::{RelmAction, RelmActionGroup};
 use relm4::prelude::*;
@@ -33,6 +34,7 @@ pub struct AppModel {
     pub duration: f64,
     pub getting_position: bool,
     pub repeat_stage: bool,
+    is_shuffle: bool,
     repeat_icon: &'static str,
     volume_value: f64,
     volume_icon: &'static str,
@@ -60,6 +62,7 @@ pub enum AppMsg {
     UpdateUiSimpleTrack(usize),
     UpdatePosition(u64),
     AdwToastBuild(GString),
+    ShufflePlaylist,
 }
 
 #[derive(Debug)]
@@ -287,10 +290,9 @@ impl Component for AppModel {
                                                         gtk::Button {
                                                             set_margin_end: 16,
                                                             set_align: gtk::Align::Center,
-                                                            // TODO: Do function for shuffle
                                                             set_icon_name: "media-playlist-shuffle-symbolic",
                                                             add_css_class: "flat",
-                                                            connect_clicked => AppMsg::RepeatTrack,
+                                                            connect_clicked => AppMsg::ShufflePlaylist,
                                                         },
                                                     }
                                                 }
@@ -406,7 +408,7 @@ impl Component for AppModel {
 
         open_dialog_song.widget().set_title("Select song");
         open_dialog_folder.widget().set_title("Select folder");
-        
+
         let player_state = PlayerState::new(Vec::new(), sender.clone());
 
         let model = AppModel {
@@ -423,6 +425,7 @@ impl Component for AppModel {
             getting_position: false,
             repeat_stage: false,
             repeat_icon: "media-playlist-repeat-symbolic",
+            is_shuffle: false,
             volume_value: 1.0,
             volume_icon: "audio-volume-high-symbolic",
         };
@@ -477,12 +480,33 @@ impl Component for AppModel {
         _root: &Self::Root,
     ) {
         self.reset();
+        let mut rng = rand::rng();
         match message {
             AppMsg::OpenRequest => self.open_dialog_folder.emit(OpenDialogMsg::Open),
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
-            AppMsg::TrackNext => self.player_state.track_next_previous(-1),
-            AppMsg::TrackPrevious => self.player_state.track_next_previous(1),
             AppMsg::PlayRepeatTrack => self.player_state.play_track(),
+            AppMsg::ShufflePlaylist => self.set_is_shuffle(!self.is_shuffle),
+            AppMsg::TrackNext => {
+                if self.is_shuffle {
+                    let random_index = rng.random_range(0..self.player_state.playlist.len());
+                    sender.input(AppMsg::UpdateUiSimpleTrack(random_index));
+                    self.player_state.current_track = random_index;
+                    self.player_state.play_track()
+                } else {
+                    self.player_state.track_next_previous(-1)
+                }
+            }
+            AppMsg::TrackPrevious => {
+                // TODO: Implement tracks history
+                if self.is_shuffle {
+                    let random_index = rng.random_range(0..self.player_state.playlist.len());
+                    sender.input(AppMsg::UpdateUiSimpleTrack(random_index));
+                    self.player_state.current_track = random_index;
+                    self.player_state.play_track()
+                } else {
+                    self.player_state.track_next_previous(1)
+                }
+            }
             AppMsg::UpdateMusicBox(index) => {
                 if let Some(title) = &self.player_state.playlist[index].title {
                     widgets.title.set_label(title);
