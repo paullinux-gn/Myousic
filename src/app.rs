@@ -404,6 +404,9 @@ impl Component for AppModel {
                 })
         };
 
+        open_dialog_song.widget().set_title("Select song");
+        open_dialog_folder.widget().set_title("Selectm folder");
+        
         let player_state = PlayerState::new(Vec::new(), sender.clone());
 
         let model = AppModel {
