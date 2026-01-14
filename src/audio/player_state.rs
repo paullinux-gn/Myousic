@@ -1,5 +1,6 @@
 use crate::app::AppModel;
 use crate::app::AppMsg;
+use crate::audio::playlist::Playlist;
 use crate::track_item::TrackItem;
 use gst::glib;
 use gst::prelude::ElementExtManual;
@@ -8,8 +9,7 @@ use relm4::ComponentSender;
 
 #[derive(Debug)]
 pub struct PlayerState {
-    pub playlist: Vec<TrackItem>,
-    pub current_track: usize,
+    playlist: Playlist,
     player: gst_play::Play,
     sender: ComponentSender<AppModel>,
 }
@@ -24,8 +24,7 @@ impl PlayerState {
         };
 
         let player_state = PlayerState {
-            playlist,
-            current_track: 0,
+            playlist: Playlist::new(playlist),
             player,
             sender,
         };
@@ -41,8 +40,7 @@ impl PlayerState {
 
     pub fn clear(&mut self) {
         self.player.stop();
-        self.playlist = Default::default();
-        self.current_track = Default::default()
+        self.playlist = Playlist::new(Vec::new());
     }
 
     pub fn play_track(&mut self) {
@@ -54,8 +52,7 @@ impl PlayerState {
     pub fn initial_track(&mut self) {
         let uri = self.make_uri();
         self.player.set_uri(Some(&uri));
-        self.sender
-            .input(AppMsg::UpdateUiInitialTrack(self.current_track));
+        self.sender.input(AppMsg::UpdateUiInitialTrack);
     }
 
     pub fn toggle_play_pause(&mut self) {
@@ -70,18 +67,17 @@ impl PlayerState {
         self.player.set_volume(volume);
     }
 
-    pub fn track_next_previous(&mut self, next_previous: i32) {
-        if self.current_track as i32 - next_previous < self.playlist.len() as i32 {
-            let index_next_track = self.current_track as i32 - next_previous;
-            if index_next_track >= 0 {
-                let index_next = index_next_track as usize;
-                self.current_track = index_next;
-                self.sender.input(AppMsg::UpdateUiSimpleTrack(index_next));
-                self.play_track();
-            }
-        }
+    pub fn track_next(&mut self) {
+        self.playlist.track_next();
+        self.sender.input(AppMsg::UpdateUiSimpleTrack);
+        self.play_track();
     }
 
+    pub fn track_previous(&mut self) {
+        self.playlist.track_previous();
+        self.sender.input(AppMsg::UpdateUiSimpleTrack);
+        self.play_track();
+    }
     fn signal_handler(&self) {
         glib::clone!(
             #[strong(rename_to=bus)]
@@ -118,8 +114,32 @@ impl PlayerState {
     }
 
     fn make_uri(&mut self) -> String {
-        let music_file = &self.playlist[self.current_track];
+        let music_file = &self.playlist.get_track();
         let path = &music_file.path;
         glib::filename_to_uri(path, None).unwrap().to_string()
+    }
+
+    pub fn set_current_track(&mut self, new_index: usize) {
+        self.playlist.set_current_track(new_index);
+    }
+
+    pub fn current_track(&self) -> usize {
+        self.playlist.current_track()
+    }
+
+    pub fn len(&self) -> usize {
+        self.playlist.len()
+    }
+
+    pub fn get_track(&self) -> &TrackItem {
+        self.playlist.get_track()
+    }
+
+    pub fn push(&mut self, item: TrackItem) {
+        self.playlist.push(item)
+    }
+
+    pub fn extend(&mut self, vec: Vec<TrackItem>) {
+        self.playlist.extend(vec)
     }
 }

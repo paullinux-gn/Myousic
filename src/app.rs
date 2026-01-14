@@ -57,9 +57,9 @@ pub enum AppMsg {
     ClearPlaylist,
     RepeatOrNextTrack,
     PlayRepeatTrack,
-    UpdateMusicBox(usize),
-    UpdateUiInitialTrack(usize),
-    UpdateUiSimpleTrack(usize),
+    UpdateMusicBox,
+    UpdateUiInitialTrack,
+    UpdateUiSimpleTrack,
     UpdatePosition(u64),
     AdwToastBuild(GString),
     ShufflePlaylist,
@@ -488,51 +488,51 @@ impl Component for AppModel {
             AppMsg::ShufflePlaylist => self.set_is_shuffle(!self.is_shuffle),
             AppMsg::TrackNext => {
                 if self.is_shuffle {
-                    let random_index = rng.random_range(0..self.player_state.playlist.len());
-                    sender.input(AppMsg::UpdateUiSimpleTrack(random_index));
-                    self.player_state.current_track = random_index;
+                    let random_index = rng.random_range(0..self.player_state.len());
+                    self.player_state.set_current_track(random_index);
+                    sender.input(AppMsg::UpdateUiSimpleTrack);
                     self.player_state.play_track()
                 } else {
-                    self.player_state.track_next_previous(-1)
+                    self.player_state.track_next()
                 }
             }
             AppMsg::TrackPrevious => {
                 // TODO: Implement tracks history
                 if self.is_shuffle {
-                    let random_index = rng.random_range(0..self.player_state.playlist.len());
-                    sender.input(AppMsg::UpdateUiSimpleTrack(random_index));
-                    self.player_state.current_track = random_index;
+                    let random_index = rng.random_range(0..self.player_state.len());
+                    self.player_state.set_current_track(random_index);
+                    sender.input(AppMsg::UpdateUiSimpleTrack);
                     self.player_state.play_track()
                 } else {
-                    self.player_state.track_next_previous(1)
+                    self.player_state.track_previous()
                 }
             }
-            AppMsg::UpdateMusicBox(index) => {
-                if let Some(title) = &self.player_state.playlist[index].title {
+            AppMsg::UpdateMusicBox => {
+                if let Some(title) = &self.player_state.get_track().title {
                     widgets.title.set_label(title);
                 } else {
                     widgets.title.set_label("Invalid Title");
                 }
 
-                if let Some(artist) = &self.player_state.playlist[index].artist {
+                if let Some(artist) = &self.player_state.get_track().artist {
                     widgets.artist.set_label(artist);
                 } else {
                     widgets.artist.set_label("Invalid Artist");
                 }
 
-                if let Some(album) = &self.player_state.playlist[index].album {
+                if let Some(album) = &self.player_state.get_track().album {
                     widgets.album.set_label(album);
                 } else {
                     widgets.album.set_label("Invalid Album");
                 }
 
-                if let Some(lyrics) = &self.player_state.playlist[index].lyrics {
+                if let Some(lyrics) = &self.player_state.get_track().lyrics {
                     widgets.lyrics.set_label(lyrics);
                 } else {
                     widgets.lyrics.set_label("No lyrics available");
                 }
 
-                self.set_duration(self.player_state.playlist[index].duration as f64);
+                self.set_duration(self.player_state.get_track().duration as f64);
                 self.set_position(0.0);
                 // FIXME: Too much CPU usage
                 // TODO: Need implement cache
@@ -540,7 +540,7 @@ impl Component for AppModel {
 
                 glib::clone!(
                     #[strong(rename_to = path)]
-                    self.player_state.playlist[index].path,
+                    self.player_state.get_track().path,
                     #[strong]
                     sender_async_channel,
                     move || {
@@ -566,12 +566,12 @@ impl Component for AppModel {
                     }
                 ));
             }
-            AppMsg::UpdateUiInitialTrack(index) => {
-                sender.input(AppMsg::UpdateMusicBox(index));
+            AppMsg::UpdateUiInitialTrack => {
+                sender.input(AppMsg::UpdateMusicBox);
                 self.set_play_pause("media-playback-start-symbolic");
             }
-            AppMsg::UpdateUiSimpleTrack(index) => {
-                sender.input(AppMsg::UpdateMusicBox(index));
+            AppMsg::UpdateUiSimpleTrack => {
+                sender.input(AppMsg::UpdateMusicBox);
                 self.set_play_pause("media-playback-pause-symbolic");
             }
             AppMsg::AdwToastBuild(message) => {
@@ -582,7 +582,7 @@ impl Component for AppModel {
                 if self.repeat_stage {
                     sender.input(AppMsg::PlayRepeatTrack);
                 } else {
-                    if self.player_state.current_track == self.player_state.playlist.len() - 1 {
+                    if self.player_state.current_track() == self.player_state.len() - 1 {
                         sender.input(AppMsg::TrackPlayPause);
                     }
                     sender.input(AppMsg::TrackNext);
@@ -611,7 +611,7 @@ impl Component for AppModel {
             AppMsg::AddSong(paths) => {
                 for path in paths.iter() {
                     let item = read_track_metadata(path, sender.clone());
-                    self.player_state.playlist.push(item.clone());
+                    self.player_state.push(item.clone());
                     if self.tracks.is_empty() {
                         self.player_state.initial_track();
                         self.set_visible_main_stack_page("main_view");
@@ -626,9 +626,9 @@ impl Component for AppModel {
                 sender.input(AppMsg::AdwToastBuild(message))
             }
             AppMsg::TrackSelected(index) => {
-                if self.player_state.current_track != index {
-                    sender.input(AppMsg::UpdateUiSimpleTrack(index));
-                    self.player_state.current_track = index;
+                if self.player_state.current_track() != index {
+                    self.player_state.set_current_track(index);
+                    sender.input(AppMsg::UpdateUiSimpleTrack);
                     self.player_state.play_track();
                 }
             }
@@ -684,7 +684,7 @@ impl Component for AppModel {
                 } else {
                     self.set_visible_main_stack_page("main_view");
 
-                    self.player_state.playlist.extend(items.clone());
+                    self.player_state.extend(items.clone());
 
                     let number = items.len();
 
