@@ -124,11 +124,11 @@ impl PlayerState {
     }
 
     pub fn current_track(&self) -> usize {
-        self.playlist.current_track()
+        self.playlist.current_track
     }
 
     pub fn len(&self) -> usize {
-        self.playlist.len()
+        self.playlist.main_list.len()
     }
 
     pub fn get_track(&self) -> &TrackItem {
@@ -136,10 +136,10 @@ impl PlayerState {
     }
 
     pub fn push(&mut self, item: TrackItem) {
-        self.playlist.push(item)
+        self.playlist.main_list.push(item)
     }
 
     pub fn extend(&mut self, vec: Vec<TrackItem>) {
-        self.playlist.extend(vec)
+        self.playlist.main_list.extend(vec)
     }
 }

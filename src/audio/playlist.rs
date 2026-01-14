@@ -2,8 +2,8 @@ use crate::track_item::TrackItem;
 
 #[derive(Debug)]
 pub struct Playlist {
-    main_list: Vec<TrackItem>,
-    current_track: usize,
+    pub main_list: Vec<TrackItem>,
+    pub current_track: usize,
 }
 
 impl Playlist {
@@ -36,23 +36,7 @@ impl Playlist {
         &self.main_list[self.current_track]
     }
 
-    pub fn current_track(&self) -> usize {
-        self.current_track
-    }
-
     pub fn set_current_track(&mut self, new_index: usize) {
         self.current_track = new_index
-    }
-
-    pub fn len(&self) -> usize {
-        self.main_list.len()
-    }
-
-    pub fn push(&mut self, item: TrackItem) {
-        self.main_list.push(item)
-    }
-
-    pub fn extend(&mut self, vec: Vec<TrackItem>) {
-        self.main_list.extend(vec)
     }
 }
