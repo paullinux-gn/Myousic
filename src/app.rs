@@ -177,24 +177,41 @@ impl Component for AppModel {
                                                 set_halign: gtk::Align::Fill,
                                                 set_valign: gtk::Align::End,
                                                 set_orientation: gtk::Orientation::Vertical,
-                                                #[name(title)]
-                                                gtk::Label {
-                                                    add_css_class: "large-label",
-                                                    set_ellipsize: gtk::pango::EllipsizeMode::End,
-                                                },
-                                                #[name(artist)]
-                                                gtk::Label {
-                                                    set_ellipsize: gtk::pango::EllipsizeMode::End,
-                                                },
-                                                #[name(album)]
-                                                gtk::Label {
-                                                    set_ellipsize: gtk::pango::EllipsizeMode::End,
+                                                add_css_class: "song-details",
+                                                gtk::Box {
+                                                    set_valign: gtk::Align::Center,
+                                                    set_orientation: gtk::Orientation::Vertical,
+                                                    #[name(title)]
+                                                    gtk::Label {
+                                                        set_width_chars: 20,
+                                                        set_margin_start: 24,
+                                                        set_margin_end: 24,
+                                                        add_css_class: "song-title",
+                                                        set_hexpand: true,
+                                                        set_ellipsize: gtk::pango::EllipsizeMode::Middle,
+                                                    },
+                                                    #[name(artist)]
+                                                    gtk::Label {
+                                                        set_width_chars: 25,
+                                                        add_css_class: "song-artist",
+                                                        set_margin_start: 24,
+                                                        set_margin_end: 24,
+                                                        set_ellipsize: gtk::pango::EllipsizeMode::Middle,
+                                                    },
+                                                    #[name(album)]
+                                                    gtk::Label {
+                                                        set_width_chars: 25,
+                                                        set_margin_start: 24,
+                                                        set_margin_end: 24,
+                                                        add_css_class: "song-album",
+                                                        set_ellipsize: gtk::pango::EllipsizeMode::Middle,
+                                                    },
                                                 },
                                                 gtk::Scale {
                                                     set_orientation: gtk::Orientation::Horizontal,
                                                     set_margin_start: 24,
                                                     set_margin_end: 24,
-                                                    set_margin_top: 24,
+                                                    set_margin_top: 8,
                                                     #[watch]
                                                     set_range: (0.0, model.duration),
                                                     #[watch]
