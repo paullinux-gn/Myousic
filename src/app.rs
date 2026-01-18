@@ -6,7 +6,7 @@ use relm4::abstractions::Toaster;
 use relm4::actions::{RelmAction, RelmActionGroup};
 use relm4::prelude::*;
 use relm4::typed_view::grid::TypedGridView;
-use relm4::{ComponentParts, ComponentSender, adw, gtk::glib};
+use relm4::{ComponentParts, ComponentSender, adw, gtk::gdk, gtk::glib};
 use relm4_components::open_dialog::*;
 use std::path::PathBuf;
 
@@ -359,6 +359,22 @@ impl Component for AppModel {
                             set_name: "main_view"
                     }
                 },
+            },
+            add_controller = gtk::DropTarget {
+                set_actions: gdk::DragAction::COPY,
+                set_types: &[gdk::FileList::static_type()],
+                connect_drop[sender] => move |_target, value, _x, _y| {
+                    if let Ok(file_list) = value.get::<gdk::FileList>() {
+                        let files: Vec<PathBuf> = file_list
+                            .files()
+                            .into_iter()
+                            .filter_map(|f| f.path())
+                            .collect();
+                        sender.input(AppMsg::OpenResponse(files));
+                        return true;
+                    }
+                    false
+                }
             }
         }
     }
