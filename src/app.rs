@@ -708,14 +708,16 @@ impl Component for AppModel {
                         self.player_state.initial_track();
                     }
 
-                    for item in items.iter() {
-                        self.tracks.append(item.clone());
+                    let len = items.len();
+
+                    for item in items.into_iter() {
+                        self.tracks.append(item);
                     }
 
-                    if items.len() == 1 {
+                    if len == 1 {
                         "Added track".into()
                     } else {
-                        format!("Added {} tracks", items.len()).into()
+                        format!("Added {} tracks", len).into()
                     }
                 };
                 sender.input(AppMsg::AdwToastBuild(message));
