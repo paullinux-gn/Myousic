@@ -711,7 +711,7 @@ impl Component for AppModel {
                     }
 
                     if items.len() == 1 {
-                        format!("Added track").into()
+                        "Added track".into()
                     } else {
                         format!("Added {} tracks", number).into()
                     }
