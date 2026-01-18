@@ -192,7 +192,7 @@ impl Component for AppModel {
                                                     #[name(artist)]
                                                     gtk::Label {
                                                         set_width_chars: 25,
-                                                        set_margin_start: 24,                                                       set_margin_start: 24,
+                                                        set_margin_start: 24,
                                                         set_margin_end: 24,
                                                         add_css_class: "song-artist",
                                                         set_ellipsize: gtk::pango::EllipsizeMode::Middle,
