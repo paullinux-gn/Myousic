@@ -440,7 +440,11 @@ impl Component for AppModel {
         open_dialog_song.widget().set_title("Select song");
         open_dialog_folder.widget().set_title("Select folder");
 
-        let player_state = PlayerState::new(Vec::new(), sender.clone());
+        let player_state = glib::clone!(
+            #[strong]
+            sender,
+            move || PlayerState::new(Vec::new(), sender)
+        )();
 
         let model = AppModel {
             open_dialog_folder,
