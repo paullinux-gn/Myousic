@@ -700,8 +700,6 @@ impl Component for AppModel {
 
                     self.player_state.extend(items.clone());
 
-                    let number = items.len();
-
                     if self.tracks.is_empty() {
                         self.player_state.initial_track();
                     }
@@ -713,7 +711,7 @@ impl Component for AppModel {
                     if items.len() == 1 {
                         "Added track".into()
                     } else {
-                        format!("Added {} tracks", number).into()
+                        format!("Added {} tracks", items.len()).into()
                     }
                 };
                 sender.input(AppMsg::AdwToastBuild(message));
