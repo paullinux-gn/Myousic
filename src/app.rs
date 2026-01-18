@@ -11,7 +11,7 @@ use relm4_components::open_dialog::*;
 use std::path::PathBuf;
 
 use crate::audio::player_state::PlayerState;
-use crate::metadata::{make_texture, read_track_metadata};
+use crate::metadata::make_texture;
 use crate::open_files::*;
 use crate::track_item::TrackItem;
 
@@ -45,7 +45,6 @@ pub enum AppMsg {
     OpenRequest,
     OpenResponse(Vec<PathBuf>),
     OpenSong,
-    AddSong(Vec<PathBuf>),
     Ignore,
     TrackSelected(usize),
     TrackPlayPause,
@@ -433,7 +432,7 @@ impl Component for AppModel {
                     ..Default::default()
                 })
                 .forward(sender.input_sender(), |response| match response {
-                    OpenDialogResponse::Accept(paths) => AppMsg::AddSong(paths),
+                    OpenDialogResponse::Accept(paths) => AppMsg::OpenResponse(paths),
                     OpenDialogResponse::Cancel => AppMsg::Ignore,
                 })
         };
@@ -640,23 +639,6 @@ impl Component for AppModel {
                     }
                 ));
             }
-            AppMsg::AddSong(paths) => {
-                for path in paths.iter() {
-                    let item = read_track_metadata(path, sender.clone());
-                    self.player_state.push(item.clone());
-                    if self.tracks.is_empty() {
-                        self.player_state.initial_track();
-                        self.set_visible_main_stack_page("main_view");
-                    }
-                    self.tracks.append(item);
-                }
-                let message = if paths.len() == 1 {
-                    "Added track".into()
-                } else {
-                    format!("Added {} tracks", paths.len()).into()
-                };
-                sender.input(AppMsg::AdwToastBuild(message))
-            }
             AppMsg::TrackSelected(index) => {
                 if self.player_state.current_track() != index {
                     self.player_state.set_current_track(index);
@@ -712,7 +694,7 @@ impl Component for AppModel {
         match message {
             CommandMsg::OpenFiles(items) => {
                 let message = if items.is_empty() {
-                    "There are no tracks in the catalog".into()
+                    "There are no tracks available".into()
                 } else {
                     self.set_visible_main_stack_page("main_view");
 
@@ -728,7 +710,11 @@ impl Component for AppModel {
                         self.tracks.append(item.clone());
                     }
 
-                    format!("Added {} tracks", number).into()
+                    if items.len() == 1 {
+                        format!("Added track").into()
+                    } else {
+                        format!("Added {} tracks", number).into()
+                    }
                 };
                 sender.input(AppMsg::AdwToastBuild(message));
             }

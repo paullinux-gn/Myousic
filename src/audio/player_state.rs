@@ -135,10 +135,6 @@ impl PlayerState {
         self.playlist.get_track()
     }
 
-    pub fn push(&mut self, item: TrackItem) {
-        self.playlist.main_list.push(item)
-    }
-
     pub fn extend(&mut self, vec: Vec<TrackItem>) {
         self.playlist.main_list.extend(vec)
     }
