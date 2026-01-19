@@ -8,9 +8,9 @@ use gtk::glib::SignalHandlerId;
 use gtk::prelude::*;
 use relm4::{gtk::glib, prelude::*, typed_view::grid::RelmGridItem};
 
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct TrackItem {
-    pub info: TrackInfo,
+    info: TrackInfo,
     sender: ComponentSender<AppModel>,
 }
 
