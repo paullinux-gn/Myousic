@@ -1,7 +1,7 @@
 use crate::AppModel;
 use crate::app::AppMsg;
 use crate::audio::track_info::TrackInfo;
-use crate::metadata::make_texture;
+use crate::cover::make_texture;
 
 use gtk::gdk::Display;
 use gtk::glib::SignalHandlerId;

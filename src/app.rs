@@ -11,7 +11,7 @@ use relm4_components::open_dialog::*;
 use std::path::PathBuf;
 
 use crate::audio::player_state::PlayerState;
-use crate::metadata::make_texture;
+use crate::cover::make_texture;
 use crate::open_files::*;
 use crate::track_item::TrackItem;
 

@@ -1,6 +1,6 @@
 mod app;
 mod audio;
-mod metadata;
+mod cover;
 mod open_files;
 mod track_item;
 
