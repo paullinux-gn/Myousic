@@ -1,7 +1,7 @@
 use crate::app::AppModel;
 use crate::app::AppMsg;
 use crate::audio::playlist::Playlist;
-use crate::track_item::TrackItem;
+use crate::audio::track_info::TrackInfo;
 use gst::glib;
 use gst::prelude::ElementExtManual;
 use gst_play::*;
@@ -15,7 +15,7 @@ pub struct PlayerState {
 }
 
 impl PlayerState {
-    pub fn new(playlist: Vec<TrackItem>, sender: ComponentSender<AppModel>) -> Self {
+    pub fn new(playlist: Vec<TrackInfo>, sender: ComponentSender<AppModel>) -> Self {
         let player = {
             let player_state = gst_play::Play::default();
             let mut config = player_state.config();
@@ -115,7 +115,7 @@ impl PlayerState {
 
     fn make_uri(&mut self) -> String {
         let music_file = &self.playlist.get_track();
-        let path = &music_file.info.path;
+        let path = &music_file.path;
         glib::filename_to_uri(path, None).unwrap().to_string()
     }
 
@@ -131,11 +131,11 @@ impl PlayerState {
         self.playlist.main_list.len()
     }
 
-    pub fn get_track(&self) -> &TrackItem {
+    pub fn get_track(&self) -> &TrackInfo {
         self.playlist.get_track()
     }
 
-    pub fn extend(&mut self, vec: Vec<TrackItem>) {
+    pub fn extend(&mut self, vec: Vec<TrackInfo>) {
         self.playlist.main_list.extend(vec)
     }
 }

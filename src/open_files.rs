@@ -9,7 +9,7 @@ use walkdir::WalkDir;
 pub async fn open_folder(
     folders: Vec<PathBuf>,
     sender: ComponentSender<AppModel>,
-) -> Vec<TrackItem> {
+) -> ( Vec<TrackItem>, Vec<TrackInfo> ) {
     let audio_extensions = ["mp3", "flac", "wav", "ogg", "m4a", "opus"];
 
     let paths = tokio::task::spawn_blocking(move || {
@@ -36,6 +36,10 @@ pub async fn open_folder(
 
     paths
         .into_iter()
-        .map(|path| TrackItem::new(sender.clone(), TrackInfo::new(&path)))
-        .collect()
+        .map(|path| {
+            let info = TrackInfo::new(&path);
+            let item = TrackItem::new(sender.clone(), info.clone());
+            (item, info)
+        })
+        .unzip()
 }

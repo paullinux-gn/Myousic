@@ -11,7 +11,7 @@ use relm4::{gtk::glib, prelude::*, typed_view::grid::RelmGridItem};
 #[derive(Debug, Clone)]
 pub struct TrackItem {
     pub info: TrackInfo,
-    pub sender: ComponentSender<AppModel>,
+    sender: ComponentSender<AppModel>,
 }
 
 impl TrackItem {

@@ -11,6 +11,7 @@ use relm4_components::open_dialog::*;
 use std::path::PathBuf;
 
 use crate::audio::player_state::PlayerState;
+use crate::audio::track_info::TrackInfo;
 use crate::cover::make_texture;
 use crate::open_files::*;
 use crate::track_item::TrackItem;
@@ -66,7 +67,7 @@ pub enum AppMsg {
 
 #[derive(Debug)]
 pub enum CommandMsg {
-    OpenFiles(Vec<TrackItem>),
+    OpenFiles(Vec<TrackItem>, Vec<TrackInfo>),
 }
 
 #[relm4::component(pub)]
@@ -544,12 +545,12 @@ impl Component for AppModel {
             }
             AppMsg::UpdateMusicBox => {
                 let track = &self.player_state.get_track();
-                widgets.title.set_label(track.info.title());
-                widgets.artist.set_label(track.info.artist());
-                widgets.album.set_label(track.info.album());
-                widgets.lyrics.set_label(track.info.lyrics());
+                widgets.title.set_label(track.title());
+                widgets.artist.set_label(track.artist());
+                widgets.album.set_label(track.album());
+                widgets.lyrics.set_label(track.lyrics());
 
-                self.set_duration(track.info.duration as f64);
+                self.set_duration(track.duration as f64);
                 self.set_position(0.0);
                 // FIXME: Too much CPU usage
                 // TODO: Need implement cache
@@ -557,7 +558,7 @@ impl Component for AppModel {
 
                 glib::clone!(
                     #[strong(rename_to = path)]
-                    self.player_state.get_track().info.path,
+                    self.player_state.get_track().path,
                     #[strong]
                     sender_async_channel,
                     move || {
@@ -620,8 +621,8 @@ impl Component for AppModel {
                     #[strong]
                     sender,
                     async move {
-                        let items = open_folder(folder, sender).await;
-                        CommandMsg::OpenFiles(items)
+                        let (items, info) = open_folder(folder, sender).await;
+                        CommandMsg::OpenFiles(items, info)
                     }
                 ));
             }
@@ -678,21 +679,21 @@ impl Component for AppModel {
         _root: &Self::Root,
     ) {
         match message {
-            CommandMsg::OpenFiles(items) => {
-                let message = if items.is_empty() {
+            CommandMsg::OpenFiles(items_front, items_backend) => {
+                let message = if items_front.is_empty() {
                     "There are no tracks available".into()
                 } else {
                     self.set_visible_main_stack_page("main_view");
 
-                    self.player_state.extend(items.clone());
+                    self.player_state.extend(items_backend);
 
                     if self.tracks.is_empty() {
                         self.player_state.initial_track();
                     }
 
-                    let len = items.len();
+                    let len = items_front.len();
 
-                    for item in items.into_iter() {
+                    for item in items_front.into_iter() {
                         self.tracks.append(item);
                     }
 
