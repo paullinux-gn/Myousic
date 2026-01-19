@@ -543,31 +543,13 @@ impl Component for AppModel {
                 }
             }
             AppMsg::UpdateMusicBox => {
-                if let Some(title) = &self.player_state.get_track().title {
-                    widgets.title.set_label(title);
-                } else {
-                    widgets.title.set_label("Invalid Title");
-                }
+                let track = &self.player_state.get_track();
+                widgets.title.set_label(track.info.title());
+                widgets.artist.set_label(track.info.artist());
+                widgets.album.set_label(track.info.album());
+                widgets.lyrics.set_label(track.info.lyrics());
 
-                if let Some(artist) = &self.player_state.get_track().artist {
-                    widgets.artist.set_label(artist);
-                } else {
-                    widgets.artist.set_label("Invalid Artist");
-                }
-
-                if let Some(album) = &self.player_state.get_track().album {
-                    widgets.album.set_label(album);
-                } else {
-                    widgets.album.set_label("Invalid Album");
-                }
-
-                if let Some(lyrics) = &self.player_state.get_track().lyrics {
-                    widgets.lyrics.set_label(lyrics);
-                } else {
-                    widgets.lyrics.set_label("No lyrics available");
-                }
-
-                self.set_duration(self.player_state.get_track().duration as f64);
+                self.set_duration(track.info.duration as f64);
                 self.set_position(0.0);
                 // FIXME: Too much CPU usage
                 // TODO: Need implement cache
@@ -575,7 +557,7 @@ impl Component for AppModel {
 
                 glib::clone!(
                     #[strong(rename_to = path)]
-                    self.player_state.get_track().path,
+                    self.player_state.get_track().info.path,
                     #[strong]
                     sender_async_channel,
                     move || {

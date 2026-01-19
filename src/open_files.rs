@@ -1,5 +1,5 @@
 use crate::AppModel;
-use crate::metadata::read_track_metadata;
+use crate::audio::track_info::TrackInfo;
 use crate::track_item::TrackItem;
 use relm4::prelude::*;
 use relm4::tokio;
@@ -36,6 +36,6 @@ pub async fn open_folder(
 
     paths
         .into_iter()
-        .map(|path| read_track_metadata(&path, sender.clone()))
+        .map(|path| TrackItem::new(sender.clone(), TrackInfo::new(&path)))
         .collect()
 }

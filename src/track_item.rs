@@ -1,21 +1,23 @@
 use crate::AppModel;
 use crate::app::AppMsg;
+use crate::audio::track_info::TrackInfo;
 use crate::metadata::make_texture;
+
 use gtk::gdk::Display;
 use gtk::glib::SignalHandlerId;
 use gtk::prelude::*;
 use relm4::{gtk::glib, prelude::*, typed_view::grid::RelmGridItem};
-use std::path::PathBuf;
 
 #[derive(Debug, Clone)]
 pub struct TrackItem {
-    pub path: PathBuf,
-    pub artist: Option<String>,
-    pub album: Option<String>,
-    pub title: Option<String>,
-    pub lyrics: Option<String>,
-    pub duration: u64,
+    pub info: TrackInfo,
     pub sender: ComponentSender<AppModel>,
+}
+
+impl TrackItem {
+    pub fn new(sender: ComponentSender<AppModel>, info: TrackInfo) -> Self {
+        TrackItem { info, sender }
+    }
 }
 
 #[derive(Debug)]
@@ -110,19 +112,13 @@ impl RelmGridItem for TrackItem {
     }
 
     fn bind(&mut self, widgets: &mut TrackWidgets, _root: &mut gtk::Box) {
-        if let Some(title) = &self.title {
-            widgets.title_label.set_label(title);
-        } else {
-            widgets.title_label.set_label("Invalid Title");
-        }
-
-        if let Some(artist) = &self.artist {
-            widgets.artist_label.set_label(artist);
-        } else {
-            widgets.artist_label.set_label("Invalid Artist");
-        }
-
-        let duration = format!("{:02}:{:02}", &self.duration / 60, &self.duration % 60);
+        widgets.title_label.set_label(self.info.title());
+        widgets.artist_label.set_label(self.info.artist());
+        let duration = format!(
+            "{:02}:{:02}",
+            &self.info.duration / 60,
+            &self.info.duration % 60
+        );
         widgets.duration_label.set_label(&duration);
 
         // FIXME: Too much CPU/RAM usage when there are a large number of objects
@@ -131,7 +127,7 @@ impl RelmGridItem for TrackItem {
 
         glib::clone!(
             #[strong(rename_to = path)]
-            self.path,
+            self.info.path,
             #[strong]
             sender_async_channel,
             move || {
