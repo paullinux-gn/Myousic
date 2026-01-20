@@ -28,6 +28,8 @@ pub struct AppModel {
     #[tracker::no_eq]
     toaster: Toaster,
     #[tracker::no_eq]
+    vec_for_restore: Vec<PathBuf>,
+    #[tracker::no_eq]
     player_state: PlayerState,
     pub play_pause: &'static str,
     pub visible_main_stack_page: &'static str,
@@ -63,11 +65,14 @@ pub enum AppMsg {
     UpdatePosition(u64),
     AdwToastBuild(GString),
     ShufflePlaylist,
+    RestorePlaylist,
+    OpenFiles(Vec<TrackItem>, Vec<TrackInfo>),
 }
 
 #[derive(Debug)]
 pub enum CommandMsg {
-    OpenFiles(Vec<TrackItem>, Vec<TrackInfo>),
+    AddFiles(Vec<TrackItem>, Vec<TrackInfo>),
+    RestoreFiles(Vec<TrackItem>, Vec<TrackInfo>),
 }
 
 #[relm4::component(pub)]
@@ -106,9 +111,10 @@ impl Component for AppModel {
                                 set_homogeneous: true,
                                 set_spacing: 12,
                                 gtk::Button {
-                                    // TODO: Add function this action
+                                    // FINISHME: Restore playlist after app close
                                     set_label: "Restore playlist",
                                     set_css_classes: &["pill", "suggested-action"],
+                                    connect_clicked => AppMsg::RestorePlaylist,
                                 },
                                 gtk::Button {
                                     set_label: "Open Folder",
@@ -451,6 +457,7 @@ impl Component for AppModel {
             open_dialog_folder,
             open_dialog_song,
             player_state,
+            vec_for_restore: Vec::new(),
             tracks,
             toaster: Toaster::default(),
             tracker: 0,
@@ -622,7 +629,7 @@ impl Component for AppModel {
                     sender,
                     async move {
                         let (items, info) = open_folder(folder, sender).await;
-                        CommandMsg::OpenFiles(items, info)
+                        CommandMsg::AddFiles(items, info)
                     }
                 ));
             }
@@ -667,19 +674,25 @@ impl Component for AppModel {
                 self.tracks.clear();
                 self.set_visible_main_stack_page("initial_view");
             }
-            AppMsg::Ignore => {}
-        }
-        self.update_view(widgets, sender);
-    }
-
-    fn update_cmd(
-        &mut self,
-        message: Self::CommandOutput,
-        sender: ComponentSender<Self>,
-        _root: &Self::Root,
-    ) {
-        match message {
-            CommandMsg::OpenFiles(items_front, items_backend) => {
+            AppMsg::RestorePlaylist => {
+                if self.vec_for_restore.is_empty() {
+                    sender.input(AppMsg::AdwToastBuild(
+                        "Playlist for restore not found".into(),
+                    ));
+                } else {
+                    sender.oneshot_command(glib::clone!(
+                        #[strong]
+                        sender,
+                        #[strong(rename_to=vec_for_restore)]
+                        self.vec_for_restore,
+                        async move {
+                            let (items, info) = open_folder(vec_for_restore, sender).await;
+                            CommandMsg::RestoreFiles(items, info)
+                        }
+                    ));
+                }
+            }
+            AppMsg::OpenFiles(items_front, items_backend) => {
                 let message = if items_front.is_empty() {
                     "There are no tracks available".into()
                 } else {
@@ -704,6 +717,29 @@ impl Component for AppModel {
                     }
                 };
                 sender.input(AppMsg::AdwToastBuild(message));
+            }
+            AppMsg::Ignore => {}
+        }
+        self.update_view(widgets, sender);
+    }
+
+    fn update_cmd(
+        &mut self,
+        message: Self::CommandOutput,
+        sender: ComponentSender<Self>,
+        _root: &Self::Root,
+    ) {
+        match message {
+            CommandMsg::AddFiles(items_front, items_backend) => {
+                for item in items_backend.iter() {
+                    self.vec_for_restore.push(item.path.clone());
+                }
+
+                sender.input(AppMsg::OpenFiles(items_front, items_backend));
+            }
+
+            CommandMsg::RestoreFiles(items_front, items_backend) => {
+                sender.input(AppMsg::OpenFiles(items_front, items_backend));
             }
         }
     }
