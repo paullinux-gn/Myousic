@@ -314,6 +314,10 @@ impl Component for AppModel {
                                                             set_align: gtk::Align::Center,
                                                             set_icon_name: "media-playlist-shuffle-symbolic",
                                                             add_css_class: "flat",
+                                                            #[watch]
+                                                            add_css_class: if model.is_shuffle { "accent" } else { "opaque" },
+                                                            #[watch]
+                                                            remove_css_class: if model.is_shuffle { "opaque" } else { "accent" },
                                                             connect_clicked => AppMsg::ShufflePlaylist,
                                                         },
                                                     }
