@@ -627,13 +627,13 @@ impl Component for AppModel {
                 self.player_state.get_position(position);
                 self.set_getting_position(false);
             }
-            AppMsg::OpenResponse(folder) => {
+            AppMsg::OpenResponse(paths) => {
                 sender.oneshot_command(glib::clone!(
                     #[strong]
                     sender,
                     async move {
-                        let (items, info) = open_folder(folder, sender).await;
-                        CommandMsg::AddFiles(items, info)
+                        let (items_front, items_backend) = open_paths(paths, sender).await;
+                        CommandMsg::AddFiles(items_front, items_backend)
                     }
                 ));
             }
@@ -690,8 +690,8 @@ impl Component for AppModel {
                         #[strong(rename_to=vec_for_restore)]
                         self.vec_for_restore,
                         async move {
-                            let (items, info) = open_folder(vec_for_restore, sender).await;
-                            CommandMsg::RestoreFiles(items, info)
+                            let (items_front, items_backend) = open_paths(vec_for_restore, sender).await;
+                            CommandMsg::RestoreFiles(items_front, items_backend)
                         }
                     ));
                 }

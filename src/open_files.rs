@@ -6,17 +6,17 @@ use relm4::tokio;
 use std::path::PathBuf;
 use walkdir::WalkDir;
 
-pub async fn open_folder(
-    folders: Vec<PathBuf>,
+pub async fn open_paths(
+    paths: Vec<PathBuf>,
     sender: ComponentSender<AppModel>,
 ) -> (Vec<TrackItem>, Vec<TrackInfo>) {
     let audio_extensions = ["mp3", "flac", "wav", "ogg", "m4a", "opus"];
 
-    let paths = tokio::task::spawn_blocking(move || {
-        folders
+    let received_paths = tokio::task::spawn_blocking(move || {
+        paths
             .into_iter()
-            .flat_map(|folder| {
-                WalkDir::new(&folder)
+            .flat_map(|paths| {
+                WalkDir::new(&paths)
                     .into_iter()
                     .filter_map(Result::ok)
                     .filter(|e| e.file_type().is_file())
@@ -34,7 +34,7 @@ pub async fn open_folder(
     .await
     .unwrap();
 
-    paths
+    received_paths
         .into_iter()
         .map(|path| {
             let info = TrackInfo::new(&path);
