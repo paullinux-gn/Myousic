@@ -624,7 +624,7 @@ impl Component for AppModel {
             }
             AppMsg::GetPosition(position) => {
                 self.set_position(position);
-                self.player_state.get_position(position);
+                self.player_state.seek_position(position);
                 self.set_getting_position(false);
             }
             AppMsg::OpenResponse(paths) => {

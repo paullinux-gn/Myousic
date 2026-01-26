@@ -108,7 +108,7 @@ impl PlayerState {
         )();
     }
 
-    pub fn get_position(&self, position: f64) {
+    pub fn seek_position(&self, position: f64) {
         let get_pos = gst::ClockTime::from_seconds(position as u64);
         self.player.seek(get_pos);
     }
