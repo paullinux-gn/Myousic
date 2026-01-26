@@ -29,7 +29,6 @@ impl Playlist {
     }
 
     pub fn get_track(&self) -> &TrackInfo {
-        println!("{:?}", self.current_track);
         &self.main_list[self.current_track]
     }
 
