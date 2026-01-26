@@ -690,7 +690,8 @@ impl Component for AppModel {
                         #[strong(rename_to=vec_for_restore)]
                         self.vec_for_restore,
                         async move {
-                            let (items_front, items_backend) = open_paths(vec_for_restore, sender).await;
+                            let (items_front, items_backend) =
+                                open_paths(vec_for_restore, sender).await;
                             CommandMsg::RestoreFiles(items_front, items_backend)
                         }
                     ));

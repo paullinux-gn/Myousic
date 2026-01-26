@@ -21,7 +21,7 @@ impl Playlist {
         }
     }
 
-    pub fn track_previous(&mut self){
+    pub fn track_previous(&mut self) {
         let index_next = self.current_track as i32 - 1;
         if index_next >= 0 {
             self.current_track = index_next as usize;
