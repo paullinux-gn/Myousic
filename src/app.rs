@@ -1,4 +1,4 @@
-use gst::glib::GString;
+use gtk::glib::GString;
 use gtk::gdk::Display;
 use gtk::prelude::*;
 use rand::prelude::*;
