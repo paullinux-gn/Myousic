@@ -14,21 +14,18 @@ impl Playlist {
         }
     }
 
-    pub fn track_next(&mut self) -> Option<&TrackInfo> {
+    pub fn track_next(&mut self) {
         let index_next = self.current_track + 1;
         if index_next < self.main_list.len() {
             self.current_track = index_next;
         }
-        None
     }
 
-    pub fn track_previous(&mut self) -> Option<&TrackInfo> {
+    pub fn track_previous(&mut self){
         let index_next = self.current_track as i32 - 1;
         if index_next >= 0 {
             self.current_track = index_next as usize;
-            return Some(self.get_track());
         }
-        None
     }
 
     pub fn get_track(&self) -> &TrackInfo {
