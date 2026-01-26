@@ -16,9 +16,8 @@ impl Playlist {
 
     pub fn track_next(&mut self) -> Option<&TrackInfo> {
         let index_next = self.current_track + 1;
-        if index_next + 1 < self.main_list.len() {
+        if index_next < self.main_list.len() {
             self.current_track = index_next;
-            return Some(self.get_track());
         }
         None
     }
@@ -33,6 +32,7 @@ impl Playlist {
     }
 
     pub fn get_track(&self) -> &TrackInfo {
+        println!("{:?}", self.current_track);
         &self.main_list[self.current_track]
     }
 
