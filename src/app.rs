@@ -344,7 +344,6 @@ impl Component for AppModel {
                                                     set_propagate_natural_height: true,
                                                     #[local_ref]
                                                     lyrics_view -> gtk::ListView {
-                                                        set_align: gtk::Align::Center,
                                                         add_css_class: "track-list",
                                                         set_single_click_activate: true,
                                                     },
