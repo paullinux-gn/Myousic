@@ -17,6 +17,7 @@ One of the most important aim of Vinyl is a simple codebase that does not lag be
 However, this is not the case now :D
 
 ![preview1](./images/preview1.png)
+![preview2](./images/preview2.png)
 
 ## Run
 Firstly, run require rust, gtk4, libadwaita, gstreamer and you're favorite Linux distribution
