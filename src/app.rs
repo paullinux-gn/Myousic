@@ -6,6 +6,7 @@ use relm4::abstractions::Toaster;
 use relm4::actions::{RelmAction, RelmActionGroup};
 use relm4::prelude::*;
 use relm4::typed_view::grid::TypedGridView;
+use relm4::typed_view::list::TypedListView;
 use relm4::{ComponentParts, ComponentSender, adw, gtk::gdk, gtk::glib};
 use relm4_components::open_dialog::*;
 use std::path::PathBuf;
@@ -14,6 +15,7 @@ use std::sync::Arc;
 use crate::audio::player_state::PlayerState;
 use crate::audio::track_info::TrackInfo;
 use crate::cover::make_texture;
+use crate::lyrics_item::LyricsItem;
 use crate::open_files::*;
 use crate::track_item::TrackItem;
 
@@ -26,6 +28,8 @@ pub struct AppModel {
     open_dialog_song: Controller<OpenDialogMulti>,
     #[tracker::no_eq]
     tracks: TypedGridView<TrackItem, gtk::NoSelection>,
+    #[tracker::no_eq]
+    lyrics: TypedListView<LyricsItem, gtk::NoSelection>,
     #[tracker::no_eq]
     toaster: Toaster,
     #[tracker::no_eq]
@@ -327,11 +331,33 @@ impl Component for AppModel {
                                         }
                                     },
                                     add_titled_with_icon[Some("Lyrics"), "Lyrics", "view-continuous-symbolic"] = &gtk::Overlay {
-                                        gtk::ScrolledWindow {
-                                            #[name(lyrics)]
-                                            gtk::Label {
-                                                set_label: "Lyrics here"
-                                            }
+                                        #[name(lyrics_stack)]
+                                        gtk::Stack {
+                                            set_transition_type: gtk::StackTransitionType::Crossfade,
+                                            add_child = &gtk::Box {
+                                                set_orientation: gtk::Orientation::Vertical,
+                                                gtk::ScrolledWindow {
+                                                    set_halign: gtk::Align::Fill,
+                                                    set_vexpand: true,
+                                                    set_hscrollbar_policy: gtk::PolicyType::Never,
+                                                    set_vscrollbar_policy: gtk::PolicyType::Automatic,
+                                                    set_propagate_natural_height: true,
+                                                    #[local_ref]
+                                                    lyrics_view -> gtk::ListView {
+                                                        set_align: gtk::Align::Center,
+                                                        add_css_class: "track-list",
+                                                        set_single_click_activate: true,
+                                                    },
+                                                }
+                                            } -> {
+                                                set_name: "lyrics"
+                                            },
+                                            add_child = &gtk::Label {
+                                                set_label: "No lyrics available"
+                                            } -> {
+                                                set_name: "empty_lyrics"
+                                            },
+                                            set_visible_child_name: "empty_lyrics",
                                         }
                                     }
                                 },
@@ -417,6 +443,7 @@ impl Component for AppModel {
         }
 
         let tracks: TypedGridView<TrackItem, gtk::NoSelection> = TypedGridView::new();
+        let lyrics: TypedListView<LyricsItem, gtk::NoSelection> = TypedListView::new();
 
         let open_dialog_folder = OpenDialogMulti::builder()
             .transient_for_native(&root)
@@ -464,6 +491,7 @@ impl Component for AppModel {
             player_state,
             vec_for_restore: Vec::new(),
             tracks,
+            lyrics,
             toaster: Toaster::default(),
             tracker: 0,
             play_pause: "media-playback-start-symbolic",
@@ -478,6 +506,7 @@ impl Component for AppModel {
             volume_icon: "audio-volume-high-symbolic",
         };
         let tracks_view = &model.tracks.view;
+        let lyrics_view = &model.lyrics.view;
         let toast_overlay = model.toaster.overlay_widget();
         let widgets = view_output!();
 
@@ -560,7 +589,25 @@ impl Component for AppModel {
                 widgets.title.set_label(track.title());
                 widgets.artist.set_label(track.artist());
                 widgets.album.set_label(track.album());
-                widgets.lyrics.set_label(track.lyrics());
+                self.lyrics.clear();
+                let lyrics = track.lyrics();
+                if !lyrics.is_empty() {
+                    for (position, text) in lyrics.iter() {
+                        let lyric_item = glib::clone!(
+                            #[strong]
+                            sender,
+                            #[strong]
+                            text,
+                            #[strong]
+                            position,
+                            move || LyricsItem::new(sender, text, position)
+                        )();
+                        self.lyrics.append(lyric_item);
+                        widgets.lyrics_stack.set_visible_child_name("lyrics");
+                    }
+                } else {
+                    widgets.lyrics_stack.set_visible_child_name("empty_lyrics");
+                }
                 self.set_duration(track.duration() as f64);
                 self.set_position(0.0);
 
