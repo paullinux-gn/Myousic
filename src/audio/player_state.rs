@@ -115,7 +115,7 @@ impl PlayerState {
 
     fn make_uri(&mut self) -> String {
         let music_file = &self.playlist.get_track();
-        let path = &music_file.path;
+        let path = &music_file.path();
         glib::filename_to_uri(path, None).unwrap().to_string()
     }
 

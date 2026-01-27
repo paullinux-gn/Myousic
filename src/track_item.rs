@@ -116,8 +116,8 @@ impl RelmGridItem for TrackItem {
         widgets.artist_label.set_label(self.info.artist());
         let duration = format!(
             "{:02}:{:02}",
-            &self.info.duration / 60,
-            &self.info.duration % 60
+            &self.info.duration() / 60,
+            &self.info.duration() % 60
         );
         widgets.duration_label.set_label(&duration);
 
@@ -127,7 +127,7 @@ impl RelmGridItem for TrackItem {
 
         glib::clone!(
             #[strong(rename_to = path)]
-            self.info.path,
+            self.info.path(),
             #[strong]
             sender_async_channel,
             move || {

@@ -1,5 +1,5 @@
-use gtk::glib::GString;
 use gtk::gdk::Display;
+use gtk::glib::GString;
 use gtk::prelude::*;
 use rand::prelude::*;
 use relm4::abstractions::Toaster;
@@ -561,7 +561,7 @@ impl Component for AppModel {
                 widgets.album.set_label(track.album());
                 widgets.lyrics.set_label(track.lyrics());
 
-                self.set_duration(track.duration as f64);
+                self.set_duration(track.duration() as f64);
                 self.set_position(0.0);
                 // FIXME: Too much CPU usage
                 // TODO: Need implement cache
@@ -569,7 +569,7 @@ impl Component for AppModel {
 
                 glib::clone!(
                     #[strong(rename_to = path)]
-                    self.player_state.get_track().path,
+                    self.player_state.get_track().path(),
                     #[strong]
                     sender_async_channel,
                     move || {
@@ -737,7 +737,7 @@ impl Component for AppModel {
         match message {
             CommandMsg::AddFiles(items_front, items_backend) => {
                 for item in items_backend.iter() {
-                    self.vec_for_restore.push(item.path.clone());
+                    self.vec_for_restore.push(item.path().clone());
                 }
 
                 sender.input(AppMsg::OpenFiles(items_front, items_backend));

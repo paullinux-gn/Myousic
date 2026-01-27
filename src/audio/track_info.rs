@@ -3,12 +3,12 @@ use std::path::PathBuf;
 
 #[derive(Debug, Clone)]
 pub struct TrackInfo {
-    pub path: PathBuf,
+    path: PathBuf,
     artist: Option<String>,
     album: Option<String>,
     title: Option<String>,
     lyrics: Option<String>,
-    pub duration: u64,
+    duration: u64,
 }
 impl TrackInfo {
     pub fn artist(&self) -> &str {
@@ -41,6 +41,14 @@ impl TrackInfo {
         } else {
             "No lyrics available"
         }
+    }
+
+    pub fn duration(&self) -> u64 {
+        self.duration
+    }
+
+    pub fn path(&self) -> &PathBuf {
+        &self.path
     }
 
     pub fn new(path: &PathBuf) -> Self {
