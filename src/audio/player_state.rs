@@ -6,6 +6,7 @@ use gst::glib;
 use gst::prelude::ElementExtManual;
 use gst_play::*;
 use relm4::ComponentSender;
+use std::sync::Arc;
 
 #[derive(Debug)]
 pub struct PlayerState {
@@ -15,7 +16,7 @@ pub struct PlayerState {
 }
 
 impl PlayerState {
-    pub fn new(playlist: Vec<TrackInfo>, sender: ComponentSender<AppModel>) -> Self {
+    pub fn new(playlist: Vec<Arc<TrackInfo>>, sender: ComponentSender<AppModel>) -> Self {
         let player = {
             let player_state = gst_play::Play::default();
             let mut config = player_state.config();
@@ -135,7 +136,7 @@ impl PlayerState {
         self.playlist.get_track()
     }
 
-    pub fn extend(&mut self, vec: Vec<TrackInfo>) {
+    pub fn extend(&mut self, vec: Vec<Arc<TrackInfo>>) {
         self.playlist.main_list.extend(vec)
     }
 }

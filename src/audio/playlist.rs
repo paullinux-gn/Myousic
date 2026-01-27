@@ -1,13 +1,14 @@
 use crate::audio::track_info::TrackInfo;
+use std::sync::Arc;
 
 #[derive(Debug)]
 pub struct Playlist {
-    pub main_list: Vec<TrackInfo>,
+    pub main_list: Vec<Arc<TrackInfo>>,
     pub current_track: usize,
 }
 
 impl Playlist {
-    pub fn new(main_list: Vec<TrackInfo>) -> Self {
+    pub fn new(main_list: Vec<Arc<TrackInfo>>) -> Self {
         Playlist {
             main_list,
             current_track: 0,

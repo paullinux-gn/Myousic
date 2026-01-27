@@ -7,15 +7,16 @@ use gtk::gdk::Display;
 use gtk::glib::SignalHandlerId;
 use gtk::prelude::*;
 use relm4::{gtk::glib, prelude::*, typed_view::grid::RelmGridItem};
+use std::sync::Arc;
 
 #[derive(Debug)]
 pub struct TrackItem {
-    info: TrackInfo,
+    info: Arc<TrackInfo>,
     sender: ComponentSender<AppModel>,
 }
 
 impl TrackItem {
-    pub fn new(sender: ComponentSender<AppModel>, info: TrackInfo) -> Self {
+    pub fn new(sender: ComponentSender<AppModel>, info: Arc<TrackInfo>) -> Self {
         TrackItem { info, sender }
     }
 }

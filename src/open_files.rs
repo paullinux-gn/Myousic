@@ -4,12 +4,13 @@ use crate::track_item::TrackItem;
 use relm4::prelude::*;
 use relm4::tokio;
 use std::path::PathBuf;
+use std::sync::Arc;
 use walkdir::WalkDir;
 
 pub async fn open_paths(
     paths: Vec<PathBuf>,
     sender: ComponentSender<AppModel>,
-) -> (Vec<TrackItem>, Vec<TrackInfo>) {
+) -> (Vec<TrackItem>, Vec<Arc<TrackInfo>>) {
     let audio_extensions = ["mp3", "flac", "wav", "ogg", "m4a", "opus"];
 
     let received_paths = tokio::task::spawn_blocking(move || {
@@ -37,7 +38,7 @@ pub async fn open_paths(
     received_paths
         .into_iter()
         .map(|path| {
-            let info = TrackInfo::new(&path);
+            let info = Arc::new(TrackInfo::new(&path));
             let item = TrackItem::new(sender.clone(), info.clone());
             (item, info)
         })

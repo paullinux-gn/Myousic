@@ -9,6 +9,7 @@ use relm4::typed_view::grid::TypedGridView;
 use relm4::{ComponentParts, ComponentSender, adw, gtk::gdk, gtk::glib};
 use relm4_components::open_dialog::*;
 use std::path::PathBuf;
+use std::sync::Arc;
 
 use crate::audio::player_state::PlayerState;
 use crate::audio::track_info::TrackInfo;
@@ -66,13 +67,13 @@ pub enum AppMsg {
     AdwToastBuild(GString),
     ShufflePlaylist,
     RestorePlaylist,
-    OpenFiles(Vec<TrackItem>, Vec<TrackInfo>),
+    OpenFiles(Vec<TrackItem>, Vec<Arc<TrackInfo>>),
 }
 
 #[derive(Debug)]
 pub enum CommandMsg {
-    AddFiles(Vec<TrackItem>, Vec<TrackInfo>),
-    RestoreFiles(Vec<TrackItem>, Vec<TrackInfo>),
+    AddFiles(Vec<TrackItem>, Vec<Arc<TrackInfo>>),
+    RestoreFiles(Vec<TrackItem>, Vec<Arc<TrackInfo>>),
 }
 
 #[relm4::component(pub)]
