@@ -560,9 +560,9 @@ impl Component for AppModel {
                 widgets.artist.set_label(track.artist());
                 widgets.album.set_label(track.album());
                 widgets.lyrics.set_label(track.lyrics());
-
                 self.set_duration(track.duration() as f64);
                 self.set_position(0.0);
+
                 // FIXME: Too much CPU usage
                 // TODO: Need implement cache
                 let (sender_async_channel, receiver) = async_channel::bounded(1);
@@ -702,19 +702,14 @@ impl Component for AppModel {
                     "There are no tracks available".into()
                 } else {
                     self.set_visible_main_stack_page("main_view");
-
                     self.player_state.extend(items_backend);
-
                     if self.tracks.is_empty() {
                         self.player_state.initial_track();
                     }
-
                     let len = items_front.len();
-
                     for item in items_front.into_iter() {
                         self.tracks.append(item);
                     }
-
                     if len == 1 {
                         "Added track".into()
                     } else {
@@ -739,7 +734,6 @@ impl Component for AppModel {
                 for item in items_backend.iter() {
                     self.vec_for_restore.push(item.path().clone());
                 }
-
                 sender.input(AppMsg::OpenFiles(items_front, items_backend));
             }
 
