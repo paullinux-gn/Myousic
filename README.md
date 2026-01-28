@@ -1,5 +1,5 @@
-Vinyl
-=======
+<div align="center">
+<h1 align="center">Vinyl</h1>
 
 <img 
     src="./data/hicolor/scalable/apps/page.codeberg.M23Snezhok.Vinyl.svg" 
@@ -7,6 +7,20 @@ Vinyl
     height="150" 
     alt="Vinyl logo" 
 />
+
+[![Forks][forks-shield]][forks-url]
+[![Stargazers][stars-shield]][stars-url]
+[![Issues][issues-shield]][issues-url]
+[![License][license-shield]][license-url]
+
+[license-shield]: https://img.shields.io/badge/license-gpl3%20or%20later-brightgreen?style=for-the-badge&color=813D9C
+[license-url]: https://codeberg.org/M23Snezhok/Vinyl/src/branch/main/LICENSE
+[stars-shield]: https://img.shields.io/gitea/stars/M23Snezhok/Vinyl?gitea_url=https%3A%2F%2Fcodeberg.org&style=for-the-badge&color=813D9C
+[stars-url]: https://codeberg.org/M23Snezhok/Vinyl/stars
+[forks-shield]: https://img.shields.io/gitea/forks/M23Snezhok/Vinyl?gitea_url=https%3A%2F%2Fcodeberg.org&style=for-the-badge&color=813D9C
+[forks-url]: https://codeberg.org/M23Snezhok/Vinyl/forks
+[issues-shield]: https://img.shields.io/gitea/issues/open/M23Snezhok/Vinyl?gitea_url=https%3A%2F%2Fcodeberg.org&style=for-the-badge&color=813D9C
+[issues-url]: https://codeberg.org/M23Snezhok/Vinyl/issues
 
 Simple adwaita music player, developed on [relm4](https://relm4.org/) and [gst-rs](https://gitlab.freedesktop.org/gstreamer/gstreamer-rs)
 
@@ -18,6 +32,7 @@ However, this is not the case now :D
 
 ![preview1](./images/preview1.png)
 ![preview2](./images/preview2.png)
+</div>
 
 ## Run
 Firstly, run require rust, gtk4, libadwaita, gstreamer and you're favorite Linux distribution
