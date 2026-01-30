@@ -72,6 +72,8 @@ pub enum AppMsg {
     ShufflePlaylist,
     RestorePlaylist,
     OpenFiles(Vec<TrackItem>, Vec<Arc<TrackInfo>>),
+    Progress(f64),
+    ProgressFinished,
 }
 
 #[derive(Debug)]
@@ -377,6 +379,11 @@ impl Component for AppModel {
                             },
                             gtk::Box {
                                 set_orientation: gtk::Orientation::Vertical,
+                                #[name(progress_bar)]
+                                gtk::ProgressBar {
+                                    set_visible: false,
+                                    add_css_class: "osd",
+                                },
                                 gtk::ScrolledWindow {
                                     set_halign: gtk::Align::Fill,
                                     set_vexpand: true,
@@ -562,6 +569,14 @@ impl Component for AppModel {
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
             AppMsg::PlayRepeatTrack => self.player_state.play_track(),
             AppMsg::ShufflePlaylist => self.set_is_shuffle(!self.is_shuffle),
+            AppMsg::Progress(process) => {
+                if self.visible_main_stack_page == "initial_view" {
+                    self.set_visible_main_stack_page("main_view");
+                }
+                widgets.progress_bar.set_visible(true);
+                widgets.progress_bar.set_fraction(process);
+            }
+            AppMsg::ProgressFinished => widgets.progress_bar.set_visible(false),
             AppMsg::TrackNext => {
                 if self.is_shuffle {
                     let random_index = rng.random_range(0..self.player_state.len());

@@ -46,7 +46,7 @@ impl RelmListItem for LyricsItem {
                 #[name(button)]
                 gtk::Button {
                     set_size_request: (325, 60),
-                    set_margin_start: 10, 
+                    set_margin_start: 10,
                     add_css_class: "flat",
                     #[name(line_label)]
                     gtk::Label {
