@@ -344,7 +344,7 @@ impl Component for AppModel {
                                                     set_propagate_natural_height: true,
                                                     #[local_ref]
                                                     lyrics_view -> gtk::ListView {
-                                                        add_css_class: "track-list",
+                                                        add_css_class: "transparent-list",
                                                         set_single_click_activate: true,
                                                     },
                                                 }
@@ -385,7 +385,7 @@ impl Component for AppModel {
                                     set_propagate_natural_height: true,
                                     #[local_ref]
                                     tracks_view -> gtk::GridView {
-                                        add_css_class: "track-list",
+                                        add_css_class: "transparent-list",
                                         set_single_click_activate: true,
                                     },
                                 }
