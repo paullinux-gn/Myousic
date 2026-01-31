@@ -176,6 +176,7 @@ impl Component for AppModel {
                                         #[name(cover)]
                                         gtk::Image {
                                             add_css_class: "song-cover",
+                                            set_icon_name: Some("audio-x-generic-symbolic"),
                                             set_overflow: gtk::Overflow::Hidden,
                                             set_hexpand: true,
                                             set_vexpand: true,
@@ -200,6 +201,7 @@ impl Component for AppModel {
                                                         set_margin_start: 24,
                                                         set_margin_end: 24,
                                                         add_css_class: "song-title",
+                                                        set_label: "Title",
                                                         set_ellipsize: gtk::pango::EllipsizeMode::Middle,
                                                     },
                                                     #[name(artist)]
@@ -208,6 +210,7 @@ impl Component for AppModel {
                                                         set_margin_start: 24,
                                                         set_margin_end: 24,
                                                         add_css_class: "song-artist",
+                                                        set_label: "Artist",
                                                         set_ellipsize: gtk::pango::EllipsizeMode::Middle,
                                                     },
                                                     #[name(album)]
@@ -216,6 +219,7 @@ impl Component for AppModel {
                                                         set_margin_start: 24,
                                                         set_margin_end: 24,
                                                         add_css_class: "song-album",
+                                                        set_label: "Album",
                                                         set_ellipsize: gtk::pango::EllipsizeMode::Middle,
                                                     },
                                                 },
@@ -738,7 +742,15 @@ impl Component for AppModel {
             AppMsg::ClearPlaylist => {
                 self.player_state.clear();
                 self.tracks.clear();
+                widgets.title.set_label("Title");
+                widgets.artist.set_label("Artist");
+                widgets.album.set_label("Album");
+                self.set_position(0.0);
+                self.set_duration(100.0);
                 self.set_visible_main_stack_page("initial_view");
+                widgets
+                    .cover
+                    .set_icon_name(Some("audio-x-generic-symbolic"));
             }
             AppMsg::RestorePlaylist => {
                 if self.vec_for_restore.is_empty() {
@@ -763,7 +775,6 @@ impl Component for AppModel {
                 let message = if items_front.is_empty() {
                     "There are no tracks available".into()
                 } else {
-                    self.set_visible_main_stack_page("main_view");
                     self.player_state.extend(items_backend);
                     if self.tracks.is_empty() {
                         self.player_state.initial_track();
