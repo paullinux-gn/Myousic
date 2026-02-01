@@ -1,5 +1,8 @@
 use crate::AppModel;
+use crate::app::AppMsg;
 
+use gtk::glib;
+use gtk::glib::SignalHandlerId;
 use gtk::prelude::*;
 use relm4::{prelude::*, typed_view::list::RelmListItem};
 
@@ -9,6 +12,7 @@ pub struct LyricsItem {
     position: Option<f64>,
     line_lyric: String,
     sender: ComponentSender<AppModel>,
+    signal_handler: Option<SignalHandlerId>,
 }
 
 impl LyricsItem {
@@ -21,6 +25,7 @@ impl LyricsItem {
             line_lyric,
             sender,
             position,
+            signal_handler: Default::default(),
         }
     }
 
@@ -32,6 +37,7 @@ impl LyricsItem {
 #[derive(Debug)]
 pub struct LyricsWidgets {
     line_label: gtk::Label,
+    button: gtk::Button,
 }
 
 impl RelmListItem for LyricsItem {
@@ -60,12 +66,32 @@ impl RelmListItem for LyricsItem {
             }
         }
 
-        let widgets = LyricsWidgets { line_label };
+        let widgets = LyricsWidgets { line_label, button };
 
         (root, widgets)
     }
 
     fn bind(&mut self, widgets: &mut LyricsWidgets, _root: &mut gtk::Box) {
-        widgets.line_label.set_label(self.line_lyric());
+        widgets.line_label.set_label(self.line_lyric()); 
+        let handler_id = widgets.button.connect_clicked(glib::clone!(
+            #[strong(rename_to=sender)]
+            self.sender,
+            #[strong(rename_to=position)]
+            self.position,
+            move |_btn| {
+                if let Some(position) = position {
+                    sender.input(AppMsg::GetPosition(position))
+                } else {
+                    sender.input(AppMsg::AdwToastBuild("Positon not found".into()))
+                }
+            }
+        ));
+        self.signal_handler = Some(handler_id);
+    }
+
+    fn unbind(&mut self, widgets: &mut Self::Widgets, _root: &mut Self::Root) {
+        if let Some(id) = self.signal_handler.take() {
+            widgets.button.disconnect(id)
+        }
     }
 }

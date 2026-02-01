@@ -808,7 +808,7 @@ impl Component for AppModel {
                     let path = glib::clone!(
                         #[strong(rename_to=path)]
                         item.path(),
-                        move || path 
+                        move || path
                     )();
                     self.vec_for_restore.push(path);
                 }
