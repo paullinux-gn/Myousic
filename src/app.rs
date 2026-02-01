@@ -805,7 +805,12 @@ impl Component for AppModel {
         match message {
             CommandMsg::AddFiles(items_front, items_backend) => {
                 for item in items_backend.iter() {
-                    self.vec_for_restore.push(item.path().clone());
+                    let path = glib::clone!(
+                        #[strong(rename_to=path)]
+                        item.path(),
+                        move || path 
+                    )();
+                    self.vec_for_restore.push(path);
                 }
                 sender.input(AppMsg::OpenFiles(items_front, items_backend));
             }
