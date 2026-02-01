@@ -13,11 +13,12 @@ use std::sync::Arc;
 pub struct TrackItem {
     info: Arc<TrackInfo>,
     sender: ComponentSender<AppModel>,
+    signal_handler: Option<SignalHandlerId>,
 }
 
 impl TrackItem {
     pub fn new(sender: ComponentSender<AppModel>, info: Arc<TrackInfo>) -> Self {
-        TrackItem { info, sender }
+        TrackItem { info, sender, signal_handler: Default::default() }
     }
 }
 
@@ -29,7 +30,6 @@ pub struct TrackWidgets {
     duration_label: gtk::Label,
     image: gtk::Image,
     grid_item: gtk::ListItem,
-    click_handler: Option<SignalHandlerId>,
 }
 
 impl RelmGridItem for TrackItem {
@@ -106,7 +106,6 @@ impl RelmGridItem for TrackItem {
             duration_label,
             image,
             grid_item: item.clone(),
-            click_handler: None,
         };
 
         (root, widgets)
@@ -165,11 +164,11 @@ impl RelmGridItem for TrackItem {
                 sender.input(AppMsg::TrackSelected(index))
             }
         ));
-        widgets.click_handler = Some(handler_id);
+        self.signal_handler = Some(handler_id);
     }
 
     fn unbind(&mut self, widgets: &mut Self::Widgets, _root: &mut Self::Root) {
-        if let Some(id) = widgets.click_handler.take() {
+        if let Some(id) = self.signal_handler.take() {
             widgets.button.disconnect(id)
         }
     }
