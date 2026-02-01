@@ -109,7 +109,11 @@ impl RelmGridItem for TrackItem {
             artist_label,
             duration_label,
             image,
-            grid_item: item.clone(),
+            grid_item: glib::clone!(
+                #[strong]
+                item,
+                move || item
+            )(),
         };
 
         (root, widgets)
