@@ -18,7 +18,11 @@ pub struct TrackItem {
 
 impl TrackItem {
     pub fn new(sender: ComponentSender<AppModel>, info: Arc<TrackInfo>) -> Self {
-        TrackItem { info, sender, signal_handler: Default::default() }
+        TrackItem {
+            info,
+            sender,
+            signal_handler: Default::default(),
+        }
     }
 }
 
