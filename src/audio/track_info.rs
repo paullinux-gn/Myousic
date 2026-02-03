@@ -7,7 +7,7 @@ pub struct TrackInfo {
     path: PathBuf,
     artist: Option<String>,
     album: Option<String>,
-    title: Option<String>,
+    title: String,
     lyrics: Vec<(Option<f64>, String)>,
     duration: u64,
 }
@@ -21,11 +21,7 @@ impl TrackInfo {
     }
 
     pub fn title(&self) -> &str {
-        if let Some(title) = &self.title {
-            title.as_ref()
-        } else {
-            "Unknown Title"
-        }
+        self.title.as_ref()
     }
 
     pub fn album(&self) -> &str {
@@ -55,7 +51,11 @@ impl TrackInfo {
                 return TrackInfo {
                     path: path.to_path_buf(),
                     artist: None,
-                    title: None,
+                    title: path
+                    .file_stem()
+                    .and_then(|s| s.to_str())
+                    .unwrap_or("Unknown")
+                    .to_string(),
                     album: None,
                     lyrics: vec![],
                     duration: 0,
@@ -87,14 +87,19 @@ impl TrackInfo {
                 }
             }
         }
-
+        let return_title = title.unwrap_or_else(|| {
+        path.file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or("Unknown")
+            .to_string()
+        });
         let lyrics = Self::lyrics_to_vec(raw_lyrics);
         let properties = lofty::prelude::AudioFile::properties(&tagged_file);
         let duration = properties.duration().as_secs();
 
         TrackInfo {
             path: path.to_path_buf(),
-            title,
+            title: return_title,
             artist,
             album,
             lyrics,
