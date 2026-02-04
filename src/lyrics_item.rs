@@ -72,7 +72,7 @@ impl RelmListItem for LyricsItem {
     }
 
     fn bind(&mut self, widgets: &mut LyricsWidgets, _root: &mut gtk::Box) {
-        widgets.line_label.set_label(self.line_lyric()); 
+        widgets.line_label.set_label(self.line_lyric());
         let handler_id = widgets.button.connect_clicked(glib::clone!(
             #[strong(rename_to=sender)]
             self.sender,

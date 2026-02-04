@@ -3,7 +3,6 @@ use crate::app::AppMsg;
 use crate::audio::track_info::TrackInfo;
 use crate::cover::make_texture;
 
-use gtk::gdk::Display;
 use gtk::glib::SignalHandlerId;
 use gtk::prelude::*;
 use relm4::{gtk::glib, prelude::*, typed_view::grid::RelmGridItem};
@@ -89,18 +88,6 @@ impl RelmGridItem for TrackItem {
                     },
                 },
             }
-        }
-
-        let provider = gtk::CssProvider::new();
-
-        provider.load_from_string(include_str!("styles.css"));
-
-        if let Some(display) = Display::default() {
-            gtk::style_context_add_provider_for_display(
-                &display,
-                &provider,
-                gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
-            );
         }
 
         let widgets = TrackWidgets {

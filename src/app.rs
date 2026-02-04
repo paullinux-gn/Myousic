@@ -1,4 +1,3 @@
-use gtk::gdk::Display;
 use gtk::glib::GString;
 use gtk::prelude::*;
 use rand::prelude::*;
@@ -440,18 +439,6 @@ impl Component for AppModel {
         root: Self::Root,
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
-        let provider = gtk::CssProvider::new();
-
-        provider.load_from_string(include_str!("styles.css"));
-
-        if let Some(display) = Display::default() {
-            gtk::style_context_add_provider_for_display(
-                &display,
-                &provider,
-                gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
-            );
-        }
-
         let tracks: TypedGridView<TrackItem, gtk::NoSelection> = TypedGridView::new();
         let lyrics: TypedListView<LyricsItem, gtk::NoSelection> = TypedListView::new();
 

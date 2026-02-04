@@ -52,10 +52,10 @@ impl TrackInfo {
                     path: path.to_path_buf(),
                     artist: None,
                     title: path
-                    .file_stem()
-                    .and_then(|s| s.to_str())
-                    .unwrap_or("Unknown")
-                    .to_string(),
+                        .file_stem()
+                        .and_then(|s| s.to_str())
+                        .unwrap_or("Unknown")
+                        .to_string(),
                     album: None,
                     lyrics: vec![],
                     duration: 0,
@@ -88,10 +88,10 @@ impl TrackInfo {
             }
         }
         let return_title = title.unwrap_or_else(|| {
-        path.file_stem()
-            .and_then(|s| s.to_str())
-            .unwrap_or("Unknown")
-            .to_string()
+            path.file_stem()
+                .and_then(|s| s.to_str())
+                .unwrap_or("Unknown")
+                .to_string()
         });
         let lyrics = Self::lyrics_to_vec(raw_lyrics);
         let properties = lofty::prelude::AudioFile::properties(&tagged_file);
