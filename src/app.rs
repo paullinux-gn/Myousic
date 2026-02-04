@@ -52,6 +52,9 @@ pub enum AppMsg {
     OpenRequest,
     OpenResponse(Vec<PathBuf>),
     OpenSong,
+    Play,
+    Stop,
+    Pause,
     Ignore,
     TrackSelected(usize),
     TrackPlayPause,
@@ -560,6 +563,15 @@ impl Component for AppModel {
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
             AppMsg::PlayRepeatTrack => self.player_state.play_track(),
             AppMsg::ShufflePlaylist => self.set_is_shuffle(!self.is_shuffle),
+            AppMsg::Stop => self.player_state.stop(),
+            AppMsg::Play => {
+                self.player_state.play();
+                self.set_play_pause("media-playback-pause-symbolic");
+            }
+            AppMsg::Pause => {
+                self.player_state.pause();
+                self.set_play_pause("media-playback-start-symbolic");
+            }
             AppMsg::Progress(process) => {
                 if self.visible_main_stack_page == "initial_view" {
                     self.set_visible_main_stack_page("main_view");

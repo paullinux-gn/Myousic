@@ -1,5 +1,6 @@
 use crate::app::AppModel;
 use crate::app::AppMsg;
+use crate::audio::mpris::MprisController;
 use crate::audio::playlist::Playlist;
 use crate::audio::track_info::TrackInfo;
 use gst::glib;
@@ -13,6 +14,7 @@ pub struct PlayerState {
     playlist: Playlist,
     player: gst_play::Play,
     sender: ComponentSender<AppModel>,
+    mpris: MprisController,
 }
 
 impl PlayerState {
@@ -27,6 +29,7 @@ impl PlayerState {
         let player_state = PlayerState {
             playlist: Playlist::new(playlist),
             player,
+            mpris: MprisController::new(&sender),
             sender,
         };
 
@@ -48,6 +51,7 @@ impl PlayerState {
         let uri = self.make_uri();
         self.player.set_uri(Some(&uri));
         self.player.play();
+        self.mpris.set_playing();
     }
 
     pub fn initial_track(&mut self) {
@@ -58,10 +62,25 @@ impl PlayerState {
 
     pub fn toggle_play_pause(&mut self) {
         if self.is_playing() {
-            self.player.pause();
+            self.pause();
         } else {
-            self.player.play();
+            self.play();
         }
+    }
+
+    pub fn play(&mut self) {
+        self.player.play();
+        self.mpris.set_playing();
+    }
+
+    pub fn pause(&mut self) {
+        self.player.pause();
+        self.mpris.set_paused();
+    }
+
+    pub fn stop(&mut self) {
+        self.player.stop();
+        self.mpris.set_stopped();
     }
 
     pub fn set_volume(&mut self, volume: f64) {
@@ -112,11 +131,13 @@ impl PlayerState {
     pub fn seek_position(&self, position: f64) {
         let get_pos = gst::ClockTime::from_seconds(position as u64);
         self.player.seek(get_pos);
+        self.mpris.set_position(position as u64);
     }
 
     fn make_uri(&mut self) -> String {
         let music_file = &self.playlist.get_track();
         let path = &music_file.path();
+        self.mpris.set_track(music_file);
         glib::filename_to_uri(path, None).unwrap().to_string()
     }
 
