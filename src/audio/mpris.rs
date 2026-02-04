@@ -60,11 +60,10 @@ impl MprisController {
             #[weak(rename_to = mpris)]
             self.mpris,
             async move {
-                if let Some(mpris) = mpris.get() {
-                    if let Err(err) = mpris.set_playback_status(status).await {
+                if let Some(mpris) = mpris.get()
+                    && let Err(err) = mpris.set_playback_status(status).await {
                         error!("Unable to set MPRIS playback status: {err:?}");
                     }
-                }
             }
         ));
     }
@@ -96,11 +95,10 @@ impl MprisController {
             #[weak(rename_to = mpris)]
             self.mpris,
             async move {
-                if let Some(mpris) = mpris.get() {
-                    if let Err(err) = mpris.set_metadata(metadata).await {
+                if let Some(mpris) = mpris.get()
+                    && let Err(err) = mpris.set_metadata(metadata).await {
                         error!("Unable to set MPRIS metadata: {err:?}");
                     }
-                }
             }
         ));
     }
@@ -119,11 +117,10 @@ impl MprisController {
             #[weak(rename_to = mpris)]
             self.mpris,
             async move {
-                if let Some(mpris) = mpris.get() {
-                    if let Err(err) = mpris.seeked(pos).await {
+                if let Some(mpris) = mpris.get()
+                    && let Err(err) = mpris.seeked(pos).await {
                         error!("Unable to emit MPRIS Seeked: {err:?}");
                     }
-                }
             }
         ));
     }
