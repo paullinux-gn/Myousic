@@ -610,6 +610,9 @@ impl Component for AppModel {
                 let lyrics = track.lyrics();
                 if !lyrics.is_empty() {
                     for (position, text) in lyrics.iter() {
+                        if text.is_empty() {
+                            continue
+                        }
                         let lyric_item = glib::clone!(
                             #[strong]
                             sender,
