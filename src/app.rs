@@ -359,8 +359,16 @@ impl Component for AppModel {
                                             } -> {
                                                 set_name: "lyrics"
                                             },
-                                            add_child = &gtk::Label {
-                                                set_label: "No lyrics available"
+                                            add_child = &adw::Clamp {
+                                                set_maximum_size: 450,
+                                                set_vexpand: true,
+                                                set_valign: gtk::Align::Fill,
+                                                adw::StatusPage {
+                                                    set_margin_start: 12,
+                                                    set_margin_end: 12,
+                                                    set_title: "No lyrics available",
+                                                    set_icon_name: Some("system-search-symbolic"),
+                                                }
                                             } -> {
                                                 set_name: "empty_lyrics"
                                             },
