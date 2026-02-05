@@ -1,4 +1,4 @@
-pub mod mpris;
+mod mpris;
 pub mod player_state;
 mod playlist;
 pub mod track_info;

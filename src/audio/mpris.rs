@@ -55,7 +55,7 @@ impl MprisController {
         }
     }
 
-    pub fn set_playback_status(&self, status: PlaybackStatus) {
+    fn set_playback_status(&self, status: PlaybackStatus) {
         glib::spawn_future_local(glib::clone!(
             #[weak(rename_to = mpris)]
             self.mpris,
