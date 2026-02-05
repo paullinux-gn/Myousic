@@ -57,6 +57,7 @@ impl PlayerState {
     pub fn initial_track(&mut self) {
         let uri = self.make_uri();
         self.player.set_uri(Some(&uri));
+        self.mpris.set_paused();
         self.sender.input(AppMsg::UpdateUiInitialTrack);
     }
 
