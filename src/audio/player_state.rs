@@ -113,8 +113,9 @@ impl PlayerState {
                         }
                         Ok(PlayMessage::PositionUpdated(position)) => {
                             if let Some(position) = position.position() {
-                                // FIXME: Rare panic when app close
-                                sender.input(AppMsg::UpdatePosition(position.seconds()));
+                                //  I'm not sure if this is a good solution, but I have no idea how else to fix panic when app is closing
+                                #[allow(clippy::absurd_extreme_comparisons)]
+                                let _ = sender.input(AppMsg::UpdatePosition(position.seconds()));
                             }
                         }
                         Ok(PlayMessage::Error(_msg)) => {
