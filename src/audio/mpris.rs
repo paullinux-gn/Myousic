@@ -61,9 +61,10 @@ impl MprisController {
             self.mpris,
             async move {
                 if let Some(mpris) = mpris.get()
-                    && let Err(err) = mpris.set_playback_status(status).await {
-                        error!("Unable to set MPRIS playback status: {err:?}");
-                    }
+                    && let Err(err) = mpris.set_playback_status(status).await
+                {
+                    error!("Unable to set MPRIS playback status: {err:?}");
+                }
             }
         ));
     }
@@ -96,9 +97,10 @@ impl MprisController {
             self.mpris,
             async move {
                 if let Some(mpris) = mpris.get()
-                    && let Err(err) = mpris.set_metadata(metadata).await {
-                        error!("Unable to set MPRIS metadata: {err:?}");
-                    }
+                    && let Err(err) = mpris.set_metadata(metadata).await
+                {
+                    error!("Unable to set MPRIS metadata: {err:?}");
+                }
             }
         ));
     }
@@ -118,9 +120,10 @@ impl MprisController {
             self.mpris,
             async move {
                 if let Some(mpris) = mpris.get()
-                    && let Err(err) = mpris.seeked(pos).await {
-                        error!("Unable to emit MPRIS Seeked: {err:?}");
-                    }
+                    && let Err(err) = mpris.seeked(pos).await
+                {
+                    error!("Unable to emit MPRIS Seeked: {err:?}");
+                }
             }
         ));
     }
@@ -138,7 +141,7 @@ fn setup_signals(sender: ComponentSender<AppModel>, mpris: &Player) {
             };
         }
     ));
-    
+
     mpris.connect_play(glib::clone!(
         #[strong]
         sender,

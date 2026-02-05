@@ -11,11 +11,11 @@ use relm4_components::open_dialog::*;
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use crate::audio::open_files::*;
 use crate::audio::player_state::PlayerState;
 use crate::audio::track_info::TrackInfo;
 use crate::cover::make_texture;
 use crate::lyrics_item::LyricsItem;
-use crate::open_files::*;
 use crate::track_item::TrackItem;
 
 #[tracker::track]
@@ -619,7 +619,7 @@ impl Component for AppModel {
                 if !lyrics.is_empty() {
                     for (position, text) in lyrics.iter() {
                         if text.is_empty() {
-                            continue
+                            continue;
                         }
                         let lyric_item = glib::clone!(
                             #[strong]
