@@ -72,19 +72,13 @@ impl TrackInfo {
             artist = tag.artist().map(|s| s.to_string());
             title = tag.title().map(|s| s.to_string());
             album = tag.album().map(|s| s.to_string());
-            let plain_text = tag.get_string(&ItemKey::Lyrics).map(|s| s.to_string());
-            if let Some(plain_text) = plain_text {
-                raw_lyrics = Self::from_string(plain_text);
-            }
+            raw_lyrics = tag.get_string(&ItemKey::Lyrics).map(|s| s.to_string());
         } else {
             for tag in tagged_file.tags() {
                 artist = tag.artist().map(|s| s.to_string());
                 title = tag.title().map(|s| s.to_string());
                 album = tag.album().map(|s| s.to_string());
-                let plain_text = tag.get_string(&ItemKey::Lyrics).map(|s| s.to_string());
-                if let Some(plain_text) = plain_text {
-                    raw_lyrics = Self::from_string(plain_text);
-                }
+                raw_lyrics = tag.get_string(&ItemKey::Lyrics).map(|s| s.to_string());
             }
         }
         let return_title = title.unwrap_or_else(|| {
@@ -93,7 +87,14 @@ impl TrackInfo {
                 .unwrap_or("Unknown")
                 .to_string()
         });
-        let lyrics = Self::lyrics_to_vec(raw_lyrics);
+
+        let lyrics: Vec<(Option<f64>, String)>;
+        if let Some(raw_lyrics) = raw_lyrics {
+            lyrics = Self::get_lyrics(raw_lyrics)
+        } else {
+            lyrics = vec![]
+        }
+
         let properties = lofty::prelude::AudioFile::properties(&tagged_file);
         let duration = properties.duration().as_secs();
 
@@ -107,31 +108,11 @@ impl TrackInfo {
         }
     }
 
-    fn lyrics_to_vec(lyrics: Option<Lyrics>) -> Vec<(Option<f64>, String)> {
+    fn get_lyrics(raw: String) -> Vec<(Option<f64>, String)> {
+        let lyrics = Lyrics::from_str(&raw).ok();
         if let Some(lyrics) = lyrics {
-            let timed_lines = lyrics.get_timed_lines();
-
-            if !timed_lines.is_empty() {
-                return timed_lines
-                    .iter()
-                    .map(|(time_tag, line)| {
-                        let seconds = time_tag.get_timestamp() as f64 / 1000.0;
-                        (Some(seconds), line.clone())
-                    })
-                    .collect();
-            } else {
-                return lyrics
-                    .get_lines()
-                    .iter()
-                    .filter(|line| !line.is_empty())
-                    .map(|line| (None, line.clone()))
-                    .collect();
-            }
+            return lyrics.to_vec();
         }
         vec![]
-    }
-
-    pub fn from_string(raw: String) -> Option<Lyrics> {
-        Lyrics::from_str(&raw).ok()
     }
 }
