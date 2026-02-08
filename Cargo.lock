@@ -12,7 +12,7 @@ dependencies = [
  "gtk4",
  "lofty",
  "log",
- "lrc",
+ "lyrx",
  "mpris-server",
  "rand",
  "relm4",
@@ -1078,9 +1078,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5e5032e24019045c762d3c0f28f5b6b8bbf38563a65908389bf7978758920897"
 
 [[package]]
-name = "lrc"
-version = "0.1.8"
-source = "git+https://codeberg.org/M23Snezhok/lrc.git#bbca647dbdcd8209beee7a4866479a77353c904c"
+name = "lyrx"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "40a61c4f895add3fd80c0591bf6499ecb6dfff8bd14e80738d7613af37edbb65"
 dependencies = [
  "educe",
  "regex",

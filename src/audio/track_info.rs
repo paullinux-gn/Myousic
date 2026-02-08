@@ -1,5 +1,5 @@
 use lofty::prelude::*;
-use lrc::Lyrics;
+use lyrx::Lyrics;
 use std::path::PathBuf;
 
 #[derive(Debug, Clone)]
