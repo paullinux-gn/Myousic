@@ -21,8 +21,9 @@ impl PlayerState {
     pub fn new(playlist: Vec<Arc<TrackInfo>>, sender: ComponentSender<AppModel>) -> Self {
         let player = {
             let player_state = gst_play::Play::default();
+            player_state.set_video_track_enabled(false);
             let mut config = player_state.config();
-            config.set_position_update_interval(100);
+            config.set_position_update_interval(250);
             player_state
         };
 
@@ -100,34 +101,31 @@ impl PlayerState {
         self.play_track();
     }
     fn signal_handler(&self) {
-        glib::clone!(
-            #[strong(rename_to=bus)]
-            self.player.message_bus(),
+        let bus = self.player.message_bus();
+        bus.set_sync_handler(glib::clone!(
             #[strong(rename_to=sender)]
             self.sender,
-            move || {
-                bus.set_sync_handler(move |_bus, msg| {
-                    match PlayMessage::parse(msg) {
-                        Ok(PlayMessage::EndOfStream(_)) => {
-                            sender.input(AppMsg::RepeatOrNextTrack);
-                        }
-                        Ok(PlayMessage::PositionUpdated(position)) => {
-                            if let Some(position) = position.position() {
-                                //  I'm not sure if this is a good solution, but I have no idea how else to fix panic when app is closing
-                                #[allow(clippy::absurd_extreme_comparisons)]
-                                let _ = sender.input(AppMsg::UpdatePosition(position.seconds()));
-                            }
-                        }
-                        Ok(PlayMessage::Error(_msg)) => {
-                            sender.input(AppMsg::AdwToastBuild("Gst Error".into()));
-                        }
-                        Ok(_) => (),
-                        Err(_) => unreachable!(),
+            move |_bus, msg| {
+                let Ok(play_msg) = gst_play::PlayMessage::parse(&msg) else {
+                    return gst::BusSyncReply::Drop;
+                };
+                match play_msg {
+                    PlayMessage::EndOfStream(_) => {
+                        sender.input(AppMsg::RepeatOrNextTrack);
                     }
-                    gst::BusSyncReply::Drop
-                });
+                    PlayMessage::PositionUpdated(position) => {
+                        if let Some(position) = position.position() {
+                            sender.input(AppMsg::UpdatePosition(position.seconds()));
+                        }
+                    }
+                    PlayMessage::Error(_msg) => {
+                        sender.input(AppMsg::AdwToastBuild("Gst Error".into()));
+                    }
+                    _ => {}
+                }
+                gst::BusSyncReply::Drop
             }
-        )();
+        ));
     }
 
     pub fn seek_position(&self, position: f64) {
