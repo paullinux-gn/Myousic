@@ -107,7 +107,7 @@ impl PlayerState {
             #[strong(rename_to=sender)]
             self.sender,
             move |_bus, msg| {
-                let Ok(play_msg) = gst_play::PlayMessage::parse(&msg) else {
+                let Ok(play_msg) = gst_play::PlayMessage::parse(msg) else {
                     return gst::BusSyncReply::Drop;
                 };
                 match play_msg {
@@ -117,14 +117,13 @@ impl PlayerState {
                         }
                     }
                     PlayMessage::PositionUpdated(position) => {
-                        if let Some(position) = position.position() {
-                            if let Err(e) = sender
+                        if let Some(position) = position.position()
+                            && let Err(e) = sender
                                 .input_sender()
                                 .send(AppMsg::UpdatePosition(position.seconds()))
                             {
                                 error!("Failed to send position: {:?}", e);
                             }
-                        }
                     }
                     PlayMessage::Error(_msg) => {
                         if let Err(e) = sender
