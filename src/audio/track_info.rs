@@ -72,13 +72,13 @@ impl TrackInfo {
             artist = tag.artist().map(|s| s.to_string());
             title = tag.title().map(|s| s.to_string());
             album = tag.album().map(|s| s.to_string());
-            raw_lyrics = tag.get_string(&ItemKey::Lyrics).map(|s| s.to_string());
+            raw_lyrics = tag.get_string(ItemKey::Lyrics).map(|s| s.to_string());
         } else {
             for tag in tagged_file.tags() {
                 artist = tag.artist().map(|s| s.to_string());
                 title = tag.title().map(|s| s.to_string());
                 album = tag.album().map(|s| s.to_string());
-                raw_lyrics = tag.get_string(&ItemKey::Lyrics).map(|s| s.to_string());
+                raw_lyrics = tag.get_string(ItemKey::Lyrics).map(|s| s.to_string());
             }
         }
         let return_title = title.unwrap_or_else(|| {
