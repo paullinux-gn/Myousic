@@ -6,6 +6,7 @@ use crate::audio::track_info::TrackInfo;
 use gst::glib;
 use gst::prelude::ElementExtManual;
 use gst_play::*;
+use log::error;
 use relm4::ComponentSender;
 use std::sync::Arc;
 
@@ -23,7 +24,7 @@ impl PlayerState {
             let player_state = gst_play::Play::default();
             player_state.set_video_track_enabled(false);
             let mut config = player_state.config();
-            config.set_position_update_interval(250);
+            config.set_position_update_interval(100);
             player_state
         };
 
@@ -111,15 +112,27 @@ impl PlayerState {
                 };
                 match play_msg {
                     PlayMessage::EndOfStream(_) => {
-                        sender.input(AppMsg::RepeatOrNextTrack);
+                        if let Err(e) = sender.input_sender().send(AppMsg::RepeatOrNextTrack) {
+                            error!("Failed to send RepeatOrNextTrack: {:?}", e);
+                        }
                     }
                     PlayMessage::PositionUpdated(position) => {
                         if let Some(position) = position.position() {
-                            sender.input(AppMsg::UpdatePosition(position.seconds()));
+                            if let Err(e) = sender
+                                .input_sender()
+                                .send(AppMsg::UpdatePosition(position.seconds()))
+                            {
+                                error!("Failed to send position: {:?}", e);
+                            }
                         }
                     }
                     PlayMessage::Error(_msg) => {
-                        sender.input(AppMsg::AdwToastBuild("Gst Error".into()));
+                        if let Err(e) = sender
+                            .input_sender()
+                            .send(AppMsg::AdwToastBuild("Gst Error".into()))
+                        {
+                            error!("Failed to send AdwToastBuild: {:?}", e);
+                        }
                     }
                     _ => {}
                 }
