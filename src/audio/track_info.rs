@@ -6,7 +6,7 @@ use std::path::PathBuf;
 pub struct TrackInfo {
     path: PathBuf,
     artist: Option<String>,
-    album: Option<String>,
+    album: String,
     title: String,
     lyrics: Vec<(Option<f64>, String)>,
     duration: u64,
@@ -25,11 +25,7 @@ impl TrackInfo {
     }
 
     pub fn album(&self) -> &str {
-        if let Some(album) = &self.album {
-            album.as_ref()
-        } else {
-            "Unknown Album"
-        }
+        &self.album.as_ref()
     }
 
     pub fn lyrics(&self) -> &Vec<(Option<f64>, String)> {
@@ -56,7 +52,14 @@ impl TrackInfo {
                         .and_then(|s| s.to_str())
                         .unwrap_or("Unknown")
                         .to_string(),
-                    album: None,
+                    // Album always has a value
+                    album: path
+                        .parent()
+                        .unwrap()
+                        .file_name()
+                        .unwrap()
+                        .to_string_lossy()
+                        .to_string(),
                     lyrics: vec![],
                     duration: 0,
                 };
@@ -88,6 +91,15 @@ impl TrackInfo {
                 .to_string()
         });
 
+        let return_album = album.unwrap_or_else(|| {
+            path.parent()
+                .unwrap()
+                .file_name()
+                .unwrap()
+                .to_string_lossy()
+                .to_string()
+        });
+
         let lyrics: Vec<(Option<f64>, String)>;
         if let Some(raw_lyrics) = raw_lyrics {
             lyrics = Self::get_lyrics(raw_lyrics)
@@ -102,7 +114,7 @@ impl TrackInfo {
             path: path.to_path_buf(),
             title: return_title,
             artist,
-            album,
+            album: return_album,
             lyrics,
             duration,
         }
