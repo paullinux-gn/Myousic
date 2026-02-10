@@ -25,7 +25,7 @@ impl TrackInfo {
     }
 
     pub fn album(&self) -> &str {
-        &self.album.as_ref()
+        self.album.as_ref()
     }
 
     pub fn lyrics(&self) -> &Vec<(Option<f64>, String)> {
