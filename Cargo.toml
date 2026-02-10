@@ -52,6 +52,10 @@ version = "0.23.1"
 package = "gstreamer"
 version = "0.24.4"
 
+[dependencies.gst-audio]
+package = "gstreamer-audio"
+version = "0.24"
+
 [dependencies.gst-play]
 package = "gstreamer-play"
 version = "0.24.4"

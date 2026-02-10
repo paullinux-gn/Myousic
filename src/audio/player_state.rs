@@ -4,7 +4,7 @@ use crate::audio::mpris::MprisController;
 use crate::audio::playlist::Playlist;
 use crate::audio::track_info::TrackInfo;
 use gst::glib;
-use gst::prelude::ElementExtManual;
+use gst::prelude::*;
 use gst_play::*;
 use log::error;
 use relm4::ComponentSender;
@@ -121,10 +121,21 @@ impl PlayerState {
                             && let Err(e) = sender
                                 .input_sender()
                                 .send(AppMsg::UpdatePosition(position.seconds()))
-                            {
-                                error!("Failed to send position: {:?}", e);
-                            }
+                        {
+                            error!("Failed to send position: {:?}", e);
+                        }
                     }
+                    PlayMessage::VolumeChanged(message) => {
+                        let volume = gst_audio::StreamVolume::convert_volume(
+                            gst_audio::StreamVolumeFormat::Linear,
+                            gst_audio::StreamVolumeFormat::Cubic,
+                            message.volume(),
+                        );
+                        if let Err(e) = sender.input_sender().send(AppMsg::ChangeVolume(volume)) {
+                            error!("Failed to send VolumeChanged({volume}): {:?}", e);
+                        }
+                    }
+
                     PlayMessage::Error(_msg) => {
                         if let Err(e) = sender
                             .input_sender()

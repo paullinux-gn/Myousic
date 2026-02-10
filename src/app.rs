@@ -45,6 +45,7 @@ pub struct AppModel {
     repeat_icon: &'static str,
     volume_value: f64,
     volume_icon: &'static str,
+    getting_volume: bool,
 }
 
 #[derive(Debug)]
@@ -60,9 +61,15 @@ pub enum AppMsg {
     TrackPlayPause,
     TrackNext,
     TrackPrevious,
+    StartGetPosition,
+    EndGetPosition(f64),
     GetPosition(f64),
     RepeatTrack,
     ChangeVolume(f64),
+    ChangeVolumeScale(f64),
+    StartChangeVolume,
+    EndChangeVolume,
+    ChangeVolumeIcon,
     ClearPlaylist,
     RepeatOrNextTrack,
     PlayRepeatTrack,
@@ -240,6 +247,26 @@ impl Component for AppModel {
                                                         sender.input(AppMsg::GetPosition(value));
                                                         gtk::glib::Propagation::Stop
                                                     },
+                                                    add_controller = gtk::EventControllerLegacy {
+                                                        set_propagation_phase: gtk::PropagationPhase::Capture,
+                                                        connect_event[sender] => move |controller, event| {
+                                                            match event.event_type() {
+                                                                gdk::EventType::ButtonPress => {
+                                                                    sender.input(AppMsg::StartGetPosition);
+                                                                },
+                                                                gdk::EventType::ButtonRelease => {
+                                                                    // FIXME: We shouldn't get position from widget
+                                                                    let scale = controller.widget().unwrap()
+                                                                        .downcast::<gtk::Scale>()
+                                                                        .unwrap();
+                                                                    let value = scale.value();
+                                                                    sender.input(AppMsg::EndGetPosition(value));
+                                                                },
+                                                                _ => {}
+                                                            }
+                                                            gtk::glib::Propagation::Proceed
+                                                        },
+                                                    },
                                                 },
                                                 gtk::Box {
                                                     set_orientation: gtk::Orientation::Horizontal,
@@ -307,8 +334,23 @@ impl Component for AppModel {
                                                                     set_value: model.volume_value,
                                                                     set_inverted: true,
                                                                     connect_change_value[sender] => move |_, _, value| {
-                                                                        sender.input(AppMsg::ChangeVolume(value));
-                                                                        gtk::glib::Propagation::Proceed
+                                                                        sender.input(AppMsg::ChangeVolumeScale(value));
+                                                                        gtk::glib::Propagation::Stop
+                                                                    },
+                                                                    add_controller = gtk::EventControllerLegacy {
+                                                                        set_propagation_phase: gtk::PropagationPhase::Capture,
+                                                                        connect_event[sender] => move |_, event| {
+                                                                            match event.event_type() {
+                                                                                gdk::EventType::ButtonPress => {
+                                                                                    sender.input(AppMsg::StartChangeVolume);
+                                                                                },
+                                                                                gdk::EventType::ButtonRelease => {
+                                                                                    sender.input(AppMsg::EndChangeVolume);
+                                                                                },
+                                                                                _ => {}
+                                                                            }
+                                                                            gtk::glib::Propagation::Proceed
+                                                                        },
                                                                     },
                                                                 }
                                                             }
@@ -507,6 +549,7 @@ impl Component for AppModel {
             position: 0.0,
             duration: 100.0,
             getting_position: false,
+            getting_volume: false,
             repeat_stage: false,
             repeat_icon: "media-playlist-repeat-symbolic",
             is_shuffle: false,
@@ -700,7 +743,13 @@ impl Component for AppModel {
             }
             AppMsg::GetPosition(position) => {
                 self.set_position(position);
-                self.player_state.seek_position(position);
+            }
+            AppMsg::StartGetPosition => {
+                self.set_getting_position(true);
+            }
+            AppMsg::EndGetPosition(value) => {
+                self.set_position(value);
+                self.player_state.seek_position(self.position);
                 self.set_getting_position(false);
             }
             AppMsg::OpenResponse(paths) => {
@@ -737,8 +786,23 @@ impl Component for AppModel {
                 self.set_repeat_stage(!self.repeat_stage);
             }
             AppMsg::ChangeVolume(value) => {
-                self.volume_value = value;
-                self.player_state.set_volume(self.volume_value);
+                if !self.getting_volume {
+                    self.volume_value = value;
+                    sender.input(AppMsg::ChangeVolumeIcon);
+                }
+            }
+            AppMsg::ChangeVolumeScale(value) => {
+                self.set_volume_value(value);
+                self.player_state.set_volume(value);
+                sender.input(AppMsg::ChangeVolumeIcon);
+            }
+            AppMsg::StartChangeVolume => {
+                self.set_getting_volume(true);
+            }
+            AppMsg::EndChangeVolume => {
+                self.set_getting_volume(false);
+            }
+            AppMsg::ChangeVolumeIcon => {
                 if self.volume_value >= 0.8 {
                     self.set_volume_icon("audio-volume-high-symbolic");
                 } else if self.volume_value >= 0.5 && self.volume_value < 0.8 {
