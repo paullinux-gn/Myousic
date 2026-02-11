@@ -80,7 +80,7 @@ impl RelmListItem for LyricsItem {
             self.position,
             move |_btn| {
                 if let Some(position) = position {
-                    sender.input(AppMsg::GetPosition(position))
+                    sender.input(AppMsg::SeekPositonLyrics(position))
                 } else {
                     sender.input(AppMsg::AdwToastBuild("Positon not found".into()))
                 }

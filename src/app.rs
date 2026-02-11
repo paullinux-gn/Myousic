@@ -64,6 +64,7 @@ pub enum AppMsg {
     StartGetPosition,
     EndGetPosition(f64),
     GetPosition(f64),
+    SeekPositonLyrics(f64),
     RepeatTrack,
     ChangeVolume(f64),
     ChangeVolumeScale(f64),
@@ -751,6 +752,14 @@ impl Component for AppModel {
                 self.set_position(value);
                 self.player_state.seek_position(self.position);
                 self.set_getting_position(false);
+            }
+            AppMsg::SeekPositonLyrics(value) => {
+                if value > self.duration {
+                    sender.input(AppMsg::AdwToastBuild("Positon not found".into()))
+                } else {
+                    self.set_position(value);
+                    self.player_state.seek_position(self.position);
+                }
             }
             AppMsg::OpenResponse(paths) => {
                 sender.oneshot_command(glib::clone!(
