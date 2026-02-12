@@ -12,7 +12,10 @@
 [![Stargazers][stars-shield]][stars-url]
 [![Issues][issues-shield]][issues-url]
 [![License][license-shield]][license-url]
+[![Pipeline Status][build-shield]][build-url]
 
+[build-shield]: https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fci.codeberg.org%2Fapi%2Fbadges%2F16258%2Fcc.xml&query=%2FProjects%2FProject%2F%40lastBuildStatus&style=for-the-badge&color=813D9C&label=build
+[build-url]: https://ci.codeberg.org/repos/16289/
 [license-shield]: https://img.shields.io/badge/license-gpl3%20or%20later-brightgreen?style=for-the-badge&color=813D9C
 [license-url]: https://codeberg.org/M23Snezhok/Vinyl/src/branch/main/LICENSE
 [stars-shield]: https://img.shields.io/gitea/stars/M23Snezhok/Vinyl?gitea_url=https%3A%2F%2Fcodeberg.org&style=for-the-badge&color=813D9C
