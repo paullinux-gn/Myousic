@@ -10,6 +10,8 @@ steps:
       CARGO_TERM_COLOR: always
     commands:
       - rustup default $RUST
+      - apt-get update
+      - apt-get -q -y --force-yes install libgtk-4-1 libgtk-4-dev libgraphene-1.0-0 libadwaita-1-dev gstreamer1.0-tools gstreamer1.0-x libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
       - cargo check -j 4
 
   lint:
@@ -22,5 +24,7 @@ steps:
       CARGO_TERM_COLOR: always
     commands:
       - rustup component add clippy rustfmt
+      - apt-get update
+      - apt-get -q -y --force-yes install libgtk-4-1 libgtk-4-dev libgraphene-1.0-0 libadwaita-1-dev gstreamer1.0-tools gstreamer1.0-x libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
       - cargo fmt -- --check
       - cargo clippy -j 4 -- -D warnings
