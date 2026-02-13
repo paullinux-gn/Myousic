@@ -9,6 +9,8 @@ pub struct TrackInfo {
     album: String,
     title: String,
     lyrics: Vec<(Option<f64>, String)>,
+    disc_number: Option<u32>,
+    track_number: Option<u32>,
     duration: u64,
 }
 impl TrackInfo {
@@ -40,6 +42,14 @@ impl TrackInfo {
         &self.path
     }
 
+    pub fn disc_number(&self) -> Option<u32> {
+        self.disc_number
+    }
+
+    pub fn track_number(&self) -> Option<u32> {
+        self.track_number
+    }
+
     pub fn new(path: &PathBuf) -> Self {
         let tagged_file = match lofty::read_from_path(path) {
             Ok(f) => f,
@@ -62,6 +72,8 @@ impl TrackInfo {
                         .to_string(),
                     lyrics: vec![],
                     duration: 0,
+                    disc_number: None,
+                    track_number: None,
                 };
             }
         };
@@ -70,18 +82,24 @@ impl TrackInfo {
         let mut title = None;
         let mut album = None;
         let mut raw_lyrics = None;
+        let mut track_number = None;
+        let mut disc_number = None;
 
         if let Some(tag) = tagged_file.primary_tag() {
             artist = tag.artist().map(|s| s.to_string());
             title = tag.title().map(|s| s.to_string());
             album = tag.album().map(|s| s.to_string());
             raw_lyrics = tag.get_string(ItemKey::Lyrics).map(|s| s.to_string());
+            track_number = tag.track();
+            disc_number = tag.disk();
         } else {
             for tag in tagged_file.tags() {
                 artist = tag.artist().map(|s| s.to_string());
                 title = tag.title().map(|s| s.to_string());
                 album = tag.album().map(|s| s.to_string());
                 raw_lyrics = tag.get_string(ItemKey::Lyrics).map(|s| s.to_string());
+                track_number = tag.track();
+                disc_number = tag.disk();
             }
         }
         let return_title = title.unwrap_or_else(|| {
@@ -117,6 +135,8 @@ impl TrackInfo {
             album: return_album,
             lyrics,
             duration,
+            disc_number,
+            track_number,
         }
     }
 

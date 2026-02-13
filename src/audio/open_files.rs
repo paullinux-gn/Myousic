@@ -57,6 +57,24 @@ pub async fn open_paths(
         let progress = (process + 1) as f64 / total as f64;
         sender.input(AppMsg::Progress(progress));
     }
+
+    // Sort tracks by tags
+    let mut combined: Vec<(TrackItem, Arc<TrackInfo>)> = items_front
+        .into_iter()
+        .zip(items_backend.into_iter())
+        .collect();
+
+    combined.sort_by(|(_, a), (_, b)| {
+        a.album()
+            .cmp(&b.album())
+            .then(a.disc_number().cmp(&b.disc_number()))
+            .then(a.track_number().cmp(&b.track_number()))
+            .then(a.path().cmp(&b.path()))
+    });
+
+    let (items_front, items_backend): (Vec<TrackItem>, Vec<Arc<TrackInfo>>) =
+        combined.into_iter().unzip();
+
     sender.input(AppMsg::ProgressFinished);
 
     (items_front, items_backend)
