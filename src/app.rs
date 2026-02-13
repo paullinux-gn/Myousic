@@ -80,7 +80,6 @@ pub enum AppMsg {
     ChangeVolumeIcon,
     ClearPlaylist,
     CheckRepeatStage,
-    PlayRepeatTrack,
     UpdateMusicBox,
     UpdateUiInitialTrack,
     UpdateUiSimpleTrack,
@@ -620,7 +619,6 @@ impl Component for AppModel {
         match message {
             AppMsg::OpenRequest => self.open_dialog_folder.emit(OpenDialogMsg::Open),
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
-            AppMsg::PlayRepeatTrack => self.player_state.play_track(),
             AppMsg::ShufflePlaylist => self.set_is_shuffle(!self.is_shuffle),
             AppMsg::Stop => self.player_state.stop(),
             AppMsg::Play => {
@@ -743,7 +741,7 @@ impl Component for AppModel {
                             return sender.input(AppMsg::UpdateUiInitialTrack);
                         }
                     }
-                    RepeatStage::RepeatTrack => sender.input(AppMsg::PlayRepeatTrack),
+                    RepeatStage::RepeatTrack => self.player_state.play_track(),
                     RepeatStage::RepeatPlaylist => {
                         if self.player_state.current_track() == self.player_state.len() - 1 {
                             self.player_state.set_current_track(0);
