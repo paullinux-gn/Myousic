@@ -66,10 +66,10 @@ pub async fn open_paths(
 
     combined.sort_by(|(_, a), (_, b)| {
         a.album()
-            .cmp(&b.album())
+            .cmp(b.album())
             .then(a.disc_number().cmp(&b.disc_number()))
             .then(a.track_number().cmp(&b.track_number()))
-            .then(a.path().cmp(&b.path()))
+            .then(a.path().cmp(b.path()))
     });
 
     let (items_front, items_backend): (Vec<TrackItem>, Vec<Arc<TrackInfo>>) =
