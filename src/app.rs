@@ -815,7 +815,7 @@ impl Component for AppModel {
             }
             AppMsg::ChangeVolume(value) => {
                 if !self.getting_volume {
-                    self.volume_value = value;
+                    self.set_volume_value(value);
                     sender.input(AppMsg::ChangeVolumeIcon);
                 }
             }
