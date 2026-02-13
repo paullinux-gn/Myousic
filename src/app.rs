@@ -366,14 +366,6 @@ impl Component for AppModel {
                                                             set_margin_start: 3,
                                                             set_margin_end: 3,
                                                             set_align: gtk::Align::Center,
-                                                            #[watch]
-                                                            set_icon_name: &model.repeat_icon,
-                                                            add_css_class: "flat",
-                                                            connect_clicked => AppMsg::RepeatTrack,
-                                                        },
-                                                        gtk::Button {
-                                                            set_margin_end: 16,
-                                                            set_align: gtk::Align::Center,
                                                             set_icon_name: "media-playlist-shuffle-symbolic",
                                                             add_css_class: "flat",
                                                             #[watch]
@@ -381,6 +373,14 @@ impl Component for AppModel {
                                                             #[watch]
                                                             remove_css_class: if model.is_shuffle { "opaque" } else { "accent" },
                                                             connect_clicked => AppMsg::ShufflePlaylist,
+                                                        },
+                                                        gtk::Button {
+                                                            set_margin_end: 16,
+                                                            set_align: gtk::Align::Center,
+                                                            #[watch]
+                                                            set_icon_name: &model.repeat_icon,
+                                                            add_css_class: "flat",
+                                                            connect_clicked => AppMsg::RepeatTrack,
                                                         },
                                                     }
                                                 }
