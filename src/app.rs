@@ -40,12 +40,19 @@ pub struct AppModel {
     position: f64,
     duration: f64,
     getting_position: bool,
-    repeat_stage: bool,
-    is_shuffle: bool,
+    repeat_stage: RepeatStage,
     repeat_icon: &'static str,
+    is_shuffle: bool,
     volume_value: f64,
     volume_icon: &'static str,
     getting_volume: bool,
+}
+
+#[derive(Debug, PartialEq)]
+enum RepeatStage {
+    RepeatTrack,
+    RepeatPlaylist,
+    NotRepeat,
 }
 
 #[derive(Debug)]
@@ -72,7 +79,7 @@ pub enum AppMsg {
     EndChangeVolume,
     ChangeVolumeIcon,
     ClearPlaylist,
-    RepeatOrNextTrack,
+    CheckRepeatStage,
     PlayRepeatTrack,
     UpdateMusicBox,
     UpdateUiInitialTrack,
@@ -551,8 +558,8 @@ impl Component for AppModel {
             duration: 100.0,
             getting_position: false,
             getting_volume: false,
-            repeat_stage: false,
-            repeat_icon: "media-playlist-repeat-symbolic",
+            repeat_stage: RepeatStage::NotRepeat,
+            repeat_icon: "media-playlist-consecutive-symbolic",
             is_shuffle: false,
             volume_value: 1.0,
             volume_icon: "audio-volume-high-symbolic",
@@ -727,15 +734,25 @@ impl Component for AppModel {
                 let toast = adw::Toast::builder().title(message).timeout(2).build();
                 self.toaster.add_toast(toast);
             }
-            AppMsg::RepeatOrNextTrack => {
-                if self.repeat_stage {
-                    sender.input(AppMsg::PlayRepeatTrack);
-                } else {
-                    if self.player_state.current_track() == self.player_state.len() - 1 {
-                        sender.input(AppMsg::TrackPlayPause);
+            AppMsg::CheckRepeatStage => {
+                match self.repeat_stage {
+                    RepeatStage::NotRepeat => {
+                        if self.player_state.current_track() == self.player_state.len() - 1 {
+                            self.player_state.set_current_track(0);
+                            sender.input(AppMsg::Pause);
+                            return sender.input(AppMsg::UpdateUiInitialTrack);
+                        }
                     }
-                    sender.input(AppMsg::TrackNext);
+                    RepeatStage::RepeatTrack => sender.input(AppMsg::PlayRepeatTrack),
+                    RepeatStage::RepeatPlaylist => {
+                        if self.player_state.current_track() == self.player_state.len() - 1 {
+                            self.player_state.set_current_track(0);
+                            self.player_state.play_track();
+                            return sender.input(AppMsg::UpdateMusicBox);
+                        }
+                    }
                 }
+                sender.input(AppMsg::TrackNext);
             }
             AppMsg::UpdatePosition(position) => {
                 if self.player_state.is_playing() && !self.getting_position {
@@ -787,12 +804,16 @@ impl Component for AppModel {
                 self.player_state.toggle_play_pause();
             }
             AppMsg::RepeatTrack => {
-                if self.repeat_stage {
-                    self.set_repeat_icon("media-playlist-repeat-symbolic");
-                } else {
-                    self.set_repeat_icon("media-playlist-repeat-song-symbolic");
-                }
-                self.set_repeat_stage(!self.repeat_stage);
+                self.set_repeat_stage(match self.repeat_stage {
+                    RepeatStage::NotRepeat => RepeatStage::RepeatPlaylist,
+                    RepeatStage::RepeatPlaylist => RepeatStage::RepeatTrack,
+                    RepeatStage::RepeatTrack => RepeatStage::NotRepeat,
+                });
+                self.set_repeat_icon(match self.repeat_stage {
+                    RepeatStage::RepeatTrack => "media-playlist-repeat-song-symbolic",
+                    RepeatStage::RepeatPlaylist => "media-playlist-repeat-symbolic",
+                    RepeatStage::NotRepeat => "media-playlist-consecutive-symbolic",
+                });
             }
             AppMsg::ChangeVolume(value) => {
                 if !self.getting_volume {

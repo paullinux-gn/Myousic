@@ -112,7 +112,7 @@ impl PlayerState {
                 };
                 match play_msg {
                     PlayMessage::EndOfStream(_) => {
-                        if let Err(e) = sender.input_sender().send(AppMsg::RepeatOrNextTrack) {
+                        if let Err(e) = sender.input_sender().send(AppMsg::CheckRepeatStage) {
                             error!("Failed to send RepeatOrNextTrack: {:?}", e);
                         }
                     }
