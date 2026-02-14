@@ -2,7 +2,7 @@ use gtk::glib::GString;
 use gtk::prelude::*;
 use rand::prelude::*;
 use relm4::abstractions::Toaster;
-use relm4::actions::{RelmAction, RelmActionGroup};
+use relm4::actions::*;
 use relm4::prelude::*;
 use relm4::typed_view::grid::TypedGridView;
 use relm4::typed_view::list::TypedListView;
@@ -64,6 +64,7 @@ pub enum AppMsg {
     Stop,
     Pause,
     Ignore,
+    Quit,
     TrackSelected(usize),
     TrackPlayPause,
     TrackNext,
@@ -491,6 +492,9 @@ impl Component for AppModel {
             "Add Folder" => ActionOpenRequest,
             "Add Song" => ActionOpenSong,
             "Clear" => ActionClearPlaylist,
+            section! {
+                "Quit" => ActionQuit
+            }
         }
     }
 
@@ -499,6 +503,12 @@ impl Component for AppModel {
         root: Self::Root,
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
+        let app = relm4::main_application();
+        app.set_accelerators_for_action::<ActionOpenRequest>(&["<primary>F"]);
+        app.set_accelerators_for_action::<ActionOpenSong>(&["<primary>S"]);
+        app.set_accelerators_for_action::<ActionClearPlaylist>(&["<primary>L"]);
+        app.set_accelerators_for_action::<ActionQuit>(&["<primary>Q"]);
+
         let tracks: TypedGridView<TrackItem, gtk::NoSelection> = TypedGridView::new();
         let lyrics: TypedListView<LyricsItem, gtk::NoSelection> = TypedListView::new();
 
@@ -598,10 +608,21 @@ impl Component for AppModel {
             ))
         };
 
+        let action_quit: RelmAction<ActionQuit> = {
+            RelmAction::new_stateless(glib::clone!(
+                #[strong]
+                sender,
+                move |_| {
+                    sender.input(AppMsg::Quit);
+                }
+            ))
+        };
+
         let mut actions_group = RelmActionGroup::<MainMenuActionGroup>::new();
         actions_group.add_action(action_open_request);
         actions_group.add_action(action_open_song);
         actions_group.add_action(action_clear_playlist);
+        actions_group.add_action(action_quit);
         actions_group.register_for_widget(&widgets.main_window);
 
         ComponentParts { model, widgets }
@@ -628,6 +649,10 @@ impl Component for AppModel {
             AppMsg::Pause => {
                 self.player_state.pause();
                 self.set_play_pause("media-playback-start-symbolic");
+            }
+            AppMsg::Quit => {
+                let gtk_app = relm4::main_application();
+                gtk_app.quit();
             }
             AppMsg::Progress(process) => {
                 if self.visible_main_stack_page == "initial_view" {
@@ -929,3 +954,4 @@ relm4::new_action_group!(MainMenuActionGroup, "main_menu_action_group");
 relm4::new_stateless_action!(ActionOpenRequest, MainMenuActionGroup, "open_request");
 relm4::new_stateless_action!(ActionOpenSong, MainMenuActionGroup, "open_song");
 relm4::new_stateless_action!(ActionClearPlaylist, MainMenuActionGroup, "clear_playlist");
+relm4::new_stateless_action!(ActionQuit, MainMenuActionGroup, "quit");
