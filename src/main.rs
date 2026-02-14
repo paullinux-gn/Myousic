@@ -1,9 +1,9 @@
+mod about;
 mod app;
 mod audio;
 mod cover;
 mod lyrics_item;
 mod track_item;
-mod about;
 
 use app::AppModel;
 use relm4::RelmApp;
@@ -12,7 +12,16 @@ fn main() {
     gst::init().unwrap();
     let app = RelmApp::new("page.codeberg.M23Snezhok.Vinyl");
     set_global_css();
+    initialize_custom_icons();
     app.run::<AppModel>(());
+}
+
+fn initialize_custom_icons() {
+    gtk::gio::resources_register_include!("icons.gresource").unwrap();
+
+    let display = gtk::gdk::Display::default().unwrap();
+    let theme = gtk::IconTheme::for_display(&display);
+    theme.add_resource_path("/page/codeberg/M23Snezhok/Vinyl/icons");
 }
 
 fn set_global_css() {

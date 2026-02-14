@@ -13,6 +13,7 @@ impl SimpleComponent for About {
         #[name(dialog)]
         adw::AboutDialog {
             set_application_name: "Vinyl",
+            set_application_icon: "Vinyl",
             set_developer_name: "Mikhail Kostin",
             set_version: env!("CARGO_PKG_VERSION"),
             set_website: "https://codeberg.org/M23Snezhok/Vinyl",
@@ -25,7 +26,11 @@ impl SimpleComponent for About {
         }
     }
 
-    fn init(_init: Self::Init, root: Self::Root, _sender: relm4::ComponentSender<Self>) -> ComponentParts<Self> {
+    fn init(
+        _init: Self::Init,
+        root: Self::Root,
+        _sender: relm4::ComponentSender<Self>,
+    ) -> ComponentParts<Self> {
         let model = Self {};
 
         let widgets = view_output!();

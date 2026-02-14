@@ -127,6 +127,7 @@ impl Component for AppModel {
                         set_vexpand: true,
                         set_valign: gtk::Align::Fill,
                         adw::StatusPage {
+                            set_icon_name: Some("Vinyl"),
                             set_margin_start: 12,
                             set_margin_end: 12,
                             set_title: "Vinyl",

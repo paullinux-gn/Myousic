@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+    <gresource prefix="page/codeberg/M23Snezhok/Vinyl/icons">
+        <file preprocess="xml-stripblanks" alias="Vinyl.svg">hicolor/scalable/apps/page.codeberg.M23Snezhok.Vinyl.svg</file>
+    </gresource>
+</gresources>

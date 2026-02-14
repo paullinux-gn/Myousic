@@ -2,6 +2,7 @@
 name = "Vinyl"
 version = "0.1.0"
 edition = "2024"
+build = "src/build.rs"
 
 [dependencies.mpris-server]
 package = "mpris-server"
@@ -60,4 +61,5 @@ version = "0.24"
 package = "gstreamer-play"
 version = "0.24.4"
 
-
+[build-dependencies]
+glib-build-tools = "0.21.0"
