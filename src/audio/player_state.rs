@@ -25,6 +25,7 @@ impl PlayerState {
             player_state.set_video_track_enabled(false);
             let mut config = player_state.config();
             config.set_position_update_interval(100);
+            player_state.set_config(config).unwrap();
             player_state
         };
 
