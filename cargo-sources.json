@@ -873,6 +873,19 @@
     {
         "type": "archive",
         "archive-type": "tar-gzip",
+        "url": "https://static.crates.io/crates/glib-build-tools/glib-build-tools-0.21.0.crate",
+        "sha256": "86aebe63bb050d4918cb1d629880cb35fcba7ccda6f6fc0ec1beffdaa1b9d5c3",
+        "dest": "cargo/vendor/glib-build-tools-0.21.0"
+    },
+    {
+        "type": "inline",
+        "contents": "{\"package\": \"86aebe63bb050d4918cb1d629880cb35fcba7ccda6f6fc0ec1beffdaa1b9d5c3\", \"files\": {}}",
+        "dest": "cargo/vendor/glib-build-tools-0.21.0",
+        "dest-filename": ".cargo-checksum.json"
+    },
+    {
+        "type": "archive",
+        "archive-type": "tar-gzip",
         "url": "https://static.crates.io/crates/glib-macros/glib-macros-0.21.5.crate",
         "sha256": "cf59b675301228a696fe01c3073974643365080a76cc3ed5bc2cbc466ad87f17",
         "dest": "cargo/vendor/glib-macros-0.21.5"
