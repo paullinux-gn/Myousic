@@ -6,7 +6,7 @@ use crate::audio::track_info::TrackInfo;
 use gst::glib;
 use gst::prelude::*;
 use gst_play::*;
-use log::error;
+use log::{debug, error};
 use relm4::ComponentSender;
 use std::sync::Arc;
 
@@ -87,7 +87,13 @@ impl PlayerState {
     }
 
     pub fn set_volume(&mut self, volume: f64) {
-        self.player.set_volume(volume);
+        let linear_volume = gst_audio::StreamVolume::convert_volume(
+            gst_audio::StreamVolumeFormat::Cubic,
+            gst_audio::StreamVolumeFormat::Linear,
+            volume,
+        );
+        debug!("Setting volume to: {}", &linear_volume);
+        self.player.set_volume(linear_volume);
     }
 
     pub fn track_next(&mut self) {
