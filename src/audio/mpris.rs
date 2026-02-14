@@ -172,6 +172,7 @@ fn setup_signals(sender: ComponentSender<AppModel>, mpris: &Player) {
         move |_| sender.input(AppMsg::TrackNext)
     ));
 
+    // FIXME: Incorrect seek to position.
     mpris.connect_seek(glib::clone!(
         #[strong]
         sender,
