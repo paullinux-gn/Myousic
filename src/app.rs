@@ -3,6 +3,7 @@ use gtk::prelude::*;
 use rand::prelude::*;
 use relm4::abstractions::Toaster;
 use relm4::actions::*;
+use relm4::adw::prelude::AdwDialogExt;
 use relm4::prelude::*;
 use relm4::typed_view::grid::TypedGridView;
 use relm4::typed_view::list::TypedListView;
@@ -11,6 +12,7 @@ use relm4_components::open_dialog::*;
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use crate::about::About;
 use crate::audio::open_files::*;
 use crate::audio::player_state::PlayerState;
 use crate::audio::track_info::TrackInfo;
@@ -493,6 +495,9 @@ impl Component for AppModel {
             "Add Song" => ActionOpenSong,
             "Clear" => ActionClearPlaylist,
             section! {
+                "About" => ActionAbout
+            },
+            section! {
                 "Quit" => ActionQuit
             }
         }
@@ -618,11 +623,22 @@ impl Component for AppModel {
             ))
         };
 
+        let about = About::builder().launch(()).detach();
+
+        let about_action: RelmAction<ActionAbout> = {
+            RelmAction::new_stateless(glib::clone!(
+                #[strong(rename_to=window)]
+                root,
+                move |_| about.widgets().dialog.present(Some(&window))
+            ))
+        };
+
         let mut actions_group = RelmActionGroup::<MainMenuActionGroup>::new();
         actions_group.add_action(action_open_request);
         actions_group.add_action(action_open_song);
         actions_group.add_action(action_clear_playlist);
         actions_group.add_action(action_quit);
+        actions_group.add_action(about_action);
         actions_group.register_for_widget(&widgets.main_window);
 
         ComponentParts { model, widgets }
@@ -955,3 +971,4 @@ relm4::new_stateless_action!(ActionOpenRequest, MainMenuActionGroup, "open_reque
 relm4::new_stateless_action!(ActionOpenSong, MainMenuActionGroup, "open_song");
 relm4::new_stateless_action!(ActionClearPlaylist, MainMenuActionGroup, "clear_playlist");
 relm4::new_stateless_action!(ActionQuit, MainMenuActionGroup, "quit");
+relm4::new_stateless_action!(ActionAbout, MainMenuActionGroup, "about");

@@ -3,6 +3,7 @@ mod audio;
 mod cover;
 mod lyrics_item;
 mod track_item;
+mod about;
 
 use app::AppModel;
 use relm4::RelmApp;
