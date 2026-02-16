@@ -131,7 +131,7 @@ impl Component for AppModel {
                             set_margin_start: 12,
                             set_margin_end: 12,
                             set_title: "Vinyl",
-                            set_description: Some("Simple Adwaita player, developed on relm4 and gst-rs"),
+                            set_description: Some("Select file or folder, or drag file or folder from your file manager here."),
                             gtk::Box {
                                 set_orientation: gtk::Orientation::Vertical,
                                 set_halign: gtk::Align::Center,
