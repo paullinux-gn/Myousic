@@ -252,8 +252,6 @@ impl Component for AppModel {
                                                     set_range: (0.0, model.duration),
                                                     #[watch]
                                                     set_value: model.position,
-                                                    // FIXME: Stop play track without reason
-                                                    // TODO: Seek to value after drag complete
                                                     connect_change_value[sender] => move |_, _, value| {
                                                         sender.input(AppMsg::GetPosition(value));
                                                         gtk::glib::Propagation::Stop
