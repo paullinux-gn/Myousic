@@ -884,11 +884,30 @@ impl Component for AppModel {
                 }
             }
             AppMsg::ClearPlaylist => {
-                // FIXME: Fix save position after click button "Clear"
                 let current_track = self.player_state.current_track();
                 self.player_state.clear();
-                self.player_state.set_current_track(current_track);
                 self.tracks.clear();
+                self.player_state.set_current_track(current_track);
+                if !self.vec_for_restore.is_empty() {
+                    let restore_playlist = glib::user_data_dir()
+                        .join("page.codeberg.M23Snezhok.Vinyl")
+                        .join("files_for_restore.json");
+                    let save_state = glib::user_data_dir()
+                        .join("page.codeberg.M23Snezhok.Vinyl")
+                        .join("saved_state.json");
+
+                    fs::create_dir_all(restore_playlist.parent().unwrap()).ok();
+
+                    if let Ok(json) = serde_json::to_string(&self.vec_for_restore) {
+                        fs::write(&restore_playlist, json).ok();
+                    }
+                    if let Ok(json) =
+                        serde_json::to_string(&(&self.player_state.current_track(), &self.position))
+                    {
+                        fs::write(&save_state, json).ok();
+                    }
+                }
+                self.vec_for_restore.clear();
                 widgets.title.set_label("Title");
                 widgets.artist.set_label("Artist");
                 widgets.album.set_label("Album");
