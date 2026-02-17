@@ -728,7 +728,6 @@ impl Component for AppModel {
                     widgets.lyrics_stack.set_visible_child_name("empty_lyrics");
                 }
                 self.set_duration(track.duration() as f64);
-                self.set_position(0.0);
 
                 // FIXME: Too much CPU usage
                 // TODO: Need implement cache
@@ -768,6 +767,7 @@ impl Component for AppModel {
             }
             AppMsg::UpdateUiSimpleTrack => {
                 sender.input(AppMsg::UpdateMusicBox);
+                self.set_position(0.0);
                 self.set_play_pause("media-playback-pause-symbolic");
             }
             AppMsg::AdwToastBuild(message) => {
@@ -903,19 +903,20 @@ impl Component for AppModel {
                     let path = glib::user_data_dir()
                         .join("page.codeberg.M23Snezhok.Vinyl")
                         .join("files_for_restore.json");
-                    let current_track = glib::user_data_dir()
+                    let save_state = glib::user_data_dir()
                         .join("page.codeberg.M23Snezhok.Vinyl")
-                        .join("current_track_index.json");
+                        .join("saved_state.json");
                     let vec: Option<Vec<PathBuf>> = fs::read_to_string(path)
                         .ok()
                         .and_then(|s| serde_json::from_str(&s).ok());
-                    let current_track: usize = fs::read_to_string(current_track)
+                    let (current_track, position): (usize, f64) = fs::read_to_string(save_state)
                         .ok()
                         .and_then(|s| serde_json::from_str(&s).ok())
-                        .unwrap_or(0);
+                        .unwrap_or((0, 0.0));
                     if let Some(vec) = vec {
                         self.set_vec_for_restore(vec);
                         self.player_state.set_current_track(current_track);
+                        self.set_position(position);
                         sender.input(AppMsg::RestorePlaylist);
                     } else {
                         sender.input(AppMsg::AdwToastBuild(
@@ -992,9 +993,9 @@ impl Component for AppModel {
                 .join("page.codeberg.M23Snezhok.Vinyl")
                 .join("files_for_restore.json");
 
-            let current_track = glib::user_data_dir()
+            let save_state = glib::user_data_dir()
                 .join("page.codeberg.M23Snezhok.Vinyl")
-                .join("current_track_index.json");
+                .join("saved_state.json");
 
             fs::create_dir_all(restore_playlist.parent().unwrap()).ok();
 
@@ -1002,8 +1003,8 @@ impl Component for AppModel {
                 fs::write(restore_playlist, json).ok();
             }
 
-            if let Ok(json) = serde_json::to_string(&self.player_state.current_track()) {
-                fs::write(current_track, json).ok();
+            if let Ok(json) = serde_json::to_string(&(&self.player_state.current_track(), &self.position)) {
+                fs::write(save_state, json).ok();
             }
         }
     }
