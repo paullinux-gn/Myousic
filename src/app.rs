@@ -833,6 +833,8 @@ impl Component for AppModel {
                     self.player_state.set_current_track(index);
                     sender.input(AppMsg::UpdateUiSimpleTrack);
                     self.player_state.play_track();
+                } else {
+                    sender.input(AppMsg::TrackPlayPause);
                 }
             }
             AppMsg::TrackPlayPause => {
