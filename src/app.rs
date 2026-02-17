@@ -886,12 +886,14 @@ impl Component for AppModel {
                 }
             }
             AppMsg::ClearPlaylist => {
+                // FIXME: Fix save position after click button "Clear"
+                let current_track = self.player_state.current_track();
                 self.player_state.clear();
+                self.player_state.set_current_track(current_track);
                 self.tracks.clear();
                 widgets.title.set_label("Title");
                 widgets.artist.set_label("Artist");
                 widgets.album.set_label("Album");
-                self.set_position(0.0);
                 self.set_duration(100.0);
                 self.set_visible_main_stack_page("initial_view");
                 widgets
@@ -917,6 +919,7 @@ impl Component for AppModel {
                         self.set_vec_for_restore(vec);
                         self.player_state.set_current_track(current_track);
                         self.set_position(position);
+                        self.player_state.seek_position(position);
                         sender.input(AppMsg::RestorePlaylist);
                     } else {
                         sender.input(AppMsg::AdwToastBuild(
