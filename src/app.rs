@@ -979,7 +979,6 @@ impl Component for AppModel {
     }
 
     fn shutdown(&mut self, _widgets: &mut Self::Widgets, _output: relm4::Sender<Self::Output>) {
-        println!("Close");
         if !self.vec_for_restore.is_empty() {
             let path = glib::user_data_dir()
                 .join("page.codeberg.M23Snezhok.Vinyl")
