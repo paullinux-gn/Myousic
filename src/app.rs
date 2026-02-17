@@ -1006,7 +1006,9 @@ impl Component for AppModel {
                 fs::write(restore_playlist, json).ok();
             }
 
-            if let Ok(json) = serde_json::to_string(&(&self.player_state.current_track(), &self.position)) {
+            if let Ok(json) =
+                serde_json::to_string(&(&self.player_state.current_track(), &self.position))
+            {
                 fs::write(save_state, json).ok();
             }
         }
