@@ -9,6 +9,7 @@ use relm4::typed_view::grid::TypedGridView;
 use relm4::typed_view::list::TypedListView;
 use relm4::{ComponentParts, ComponentSender, adw, gtk::gdk, gtk::glib};
 use relm4_components::open_dialog::*;
+use std::fs;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -138,7 +139,6 @@ impl Component for AppModel {
                                 set_homogeneous: true,
                                 set_spacing: 12,
                                 gtk::Button {
-                                    // FINISHME: Restore playlist after app close
                                     set_label: "Restore playlist",
                                     set_css_classes: &["pill", "suggested-action"],
                                     connect_clicked => AppMsg::RestorePlaylist,
@@ -900,9 +900,20 @@ impl Component for AppModel {
             }
             AppMsg::RestorePlaylist => {
                 if self.vec_for_restore.is_empty() {
-                    sender.input(AppMsg::AdwToastBuild(
-                        "Playlist for restore not found".into(),
-                    ));
+                    let path = glib::user_data_dir()
+                        .join("page.codeberg.M23Snezhok.Vinyl")
+                        .join("files_for_restore.json");
+                    let vec: Option<Vec<PathBuf>> = fs::read_to_string(path)
+                        .ok()
+                        .and_then(|s| serde_json::from_str(&s).ok());
+                    if let Some(vec) = vec {
+                        self.set_vec_for_restore(vec);
+                        sender.input(AppMsg::RestorePlaylist);
+                    } else {
+                        sender.input(AppMsg::AdwToastBuild(
+                            "Playlist for restore not found".into(),
+                        ));
+                    }
                 } else {
                     sender.oneshot_command(glib::clone!(
                         #[strong]
@@ -963,6 +974,20 @@ impl Component for AppModel {
 
             CommandMsg::RestoreFiles(items_front, items_backend) => {
                 sender.input(AppMsg::OpenFiles(items_front, items_backend));
+            }
+        }
+    }
+
+    fn shutdown(&mut self, _widgets: &mut Self::Widgets, _output: relm4::Sender<Self::Output>) {
+        println!("Close");
+        if !self.vec_for_restore.is_empty() {
+            let path = glib::user_data_dir()
+                .join("page.codeberg.M23Snezhok.Vinyl")
+                .join("files_for_restore.json");
+            fs::create_dir_all(path.parent().unwrap()).ok();
+
+            if let Ok(json) = serde_json::to_string(&self.vec_for_restore) {
+                fs::write(path, json).ok();
             }
         }
     }
