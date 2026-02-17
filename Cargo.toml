@@ -5,7 +5,10 @@ edition = "2024"
 build = "src/build.rs"
 
 [dependencies]
-serde_json = "1.0.149"
+
+[dependencies.serde_json]
+package = "serde_json"
+version = "1.0.149"
 
 [dependencies.mpris-server]
 package = "mpris-server"
