@@ -8,9 +8,11 @@ mod track_item;
 use app::AppModel;
 use relm4::RelmApp;
 
+pub static APP_ID: &str = "page.codeberg.M23Snezhok.Vinyl";
+
 fn main() {
     gst::init().unwrap();
-    let app = RelmApp::new("page.codeberg.M23Snezhok.Vinyl");
+    let app = RelmApp::new(APP_ID);
     set_global_css();
     initialize_custom_icons();
     app.run::<AppModel>(());

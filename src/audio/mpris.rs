@@ -9,7 +9,7 @@ use std::{
 
 use crate::app::{AppModel, AppMsg};
 use crate::audio::track_info::TrackInfo;
-
+use crate::APP_ID;
 #[derive(Debug, Clone)]
 pub struct MprisController {
     mpris: Rc<OnceCell<Player>>,
@@ -18,9 +18,9 @@ pub struct MprisController {
 
 impl MprisController {
     pub fn new(sender: &ComponentSender<AppModel>) -> Self {
-        let builder = Player::builder("page.codeberg.M23Snezhok.Vinyl")
+        let builder = Player::builder(APP_ID)
             .identity("Vinyl")
-            .desktop_entry("page.codeberg.M23Snezhok.Vinyl")
+            .desktop_entry(APP_ID)
             .can_raise(true)
             .can_play(true)
             .can_pause(true)
