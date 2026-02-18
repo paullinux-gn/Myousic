@@ -9,7 +9,6 @@ use relm4::typed_view::grid::TypedGridView;
 use relm4::typed_view::list::TypedListView;
 use relm4::{ComponentParts, ComponentSender, adw, gtk::gdk, gtk::glib};
 use relm4_components::open_dialog::*;
-use std::fs;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -17,6 +16,7 @@ use crate::about::About;
 use crate::audio::open_files::*;
 use crate::audio::player_state::PlayerState;
 use crate::audio::track_info::TrackInfo;
+use crate::audio::utils::{read_json, write_json};
 use crate::cover::make_texture;
 use crate::lyrics_item::LyricsItem;
 use crate::track_item::TrackItem;
@@ -889,23 +889,11 @@ impl Component for AppModel {
                 self.tracks.clear();
                 self.player_state.set_current_track(current_track);
                 if !self.vec_for_restore.is_empty() {
-                    let restore_playlist = glib::user_data_dir()
-                        .join("page.codeberg.M23Snezhok.Vinyl")
-                        .join("files_for_restore.json");
-                    let save_state = glib::user_data_dir()
-                        .join("page.codeberg.M23Snezhok.Vinyl")
-                        .join("saved_state.json");
-
-                    fs::create_dir_all(restore_playlist.parent().unwrap()).ok();
-
-                    if let Ok(json) = serde_json::to_string(&self.vec_for_restore) {
-                        fs::write(&restore_playlist, json).ok();
-                    }
-                    if let Ok(json) =
-                        serde_json::to_string(&(&self.player_state.current_track(), &self.position))
-                    {
-                        fs::write(&save_state, json).ok();
-                    }
+                    write_json(
+                        &self.vec_for_restore,
+                        self.player_state.current_track(),
+                        self.position,
+                    );
                 }
                 self.vec_for_restore.clear();
                 widgets.title.set_label("Title");
@@ -919,19 +907,7 @@ impl Component for AppModel {
             }
             AppMsg::RestorePlaylist => {
                 if self.vec_for_restore.is_empty() {
-                    let path = glib::user_data_dir()
-                        .join("page.codeberg.M23Snezhok.Vinyl")
-                        .join("files_for_restore.json");
-                    let save_state = glib::user_data_dir()
-                        .join("page.codeberg.M23Snezhok.Vinyl")
-                        .join("saved_state.json");
-                    let vec: Option<Vec<PathBuf>> = fs::read_to_string(path)
-                        .ok()
-                        .and_then(|s| serde_json::from_str(&s).ok());
-                    let (current_track, position): (usize, f64) = fs::read_to_string(save_state)
-                        .ok()
-                        .and_then(|s| serde_json::from_str(&s).ok())
-                        .unwrap_or((0, 0.0));
+                    let (vec, current_track, position) = read_json();
                     if let Some(vec) = vec {
                         self.set_vec_for_restore(vec);
                         self.player_state.set_current_track(current_track);
@@ -1009,25 +985,11 @@ impl Component for AppModel {
 
     fn shutdown(&mut self, _widgets: &mut Self::Widgets, _output: relm4::Sender<Self::Output>) {
         if !self.vec_for_restore.is_empty() {
-            let restore_playlist = glib::user_data_dir()
-                .join("page.codeberg.M23Snezhok.Vinyl")
-                .join("files_for_restore.json");
-
-            let save_state = glib::user_data_dir()
-                .join("page.codeberg.M23Snezhok.Vinyl")
-                .join("saved_state.json");
-
-            fs::create_dir_all(restore_playlist.parent().unwrap()).ok();
-
-            if let Ok(json) = serde_json::to_string(&self.vec_for_restore) {
-                fs::write(restore_playlist, json).ok();
-            }
-
-            if let Ok(json) =
-                serde_json::to_string(&(&self.player_state.current_track(), &self.position))
-            {
-                fs::write(save_state, json).ok();
-            }
+            write_json(
+                &self.vec_for_restore,
+                self.player_state.current_track(),
+                self.position,
+            )
         }
     }
 }
