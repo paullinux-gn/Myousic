@@ -7,9 +7,9 @@ use std::{
     rc::Rc,
 };
 
+use crate::APP_ID;
 use crate::app::{AppModel, AppMsg};
 use crate::audio::track_info::TrackInfo;
-use crate::APP_ID;
 #[derive(Debug, Clone)]
 pub struct MprisController {
     mpris: Rc<OnceCell<Player>>,

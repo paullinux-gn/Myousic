@@ -5,10 +5,8 @@ use std::sync::LazyLock;
 
 use crate::APP_ID;
 
-static USER_DATA_PATH: LazyLock<PathBuf> =
-    LazyLock::new(|| glib::user_data_dir().join(APP_ID));
-static USER_STATE_PATH: LazyLock<PathBuf> =
-    LazyLock::new(|| glib::user_state_dir().join(APP_ID));
+static USER_DATA_PATH: LazyLock<PathBuf> = LazyLock::new(|| glib::user_data_dir().join(APP_ID));
+static USER_STATE_PATH: LazyLock<PathBuf> = LazyLock::new(|| glib::user_state_dir().join(APP_ID));
 
 pub fn write_json(vec: &Vec<PathBuf>, current_track: usize, position: f64) {
     let restore_playlist = USER_DATA_PATH.join("files_for_restore.json");
