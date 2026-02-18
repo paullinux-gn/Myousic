@@ -13,10 +13,9 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use crate::about::About;
-use crate::audio::open_files::*;
 use crate::audio::player_state::PlayerState;
 use crate::audio::track_info::TrackInfo;
-use crate::audio::utils::{read_json, write_json};
+use crate::audio::utils::{open_paths, read_json, write_json};
 use crate::cover::make_texture;
 use crate::lyrics_item::LyricsItem;
 use crate::track_item::TrackItem;
