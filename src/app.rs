@@ -655,7 +655,11 @@ impl Component for AppModel {
             AppMsg::OpenRequest => self.open_dialog_folder.emit(OpenDialogMsg::Open),
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
             AppMsg::ShufflePlaylist => self.set_is_shuffle(!self.is_shuffle),
-            AppMsg::Stop => self.player_state.stop(),
+            AppMsg::Stop => {
+                self.player_state.stop();
+                self.set_play_pause("media-playback-start-symbolic");
+                self.set_position(0.0);
+            }
             AppMsg::Play => {
                 self.player_state.play();
                 self.set_play_pause("media-playback-pause-symbolic");
