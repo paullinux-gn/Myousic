@@ -7,11 +7,14 @@ mod track_item;
 
 use app::AppModel;
 use gtk::prelude::*;
-use relm4::RelmApp;
-use std::{path::PathBuf, sync::OnceLock};
+use relm4::{ComponentSender, RelmApp};
+use std::{path::PathBuf, sync::{Mutex, OnceLock}};
+
+use crate::app::AppMsg;
 
 pub static APP_ID: &str = "page.codeberg.M23Snezhok.Vinyl";
-pub static OPEN_FILE: OnceLock<PathBuf> = OnceLock::new();
+pub static OPEN_FILE: Mutex<Option<PathBuf>> = Mutex::new(None);
+pub static APP_SENDER: OnceLock<ComponentSender<AppModel>> = OnceLock::new();
 
 fn main() {
     gst::init().unwrap();
@@ -25,7 +28,11 @@ fn main() {
         if let Some(file) = files.first()
             && let Some(path) = file.path()
         {
-            let _ = OPEN_FILE.set(path);
+            if let Some(sender) = APP_SENDER.get() {
+                sender.input(AppMsg::OpenResponse(vec![path]));
+            } else {
+                *OPEN_FILE.lock().unwrap() = Some(path);
+            }
         }
         app.activate();
     });
