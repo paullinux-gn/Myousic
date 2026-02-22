@@ -639,6 +639,13 @@ impl Component for AppModel {
         actions_group.add_action(about_action);
         actions_group.register_for_widget(&widgets.main_window);
 
+        // App handles track/folder from file manager or from args
+        gtk::glib::idle_add_local_once(move || {
+            if let Some(path) = crate::OPEN_FILE.get() {
+                sender.input(AppMsg::OpenResponse(vec![path.to_path_buf()]));
+            }
+        });
+
         ComponentParts { model, widgets }
     }
 
@@ -655,11 +662,7 @@ impl Component for AppModel {
             AppMsg::OpenRequest => self.open_dialog_folder.emit(OpenDialogMsg::Open),
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
             AppMsg::ShufflePlaylist => self.set_is_shuffle(!self.is_shuffle),
-            AppMsg::Stop => {
-                self.player_state.stop();
-                self.set_play_pause("media-playback-start-symbolic");
-                self.set_position(0.0);
-            }
+            AppMsg::Stop => self.player_state.stop(),
             AppMsg::Play => {
                 self.player_state.play();
                 self.set_play_pause("media-playback-pause-symbolic");

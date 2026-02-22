@@ -6,16 +6,37 @@ mod lyrics_item;
 mod track_item;
 
 use app::AppModel;
+use gtk::prelude::*;
 use relm4::RelmApp;
+use std::{path::PathBuf, sync::OnceLock};
 
 pub static APP_ID: &str = "page.codeberg.M23Snezhok.Vinyl";
+pub static OPEN_FILE: OnceLock<PathBuf> = OnceLock::new();
 
 fn main() {
     gst::init().unwrap();
-    let app = RelmApp::new(APP_ID);
-    set_global_css();
-    initialize_custom_icons();
-    app.run::<AppModel>(());
+
+    let gtk_app = gtk::Application::builder()
+        .application_id(APP_ID)
+        .flags(gtk::gio::ApplicationFlags::HANDLES_OPEN)
+        .build();
+
+    gtk_app.connect_open(|app, files, _hint| {
+        if let Some(file) = files.first()
+            && let Some(path) = file.path()
+        {
+            let _ = OPEN_FILE.set(path);
+        }
+        app.activate();
+    });
+
+    gtk_app.connect_startup(|_app| {
+        set_global_css();
+        initialize_custom_icons();
+    });
+
+    let relm4_app = RelmApp::from_app(gtk_app);
+    relm4_app.run::<AppModel>(());
 }
 
 fn initialize_custom_icons() {
