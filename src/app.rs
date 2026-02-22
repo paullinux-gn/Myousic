@@ -88,6 +88,7 @@ pub enum AppMsg {
     UpdateUiSimpleTrack,
     UpdatePosition(u64),
     AdwToastBuild(GString),
+    AdwToastTrackBuild(GString, usize),
     ShufflePlaylist,
     RestorePlaylist,
     OpenFiles(Vec<TrackItem>, Vec<Arc<TrackInfo>>),
@@ -788,6 +789,28 @@ impl Component for AppModel {
                 let toast = adw::Toast::builder().title(message).timeout(2).build();
                 self.toaster.add_toast(toast);
             }
+            AppMsg::AdwToastTrackBuild(message, index) => {
+                let toast = adw::Toast::builder()
+                    .title(message)
+                    .timeout(4)
+                    .button_label("Play")
+                    .build();
+                glib::clone!(
+                    #[strong]
+                    sender,
+                    #[weak]
+                    toast,
+                    #[strong]
+                    index,
+                    move || {
+                        toast.connect_button_clicked(move |this| {
+                            this.dismiss();
+                            sender.input(AppMsg::TrackSelected(index));
+                        });
+                    }
+                )();
+                self.toaster.add_toast(toast);
+            }
             AppMsg::CheckRepeatStage => {
                 match self.repeat_stage {
                     RepeatStage::NotRepeat => {
@@ -962,7 +985,10 @@ impl Component for AppModel {
                         self.tracks.append(item);
                     }
                     if len == 1 {
-                        "Added track".into()
+                        return sender.input(AppMsg::AdwToastTrackBuild(
+                            "Added track".into(),
+                            self.player_state.len() - 1,
+                        ));
                     } else {
                         format!("Added {} tracks", len).into()
                     }
