@@ -640,10 +640,15 @@ impl Component for AppModel {
         actions_group.register_for_widget(&widgets.main_window);
 
         // App handles track/folder from file manager or from args
-        let _ = crate::APP_SENDER.set(sender.clone());
+        glib::clone!(
+            #[strong]
+            sender,
+            move || {
+                let _ = crate::APP_SENDER.set(sender);
+            }
+        )();
 
         gtk::glib::idle_add_local_once({
-            let sender = sender.clone();
             move || {
                 if let Some(path) = crate::OPEN_FILE.lock().unwrap().take() {
                     sender.input(AppMsg::OpenResponse(vec![path]));
