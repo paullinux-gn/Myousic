@@ -699,10 +699,11 @@ impl Component for AppModel {
                     let random_index = rng.random_range(0..self.player_state.len());
                     self.player_state.set_current_track(random_index);
                     sender.input(AppMsg::UpdateUiSimpleTrack);
-                    self.player_state.play_track()
+                    self.player_state.play_track();
                 } else {
-                    self.player_state.track_next()
+                    self.player_state.track_next();
                 }
+                self.player_state.seek_position(0.0)
             }
             AppMsg::TrackPrevious => {
                 // TODO: Implement tracks history
@@ -714,6 +715,7 @@ impl Component for AppModel {
                 } else {
                     self.player_state.track_previous()
                 }
+                 self.player_state.seek_position(0.0)
             }
             AppMsg::UpdateMusicBox => {
                 let track = &self.player_state.get_track();
@@ -873,6 +875,7 @@ impl Component for AppModel {
                 } else {
                     sender.input(AppMsg::TrackPlayPause);
                 }
+                 self.player_state.seek_position(0.0)
             }
             AppMsg::TrackPlayPause => {
                 if self.player_state.is_playing() {
