@@ -60,7 +60,7 @@ enum RepeatStage {
 #[derive(Debug)]
 pub enum AppMsg {
     OpenRequest,
-    OpenResponse(Vec<PathBuf>),
+    OpenResponse(Vec<PathBuf>, bool),
     OpenSong,
     Play,
     Stop,
@@ -478,7 +478,7 @@ impl Component for AppModel {
                             .into_iter()
                             .filter_map(|f| f.path())
                             .collect();
-                        sender.input(AppMsg::OpenResponse(files));
+                        sender.input(AppMsg::OpenResponse(files, true));
                         return true;
                     }
                     false
@@ -523,7 +523,7 @@ impl Component for AppModel {
                 ..Default::default()
             })
             .forward(sender.input_sender(), |response| match response {
-                OpenDialogResponse::Accept(paths) => AppMsg::OpenResponse(paths),
+                OpenDialogResponse::Accept(paths) => AppMsg::OpenResponse(paths, true),
                 OpenDialogResponse::Cancel => AppMsg::Ignore,
             });
 
@@ -542,7 +542,7 @@ impl Component for AppModel {
                     ..Default::default()
                 })
                 .forward(sender.input_sender(), |response| match response {
-                    OpenDialogResponse::Accept(paths) => AppMsg::OpenResponse(paths),
+                    OpenDialogResponse::Accept(paths) => AppMsg::OpenResponse(paths, true),
                     OpenDialogResponse::Cancel => AppMsg::Ignore,
                 })
         };
@@ -652,7 +652,7 @@ impl Component for AppModel {
         gtk::glib::idle_add_local_once({
             move || {
                 if let Some(path) = crate::OPEN_FILE.lock().unwrap().take() {
-                    sender.input(AppMsg::OpenResponse(vec![path]));
+                    sender.input(AppMsg::OpenResponse(vec![path], true));
                 }
             }
         });
@@ -715,7 +715,7 @@ impl Component for AppModel {
                 } else {
                     self.player_state.track_previous()
                 }
-                 self.player_state.seek_position(0.0)
+                self.player_state.seek_position(0.0)
             }
             AppMsg::UpdateMusicBox => {
                 let track = &self.player_state.get_track();
@@ -857,12 +857,12 @@ impl Component for AppModel {
                     self.player_state.seek_position(self.position);
                 }
             }
-            AppMsg::OpenResponse(paths) => {
+            AppMsg::OpenResponse(paths, sort) => {
                 sender.oneshot_command(glib::clone!(
                     #[strong]
                     sender,
                     async move {
-                        let (items_front, items_backend) = open_paths(paths, sender).await;
+                        let (items_front, items_backend) = open_paths(paths, sender, sort).await;
                         CommandMsg::AddFiles(items_front, items_backend)
                     }
                 ));
@@ -875,7 +875,7 @@ impl Component for AppModel {
                 } else {
                     sender.input(AppMsg::TrackPlayPause);
                 }
-                 self.player_state.seek_position(0.0)
+                self.player_state.seek_position(0.0)
             }
             AppMsg::TrackPlayPause => {
                 if self.player_state.is_playing() {
@@ -969,7 +969,7 @@ impl Component for AppModel {
                         self.vec_for_restore,
                         async move {
                             let (items_front, items_backend) =
-                                open_paths(vec_for_restore, sender).await;
+                                open_paths(vec_for_restore, sender, false).await;
                             CommandMsg::RestoreFiles(items_front, items_backend)
                         }
                     ));

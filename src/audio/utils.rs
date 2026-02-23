@@ -43,6 +43,7 @@ pub fn read_json() -> (Option<Vec<PathBuf>>, usize, f64) {
 pub async fn open_paths(
     paths: Vec<PathBuf>,
     sender: ComponentSender<AppModel>,
+    sort: bool,
 ) -> (Vec<TrackItem>, Vec<Arc<TrackInfo>>) {
     let audio_extensions = ["mp3", "flac", "wav", "ogg", "m4a", "opus"];
 
@@ -90,22 +91,25 @@ pub async fn open_paths(
     }
 
     // Sort tracks by tags
-    let mut combined: Vec<(TrackItem, Arc<TrackInfo>)> = items_front
-        .into_iter()
-        .zip(items_backend.into_iter())
-        .collect();
+    if sort {
+        let mut combined: Vec<(TrackItem, Arc<TrackInfo>)> = items_front
+            .into_iter()
+            .zip(items_backend.into_iter())
+            .collect();
 
-    combined.sort_by(|(_, a), (_, b)| {
-        a.album()
-            .cmp(b.album())
-            .then(a.disc_number().cmp(&b.disc_number()))
-            .then(a.track_number().cmp(&b.track_number()))
-            .then(a.path().cmp(b.path()))
-    });
+        combined.sort_by(|(_, a), (_, b)| {
+            a.album()
+                .cmp(b.album())
+                .then(a.disc_number().cmp(&b.disc_number()))
+                .then(a.track_number().cmp(&b.track_number()))
+                .then(a.path().cmp(b.path()))
+        });
 
-    let (items_front, items_backend): (Vec<TrackItem>, Vec<Arc<TrackInfo>>) =
-        combined.into_iter().unzip();
-
+        let (sorted_front, sorted_backend): (Vec<TrackItem>, Vec<Arc<TrackInfo>>) =
+            combined.into_iter().unzip();
+        sender.input(AppMsg::ProgressFinished);
+        return (sorted_front, sorted_backend);
+    }
     sender.input(AppMsg::ProgressFinished);
 
     (items_front, items_backend)

@@ -32,7 +32,7 @@ fn main() {
             && let Some(path) = file.path()
         {
             if let Some(sender) = APP_SENDER.get() {
-                sender.input(AppMsg::OpenResponse(vec![path]));
+                sender.input(AppMsg::OpenResponse(vec![path], true));
             } else {
                 *OPEN_FILE.lock().unwrap() = Some(path);
             }
