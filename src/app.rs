@@ -652,7 +652,7 @@ impl Component for AppModel {
         gtk::glib::idle_add_local_once({
             move || {
                 if let Some(path) = crate::OPEN_FILE.lock().unwrap().take() {
-                    sender.input(AppMsg::OpenResponse(vec![path], true));
+                    sender.input(AppMsg::OpenResponse(path, true));
                 }
             }
         });

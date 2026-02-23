@@ -16,7 +16,7 @@ use std::{
 use crate::app::AppMsg;
 
 pub static APP_ID: &str = "page.codeberg.M23Snezhok.Vinyl";
-pub static OPEN_FILE: Mutex<Option<PathBuf>> = Mutex::new(None);
+pub static OPEN_FILE: Mutex<Option<Vec<PathBuf>>> = Mutex::new(None);
 pub static APP_SENDER: OnceLock<ComponentSender<AppModel>> = OnceLock::new();
 
 fn main() {
@@ -28,13 +28,17 @@ fn main() {
         .build();
 
     gtk_app.connect_open(|app, files, _hint| {
-        if let Some(file) = files.first()
-            && let Some(path) = file.path()
-        {
+        let mut paths: Vec<PathBuf> = vec![];
+        for file in files {
+            if let Some(path) = file.path() {
+                paths.push(path);
+            }
+        }
+        if !paths.is_empty() {
             if let Some(sender) = APP_SENDER.get() {
-                sender.input(AppMsg::OpenResponse(vec![path], true));
+                sender.input(AppMsg::OpenResponse(paths, true));
             } else {
-                *OPEN_FILE.lock().unwrap() = Some(path);
+                *OPEN_FILE.lock().unwrap() = Some(paths);
             }
         }
         app.activate();
