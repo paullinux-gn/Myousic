@@ -8,7 +8,10 @@ mod track_item;
 use app::AppModel;
 use gtk::prelude::*;
 use relm4::{ComponentSender, RelmApp};
-use std::{path::PathBuf, sync::{Mutex, OnceLock}};
+use std::{
+    path::PathBuf,
+    sync::{Mutex, OnceLock},
+};
 
 use crate::app::AppMsg;
 
