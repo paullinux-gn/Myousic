@@ -196,7 +196,7 @@ impl Component for AppModel {
                                         #[name(cover)]
                                         gtk::Image {
                                             add_css_class: "song-cover",
-                                            set_icon_name: Some("audio-x-generic-symbolic"),
+                                            set_icon_name: Some("Vinyl"),
                                             set_overflow: gtk::Overflow::Hidden,
                                             set_hexpand: true,
                                             set_vexpand: true,
@@ -449,16 +449,32 @@ impl Component for AppModel {
                                     set_visible: false,
                                     add_css_class: "osd",
                                 },
-                                gtk::ScrolledWindow {
-                                    set_halign: gtk::Align::Fill,
-                                    set_vexpand: true,
-                                    set_hscrollbar_policy: gtk::PolicyType::Never,
-                                    set_vscrollbar_policy: gtk::PolicyType::Automatic,
-                                    set_propagate_natural_height: true,
-                                    #[local_ref]
-                                    tracks_view -> gtk::GridView {
-                                        add_css_class: "transparent-list",
-                                        set_single_click_activate: true,
+                                #[name(main_list_stack)]
+                                gtk::Stack {
+                                    add_child = &adw::Clamp {
+                                        set_maximum_size: 250,
+                                        set_vexpand: true,
+                                        set_valign: gtk::Align::Fill,
+                                        adw::StatusPage {
+                                            set_icon_name: Some("audio-x-generic-symbolic"),
+                                            set_description: Some("You're playlist will be show here."),
+                                        }
+                                    } -> {
+                                        set_name: "empty_playlist",
+                                    },
+                                    add_child = &gtk::ScrolledWindow {
+                                        set_halign: gtk::Align::Fill,
+                                        set_vexpand: true,
+                                        set_hscrollbar_policy: gtk::PolicyType::Never,
+                                        set_vscrollbar_policy: gtk::PolicyType::Automatic,
+                                        set_propagate_natural_height: true,
+                                        #[local_ref]
+                                        tracks_view -> gtk::GridView {
+                                            add_css_class: "transparent-list",
+                                            set_single_click_activate: true,
+                                        },
+                                    } -> {
+                                        set_name: "full_playlist",
                                     },
                                 }
                             },
@@ -693,7 +709,10 @@ impl Component for AppModel {
                 widgets.progress_bar.set_visible(true);
                 widgets.progress_bar.set_fraction(process);
             }
-            AppMsg::ProgressFinished => widgets.progress_bar.set_visible(false),
+            AppMsg::ProgressFinished => { 
+                widgets.progress_bar.set_visible(false);
+                widgets.main_list_stack.set_visible_child_name("full_playlist");
+            }
             AppMsg::TrackNext => {
                 if self.is_shuffle {
                     let random_index = rng.random_range(0..self.player_state.len());
@@ -772,7 +791,7 @@ impl Component for AppModel {
                             if let Some(texture) = texture {
                                 cover.set_paintable(Some(&texture));
                             } else {
-                                cover.set_icon_name(Some("audio-x-generic-symbolic"));
+                                cover.set_icon_name(Some("Vinyl"));
                             }
                         }
                     }
@@ -926,6 +945,7 @@ impl Component for AppModel {
                 }
             }
             AppMsg::ClearPlaylist => {
+                widgets.main_list_stack.set_visible_child_name("empty_playlist");
                 let current_track = self.player_state.current_track();
                 self.player_state.clear();
                 self.tracks.clear();
@@ -945,7 +965,7 @@ impl Component for AppModel {
                 self.set_visible_main_stack_page("initial_view");
                 widgets
                     .cover
-                    .set_icon_name(Some("audio-x-generic-symbolic"));
+                    .set_icon_name(Some("Vinyl"));
             }
             AppMsg::RestorePlaylist => {
                 if self.vec_for_restore.is_empty() {
