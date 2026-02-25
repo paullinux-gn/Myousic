@@ -47,6 +47,7 @@ pub struct AppModel {
     volume_value: f64,
     volume_icon: &'static str,
     getting_volume: bool,
+    is_drag: bool,
 }
 
 #[derive(Debug, PartialEq)]
@@ -93,6 +94,8 @@ pub enum AppMsg {
     OpenFiles(Vec<TrackItem>, Vec<Arc<TrackInfo>>),
     Progress(f64),
     ProgressFinished,
+    DragEnter,
+    DragLeave,
 }
 
 #[derive(Debug)]
@@ -113,94 +116,95 @@ impl Component for AppModel {
         adw::ApplicationWindow {
             set_default_width: 750,
             set_default_height: 600,
-            #[local_ref]
-            toast_overlay -> adw::ToastOverlay {
-                #[name(main_stack)]
-                gtk::Stack {
-                set_transition_type: gtk::StackTransitionType::Crossfade,
-                add_child = &adw::ToolbarView {
-                    add_top_bar = &adw::HeaderBar {
-                        set_show_title: false,
-                    },
-                    adw::Clamp {
-                        set_maximum_size: 450,
-                        set_vexpand: true,
-                        set_valign: gtk::Align::Fill,
-                        adw::StatusPage {
-                            set_icon_name: Some("Vinyl"),
-                            set_margin_start: 12,
-                            set_margin_end: 12,
-                            set_title: "Vinyl",
-                            set_description: Some("Select file or folder, or drag file or folder from your file manager here."),
-                            gtk::Box {
-                                set_orientation: gtk::Orientation::Vertical,
-                                set_halign: gtk::Align::Center,
-                                set_homogeneous: true,
-                                set_spacing: 12,
-                                gtk::Button {
-                                    set_label: "Restore playlist",
-                                    set_css_classes: &["pill", "suggested-action"],
-                                    connect_clicked => AppMsg::RestorePlaylist,
-                                },
-                                gtk::Button {
-                                    set_label: "Open Folder",
-                                    add_css_class: "pill",
-                                    connect_clicked => AppMsg::OpenRequest,
-                                },
-                                gtk::Button {
-                                    set_label: "Add Song",
-                                    add_css_class: "pill",
-                                    connect_clicked => AppMsg::OpenSong,
+            gtk::Overlay {
+                #[local_ref]
+                toast_overlay -> adw::ToastOverlay {
+                    #[name(main_stack)]
+                    gtk::Stack {
+                    set_transition_type: gtk::StackTransitionType::Crossfade,
+                    add_child = &adw::ToolbarView {
+                        add_top_bar = &adw::HeaderBar {
+                            set_show_title: false,
+                        },
+                        adw::Clamp {
+                            set_maximum_size: 450,
+                            set_vexpand: true,
+                            set_valign: gtk::Align::Fill,
+                            adw::StatusPage {
+                                set_icon_name: Some("Vinyl"),
+                                set_margin_start: 12,
+                                set_margin_end: 12,
+                                set_title: "Vinyl",
+                                set_description: Some("Select file or folder, or drag file or folder from your file manager here."),
+                                gtk::Box {
+                                    set_orientation: gtk::Orientation::Vertical,
+                                    set_halign: gtk::Align::Center,
+                                    set_homogeneous: true,
+                                    set_spacing: 12,
+                                    gtk::Button {
+                                        set_label: "Restore playlist",
+                                        set_css_classes: &["pill", "suggested-action"],
+                                        connect_clicked => AppMsg::RestorePlaylist,
+                                    },
+                                    gtk::Button {
+                                        set_label: "Open Folder",
+                                        add_css_class: "pill",
+                                        connect_clicked => AppMsg::OpenRequest,
+                                    },
+                                    gtk::Button {
+                                        set_label: "Add Song",
+                                        add_css_class: "pill",
+                                        connect_clicked => AppMsg::OpenSong,
+                                    }
                                 }
                             }
                         }
-                    }
-                } -> {
-                    set_name: "initial_view"
-                },
-                add_child = &adw::OverlaySplitView {
-                    #[wrap(Some)]
-                    set_sidebar = &gtk::Box {
-                        set_size_request: (350, 500),
-                        set_orientation: gtk::Orientation::Vertical,
-                        adw::ToolbarView {
-                            add_top_bar = &adw::HeaderBar {
-                                #[name(view_switcher)]
-                                #[wrap(Some)]
-                                set_title_widget = &adw::ViewSwitcher {
-                                    set_policy: adw::ViewSwitcherPolicy::Wide,
-                                    set_visible: true,
-                                    set_stack: Some(&view_stack),
-                                },
-                            },
-
-                            #[wrap(Some)]
-                            #[name(view_stack)]
-                            set_content = &adw::ViewStack {
-                                set_vexpand: true,
-                                set_enable_transitions: true,
-                                set_transition_duration: 100,
-                                add_titled_with_icon[Some("Player"), "Player", "audio-x-generic-symbolic"] = &gtk::Box {
-                                    set_orientation: gtk::Orientation::Vertical,
-                                    set_valign: gtk::Align::Center,
-                                    set_halign: gtk::Align::Fill,
-                                    set_hexpand: true,
-                                    set_vexpand: true,
-                                    set_margin_top: 32,
-                                    gtk::Box {
-                                        #[name(cover)]
-                                        gtk::Image {
-                                            add_css_class: "song-cover",
-                                            set_icon_name: Some("Vinyl"),
-                                            set_overflow: gtk::Overflow::Hidden,
-                                            set_hexpand: true,
-                                            set_vexpand: true,
-                                            set_halign: gtk::Align::Center,
-                                            set_valign: gtk::Align::Center,
-                                            set_pixel_size: 250,
-                                            set_margin_all: 16
-                                        }
+                    } -> {
+                        set_name: "initial_view"
+                    },
+                    add_child = &adw::OverlaySplitView {
+                        #[wrap(Some)]
+                        set_sidebar = &gtk::Box {
+                            set_size_request: (350, 500),
+                            set_orientation: gtk::Orientation::Vertical,
+                            adw::ToolbarView {
+                                add_top_bar = &adw::HeaderBar {
+                                    #[name(view_switcher)]
+                                    #[wrap(Some)]
+                                    set_title_widget = &adw::ViewSwitcher {
+                                        set_policy: adw::ViewSwitcherPolicy::Wide,
+                                        set_visible: true,
+                                        set_stack: Some(&view_stack),
                                     },
+                                },
+
+                                #[wrap(Some)]
+                                #[name(view_stack)]
+                                set_content = &adw::ViewStack {
+                                    set_vexpand: true,
+                                    set_enable_transitions: true,
+                                    set_transition_duration: 100,
+                                    add_titled_with_icon[Some("Player"), "Player", "audio-x-generic-symbolic"] = &gtk::Box {
+                                        set_orientation: gtk::Orientation::Vertical,
+                                        set_valign: gtk::Align::Center,
+                                        set_halign: gtk::Align::Fill,
+                                        set_hexpand: true,
+                                        set_vexpand: true,
+                                        set_margin_top: 32,
+                                        gtk::Box {
+                                            #[name(cover)]
+                                            gtk::Image {
+                                                add_css_class: "song-cover",
+                                                set_icon_name: Some("Vinyl"),
+                                                set_overflow: gtk::Overflow::Hidden,
+                                                set_hexpand: true,
+                                                set_vexpand: true,
+                                                set_halign: gtk::Align::Center,
+                                                set_valign: gtk::Align::Center,
+                                                set_pixel_size: 250,
+                                                set_margin_all: 16
+                                            }
+                                        },
                                         gtk::Overlay {
                                             gtk::Box {
                                                 set_halign: gtk::Align::Fill,
@@ -479,20 +483,44 @@ impl Component for AppModel {
                     }
                 },
             },
-            add_controller = gtk::DropTarget {
-                set_actions: gdk::DragAction::COPY,
-                set_types: &[gdk::FileList::static_type()],
-                connect_drop[sender] => move |_target, value, _x, _y| {
-                    if let Ok(file_list) = value.get::<gdk::FileList>() {
-                        let files: Vec<PathBuf> = file_list
-                            .files()
-                            .into_iter()
-                            .filter_map(|f| f.path())
-                            .collect();
-                        sender.input(AppMsg::OpenResponse(files, true));
-                        return true;
+            add_overlay = &adw::Clamp {
+                set_can_target: false,
+                add_css_class: "overlay-layer",
+                #[watch]
+                set_class_active: ("visible", model.is_drag),
+                set_maximum_size: 700,
+                set_vexpand: true,
+                set_valign: gtk::Align::Fill,
+                    adw::StatusPage {
+                        set_align: gtk::Align::Center,
+                        set_icon_name: Some("audio-x-generic-symbolic"),
+                        set_margin_start: 12,
+                        set_margin_end: 12,
+                        set_title: "Drop song or folder here",
                     }
-                    false
+                },
+                add_controller = gtk::DropTarget {
+                    set_actions: gdk::DragAction::COPY,
+                    set_types: &[gdk::FileList::static_type()],
+                    connect_drop[sender] => move |_target, value, _x, _y| {
+                        if let Ok(file_list) = value.get::<gdk::FileList>() {
+                            let files: Vec<PathBuf> = file_list
+                                .files()
+                                .into_iter()
+                                .filter_map(|f| f.path())
+                                .collect();
+                            sender.input(AppMsg::OpenResponse(files, true));
+                            return true;
+                        }
+                        false
+                    },
+                    connect_enter[sender] => move |_target, _x, _y| {
+                        sender.input(AppMsg::DragEnter);
+                        gdk::DragAction::COPY
+                    },
+                    connect_leave[sender] => move |_target| {
+                        sender.input(AppMsg::DragLeave);
+                    },
                 }
             }
         }
@@ -586,6 +614,7 @@ impl Component for AppModel {
             is_shuffle: false,
             volume_value: 1.0,
             volume_icon: "audio-volume-high-symbolic",
+            is_drag: false,
         };
         let tracks_view = &model.tracks.view;
         let lyrics_view = &model.lyrics.view;
@@ -684,6 +713,8 @@ impl Component for AppModel {
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
             AppMsg::ShufflePlaylist => self.set_is_shuffle(!self.is_shuffle),
             AppMsg::Stop => self.player_state.stop(),
+            AppMsg::DragEnter => self.set_is_drag(true),
+            AppMsg::DragLeave => self.set_is_drag(false),
             AppMsg::Play => {
                 self.player_state.play();
                 self.set_play_pause("media-playback-pause-symbolic");

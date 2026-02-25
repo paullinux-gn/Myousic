@@ -109,6 +109,16 @@ fn set_global_css() {
         font-weight: normal;
         font-size: 9pt;
     }
+
+    .overlay-layer {
+        opacity: 0;
+        background-color: alpha(@accent_bg_color, 0.95);
+        transition: opacity 300ms ease-in-out;
+    }
+
+    .overlay-layer.visible {
+        opacity: 1;
+    }
 ",
     );
 }
