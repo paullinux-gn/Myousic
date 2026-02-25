@@ -38,7 +38,6 @@ pub struct AppModel {
     #[tracker::no_eq]
     player_state: PlayerState,
     play_pause: &'static str,
-    visible_main_stack_page: &'static str,
     position: f64,
     duration: f64,
     getting_position: bool,
@@ -159,10 +158,6 @@ impl Component for AppModel {
                 } -> {
                     set_name: "initial_view"
                 },
-
-                #[watch]
-                set_visible_child_name: model.visible_main_stack_page,
-
                 add_child = &adw::OverlaySplitView {
                     #[wrap(Some)]
                     set_sidebar = &gtk::Box {
@@ -582,7 +577,6 @@ impl Component for AppModel {
             toaster: Toaster::default(),
             tracker: 0,
             play_pause: "media-playback-start-symbolic",
-            visible_main_stack_page: "initial_view",
             position: 0.0,
             duration: 100.0,
             getting_position: false,
@@ -703,15 +697,15 @@ impl Component for AppModel {
                 gtk_app.quit();
             }
             AppMsg::Progress(process) => {
-                if self.visible_main_stack_page == "initial_view" {
-                    self.set_visible_main_stack_page("main_view");
-                }
+                widgets.main_stack.set_visible_child_name("main_view");
                 widgets.progress_bar.set_visible(true);
                 widgets.progress_bar.set_fraction(process);
             }
-            AppMsg::ProgressFinished => { 
+            AppMsg::ProgressFinished => {
                 widgets.progress_bar.set_visible(false);
-                widgets.main_list_stack.set_visible_child_name("full_playlist");
+                widgets
+                    .main_list_stack
+                    .set_visible_child_name("full_playlist");
             }
             AppMsg::TrackNext => {
                 if self.is_shuffle {
@@ -945,7 +939,9 @@ impl Component for AppModel {
                 }
             }
             AppMsg::ClearPlaylist => {
-                widgets.main_list_stack.set_visible_child_name("empty_playlist");
+                widgets
+                    .main_list_stack
+                    .set_visible_child_name("empty_playlist");
                 let current_track = self.player_state.current_track();
                 self.player_state.clear();
                 self.tracks.clear();
@@ -962,10 +958,8 @@ impl Component for AppModel {
                 widgets.artist.set_label("Artist");
                 widgets.album.set_label("Album");
                 self.set_duration(100.0);
-                self.set_visible_main_stack_page("initial_view");
-                widgets
-                    .cover
-                    .set_icon_name(Some("Vinyl"));
+                widgets.main_stack.set_visible_child_name("initial_view");
+                widgets.cover.set_icon_name(Some("Vinyl"));
             }
             AppMsg::RestorePlaylist => {
                 if self.vec_for_restore.is_empty() {
