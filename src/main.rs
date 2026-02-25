@@ -65,6 +65,10 @@ fn set_global_css() {
     relm4::set_global_css(
         "
     .song-cover {
+        box-shadow: 0px 1px 6px rgba(0,0,0,0.3),
+                    0px 2px 12px rgba(0,0,0,0.15),
+                    0px 6px 32px rgba(0,0,0,0.1);
+        background-color: oklab(from var(--sidebar-bg-color) calc(l - 0.15) a b);
         border-radius: 15px;
         border: none;
         margin: 6px;
