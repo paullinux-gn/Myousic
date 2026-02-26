@@ -280,6 +280,8 @@ impl Component for AppModel {
                                                     set_orientation: gtk::Orientation::Horizontal,
                                                     gtk::Label {
                                                         add_css_class: "numeric",
+                                                         #[watch]
+                                                        set_class_active: ("accent", model.getting_position),
                                                         set_margin_start: 24,
                                                         #[watch]
                                                         set_label: &format!("{:02}:{:02}", model.position as u32 / 60, model.position as u32  % 60),
