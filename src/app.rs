@@ -3,7 +3,7 @@ use gtk::prelude::*;
 use rand::prelude::*;
 use relm4::abstractions::Toaster;
 use relm4::actions::*;
-use relm4::adw::prelude::AdwDialogExt;
+use relm4::adw::prelude::*;
 use relm4::prelude::*;
 use relm4::typed_view::grid::TypedGridView;
 use relm4::typed_view::list::TypedListView;
@@ -114,8 +114,17 @@ impl Component for AppModel {
     view! {
         #[name(main_window)]
         adw::ApplicationWindow {
-            set_default_width: 750,
-            set_default_height: 600,
+            set_default_size: (750, 615),
+            set_size_request: (400, 615),
+            add_breakpoint = adw::Breakpoint::new(
+                adw::BreakpointCondition::new_length(
+                    adw::BreakpointConditionLengthType::MaxWidth,
+                    700.0,
+                    adw::LengthUnit::Sp,
+                )
+            ) {
+                add_setter: (&split_view, "collapsed", Some(&true.to_value())),
+            },
             gtk::Overlay {
                 #[local_ref]
                 toast_overlay -> adw::ToastOverlay {
@@ -162,6 +171,7 @@ impl Component for AppModel {
                     } -> {
                         set_name: "initial_view"
                     },
+                    #[name(split_view)]
                     add_child = &adw::OverlaySplitView {
                         #[wrap(Some)]
                         set_sidebar = &gtk::Box {
