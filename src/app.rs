@@ -280,7 +280,7 @@ impl Component for AppModel {
                                                     set_orientation: gtk::Orientation::Horizontal,
                                                     gtk::Label {
                                                         add_css_class: "numeric",
-                                                         #[watch]
+                                                        #[watch]
                                                         set_class_active: ("accent", model.getting_position),
                                                         set_margin_start: 24,
                                                         #[watch]
@@ -372,9 +372,7 @@ impl Component for AppModel {
                                                             set_icon_name: "media-playlist-shuffle-symbolic",
                                                             add_css_class: "flat",
                                                             #[watch]
-                                                            add_css_class: if model.is_shuffle { "accent" } else { "opaque" },
-                                                            #[watch]
-                                                            remove_css_class: if model.is_shuffle { "opaque" } else { "accent" },
+                                                            set_class_active: ("accent", model.is_shuffle),
                                                             connect_clicked => AppMsg::ShufflePlaylist,
                                                         },
                                                         gtk::Button {
