@@ -490,15 +490,17 @@ impl Component for AppModel {
                 set_class_active: ("visible", model.is_drag),
                 set_maximum_size: 700,
                 set_vexpand: true,
-                set_valign: gtk::Align::Fill,
-                    adw::StatusPage {
-                        set_align: gtk::Align::Center,
-                        set_icon_name: Some("audio-x-generic-symbolic"),
-                        set_margin_start: 12,
-                        set_margin_end: 12,
-                        set_title: "Drop song or folder here",
-                    }
-                },
+                set_align: gtk::Align::Fill,
+                adw::StatusPage {
+                    set_align: gtk::Align::Center,
+                    set_icon_name: Some("audio-x-generic-symbolic"),
+                    set_margin_start: 12,
+                    set_margin_end: 12,
+                    set_title: "Drop song or folder here",
+                    set_width_request: 300,
+                    set_hexpand: true,
+                }
+            },
                 add_controller = gtk::DropTarget {
                     set_actions: gdk::DragAction::COPY,
                     set_types: &[gdk::FileList::static_type()],
