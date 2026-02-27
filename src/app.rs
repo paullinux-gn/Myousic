@@ -957,11 +957,11 @@ impl Component for AppModel {
                 if self.player_state.current_track() != index {
                     self.player_state.set_current_track(index);
                     sender.input(AppMsg::UpdateUiSimpleTrack);
+                    self.player_state.seek_position(0.0);
                     self.player_state.play_track();
                 } else {
                     sender.input(AppMsg::TrackPlayPause);
                 }
-                self.player_state.seek_position(0.0)
             }
             AppMsg::TrackPlayPause => {
                 if self.player_state.is_playing() {
