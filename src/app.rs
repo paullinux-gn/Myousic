@@ -48,7 +48,7 @@ pub struct AppModel {
     volume_icon: &'static str,
     getting_volume: bool,
     is_drag: bool,
-    visible_sidebar: bool
+    visible_sidebar: bool,
 }
 
 #[derive(Debug, PartialEq)]
@@ -99,6 +99,7 @@ pub enum AppMsg {
     DragLeave,
     ShowHideSidebar,
     SetSidebarVisible(bool),
+    ReloadLibrary,
 }
 
 #[derive(Debug)]
@@ -461,7 +462,7 @@ impl Component for AppModel {
                                     set_icon_name: "sidebar-show-symbolic",
                                     add_css_class: "flat",
                                     connect_clicked => AppMsg::ShowHideSidebar
-                                    },    
+                                    },
                                 },
                             },
                             gtk::Box {
@@ -557,6 +558,7 @@ impl Component for AppModel {
             "Add Folder" => ActionOpenRequest,
             "Add Song" => ActionOpenSong,
             "Clear" => ActionClearPlaylist,
+            "Reload library" => ActionReloadLibrary,
             section! {
                 "About" => ActionAbout
             },
@@ -576,6 +578,7 @@ impl Component for AppModel {
         app.set_accelerators_for_action::<ActionOpenSong>(&["<primary>S"]);
         app.set_accelerators_for_action::<ActionClearPlaylist>(&["<primary>L"]);
         app.set_accelerators_for_action::<ActionQuit>(&["<primary>Q"]);
+        app.set_accelerators_for_action::<ActionReloadLibrary>(&["<primary>R"]);
 
         let tracks: TypedGridView<TrackItem, gtk::NoSelection> = TypedGridView::new();
         let lyrics: TypedListView<LyricsItem, gtk::NoSelection> = TypedListView::new();
@@ -654,13 +657,23 @@ impl Component for AppModel {
             widgets.split_view,
             move || {
                 split_view.connect_show_sidebar_notify({
-                move |sv| {
-                    sender.input(AppMsg::SetSidebarVisible(sv.shows_sidebar()));
+                    move |sv| {
+                        sender.input(AppMsg::SetSidebarVisible(sv.shows_sidebar()));
+                    }
+                });
+            }
+        )();
+
+        let action_reload_library: RelmAction<ActionReloadLibrary> = {
+            RelmAction::new_stateless(glib::clone!(
+                #[strong]
+                sender,
+                move |_| {
+                    sender.input(AppMsg::ReloadLibrary);
                 }
-            });
-        })();
-        
-        
+            ))
+        };
+
         let action_open_request: RelmAction<ActionOpenRequest> = {
             RelmAction::new_stateless(glib::clone!(
                 #[strong]
@@ -717,6 +730,7 @@ impl Component for AppModel {
         actions_group.add_action(action_clear_playlist);
         actions_group.add_action(action_quit);
         actions_group.add_action(about_action);
+        actions_group.add_action(action_reload_library);
         actions_group.register_for_widget(&widgets.main_window);
 
         // App handles track/folder from file manager or from args
@@ -757,6 +771,25 @@ impl Component for AppModel {
             AppMsg::DragLeave => self.set_is_drag(false),
             AppMsg::ShowHideSidebar => self.set_visible_sidebar(!self.visible_sidebar),
             AppMsg::SetSidebarVisible(visible) => self.set_visible_sidebar(visible),
+            AppMsg::ReloadLibrary => {
+                let current_track = self.player_state.current_track();
+                self.player_state.clear();
+                self.tracks.clear();
+                self.player_state.set_current_track(current_track);
+                widgets.title.set_label("Title");
+                widgets.artist.set_label("Artist");
+                widgets.album.set_label("Album");
+                self.set_duration(100.0);
+                widgets.cover.set_icon_name(Some("Vinyl"));
+                if !self.vec_for_restore.is_empty() {
+                    write_json(
+                        &self.vec_for_restore,
+                        self.player_state.current_track(),
+                        self.position,
+                    );
+                }
+                sender.input(AppMsg::RestorePlaylist);
+            }
             AppMsg::Play => {
                 self.player_state.play();
                 self.set_play_pause("media-playback-pause-symbolic");
@@ -1133,3 +1166,4 @@ relm4::new_stateless_action!(ActionOpenSong, MainMenuActionGroup, "open_song");
 relm4::new_stateless_action!(ActionClearPlaylist, MainMenuActionGroup, "clear_playlist");
 relm4::new_stateless_action!(ActionQuit, MainMenuActionGroup, "quit");
 relm4::new_stateless_action!(ActionAbout, MainMenuActionGroup, "about");
+relm4::new_stateless_action!(ActionReloadLibrary, MainMenuActionGroup, "reload_library");
