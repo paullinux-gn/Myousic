@@ -456,15 +456,17 @@ impl Component for AppModel {
                                     set_icon_name: "open-menu-symbolic",
                                     set_halign: gtk::Align::Start,
                                     #[wrap(Some)]
-                                        set_popover = &gtk::PopoverMenu::from_model(Some(&main_menu)),
-                                    },
+                                    set_popover = &gtk::PopoverMenu::from_model(Some(&main_menu)),
+                                },
                                 gtk::Button {
                                     set_icon_name: "sidebar-show-symbolic",
                                     add_css_class: "flat",
+                                    #[watch]
+                                    set_class_active: ("accent", !model.visible_sidebar),
                                     connect_clicked => AppMsg::ShowHideSidebar
-                                    },
                                 },
                             },
+                        },
                             gtk::Box {
                                 set_orientation: gtk::Orientation::Vertical,
                                 #[name(progress_bar)]
