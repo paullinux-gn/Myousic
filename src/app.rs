@@ -68,6 +68,7 @@ pub enum AppMsg {
     Pause,
     Ignore,
     Quit,
+    Clear,
     TrackSelected(usize),
     TrackPlayPause,
     TrackNext,
@@ -99,7 +100,6 @@ pub enum AppMsg {
     DragLeave,
     ShowHideSidebar,
     SetSidebarVisible(bool),
-    ReloadLibrary,
 }
 
 #[derive(Debug)]
@@ -669,7 +669,8 @@ impl Component for AppModel {
                 #[strong]
                 sender,
                 move |_| {
-                    sender.input(AppMsg::ReloadLibrary);
+                    sender.input(AppMsg::Clear);
+                    sender.input(AppMsg::RestorePlaylist);
                 }
             ))
         };
@@ -771,7 +772,10 @@ impl Component for AppModel {
             AppMsg::DragLeave => self.set_is_drag(false),
             AppMsg::ShowHideSidebar => self.set_visible_sidebar(!self.visible_sidebar),
             AppMsg::SetSidebarVisible(visible) => self.set_visible_sidebar(visible),
-            AppMsg::ReloadLibrary => {
+            AppMsg::Clear => {
+                widgets
+                    .main_list_stack
+                    .set_visible_child_name("empty_playlist");
                 let current_track = self.player_state.current_track();
                 self.player_state.clear();
                 self.tracks.clear();
@@ -788,7 +792,6 @@ impl Component for AppModel {
                         self.position,
                     );
                 }
-                sender.input(AppMsg::RestorePlaylist);
             }
             AppMsg::Play => {
                 self.player_state.play();
@@ -1045,27 +1048,9 @@ impl Component for AppModel {
                 }
             }
             AppMsg::ClearPlaylist => {
-                widgets
-                    .main_list_stack
-                    .set_visible_child_name("empty_playlist");
-                let current_track = self.player_state.current_track();
-                self.player_state.clear();
-                self.tracks.clear();
-                self.player_state.set_current_track(current_track);
-                if !self.vec_for_restore.is_empty() {
-                    write_json(
-                        &self.vec_for_restore,
-                        self.player_state.current_track(),
-                        self.position,
-                    );
-                }
+                sender.input(AppMsg::Clear);
                 self.vec_for_restore.clear();
-                widgets.title.set_label("Title");
-                widgets.artist.set_label("Artist");
-                widgets.album.set_label("Album");
-                self.set_duration(100.0);
                 widgets.main_stack.set_visible_child_name("initial_view");
-                widgets.cover.set_icon_name(Some("Vinyl"));
             }
             AppMsg::RestorePlaylist => {
                 if self.vec_for_restore.is_empty() {
