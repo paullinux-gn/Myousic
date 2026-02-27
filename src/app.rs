@@ -114,8 +114,8 @@ impl Component for AppModel {
     view! {
         #[name(main_window)]
         adw::ApplicationWindow {
-            set_default_size: (750, 615),
-            set_size_request: (400, 615),
+            set_default_size: (750, 620),
+            set_size_request: (400, 620),
             add_breakpoint = adw::Breakpoint::new(
                 adw::BreakpointCondition::new_length(
                     adw::BreakpointConditionLengthType::MaxWidth,
