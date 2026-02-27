@@ -48,6 +48,7 @@ pub struct AppModel {
     volume_icon: &'static str,
     getting_volume: bool,
     is_drag: bool,
+    visible_sidebar: bool
 }
 
 #[derive(Debug, PartialEq)]
@@ -96,6 +97,8 @@ pub enum AppMsg {
     ProgressFinished,
     DragEnter,
     DragLeave,
+    ShowHideSidebar,
+    SetSidebarVisible(bool),
 }
 
 #[derive(Debug)]
@@ -173,6 +176,8 @@ impl Component for AppModel {
                     },
                     #[name(split_view)]
                     add_child = &adw::OverlaySplitView {
+                        #[watch]
+                        set_show_sidebar: model.visible_sidebar,
                         #[wrap(Some)]
                         set_sidebar = &gtk::Box {
                             set_size_request: (350, 500),
@@ -444,11 +449,19 @@ impl Component for AppModel {
                         add_top_bar = &adw::HeaderBar {
                             set_show_title: false,
                             add_css_class: "menu",
-                            pack_start = &gtk::MenuButton {
-                                set_icon_name: "open-menu-symbolic",
-                                set_halign: gtk::Align::Start,
-                                #[wrap(Some)]
-                                    set_popover = &gtk::PopoverMenu::from_model(Some(&main_menu)),
+                            pack_start = &gtk::Box {
+                                set_orientation: gtk::Orientation::Horizontal,
+                                gtk::MenuButton {
+                                    set_icon_name: "open-menu-symbolic",
+                                    set_halign: gtk::Align::Start,
+                                    #[wrap(Some)]
+                                        set_popover = &gtk::PopoverMenu::from_model(Some(&main_menu)),
+                                    },
+                                gtk::Button {
+                                    set_icon_name: "sidebar-show-symbolic",
+                                    add_css_class: "flat",
+                                    connect_clicked => AppMsg::ShowHideSidebar
+                                    },    
                                 },
                             },
                             gtk::Box {
@@ -627,12 +640,27 @@ impl Component for AppModel {
             volume_value: 1.0,
             volume_icon: "audio-volume-high-symbolic",
             is_drag: false,
+            visible_sidebar: true,
         };
         let tracks_view = &model.tracks.view;
         let lyrics_view = &model.lyrics.view;
         let toast_overlay = model.toaster.overlay_widget();
         let widgets = view_output!();
 
+        glib::clone!(
+            #[strong]
+            sender,
+            #[weak(rename_to=split_view)]
+            widgets.split_view,
+            move || {
+                split_view.connect_show_sidebar_notify({
+                move |sv| {
+                    sender.input(AppMsg::SetSidebarVisible(sv.shows_sidebar()));
+                }
+            });
+        })();
+        
+        
         let action_open_request: RelmAction<ActionOpenRequest> = {
             RelmAction::new_stateless(glib::clone!(
                 #[strong]
@@ -727,6 +755,8 @@ impl Component for AppModel {
             AppMsg::Stop => self.player_state.stop(),
             AppMsg::DragEnter => self.set_is_drag(true),
             AppMsg::DragLeave => self.set_is_drag(false),
+            AppMsg::ShowHideSidebar => self.set_visible_sidebar(!self.visible_sidebar),
+            AppMsg::SetSidebarVisible(visible) => self.set_visible_sidebar(visible),
             AppMsg::Play => {
                 self.player_state.play();
                 self.set_play_pause("media-playback-pause-symbolic");
