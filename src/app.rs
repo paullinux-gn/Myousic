@@ -192,6 +192,12 @@ impl Component for AppModel {
                                         set_visible: true,
                                         set_stack: Some(&view_stack),
                                     },
+                                    #[name(colapsed_button)]
+                                    pack_end = &gtk::Button {
+                                        set_visible: false,
+                                        set_icon_name: "go-previous-symbolic",
+                                        connect_clicked => AppMsg::SetSidebarVisible(false)
+                                    }
                                 },
 
                                 #[wrap(Some)]
@@ -661,6 +667,20 @@ impl Component for AppModel {
                 split_view.connect_show_sidebar_notify({
                     move |sv| {
                         sender.input(AppMsg::SetSidebarVisible(sv.shows_sidebar()));
+                    }
+                });
+            }
+        )();
+
+        glib::clone!(
+            #[weak(rename_to=button)]
+            widgets.colapsed_button,
+            #[weak(rename_to=split_view)]
+            widgets.split_view,
+            move || {
+                split_view.connect_collapsed_notify({
+                    move |sv| {
+                        button.set_visible(sv.is_collapsed());
                     }
                 });
             }
