@@ -6,7 +6,7 @@ mod track_item;
 
 use app::AppModel;
 use gtk::prelude::*;
-use relm4::{ComponentSender, RelmApp};
+use relm4::{ComponentSender, RelmApp, adw};
 use std::{
     path::PathBuf,
     sync::{Mutex, OnceLock},
@@ -21,7 +21,7 @@ pub static APP_SENDER: OnceLock<ComponentSender<AppModel>> = OnceLock::new();
 fn main() {
     gst::init().unwrap();
 
-    let gtk_app = gtk::Application::builder()
+    let gtk_app = adw::Application::builder()
         .application_id(APP_ID)
         .flags(gtk::gio::ApplicationFlags::HANDLES_OPEN)
         .build();
