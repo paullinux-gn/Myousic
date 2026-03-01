@@ -13,10 +13,10 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use crate::about::About;
+use crate::audio::cover_cache::CoverCache;
 use crate::audio::player_state::PlayerState;
 use crate::audio::track_info::TrackInfo;
 use crate::audio::utils::{open_paths, read_json, write_json};
-use crate::cover::make_texture;
 use crate::lyrics_item::LyricsItem;
 use crate::track_item::TrackItem;
 
@@ -799,6 +799,8 @@ impl Component for AppModel {
                     .main_list_stack
                     .set_visible_child_name("empty_playlist");
                 let current_track = self.player_state.current_track();
+                let mut cache = CoverCache::global().lock().unwrap();
+                cache.clear();
                 self.player_state.clear();
                 self.tracks.clear();
                 self.player_state.set_current_track(current_track);
@@ -888,39 +890,17 @@ impl Component for AppModel {
                 } else {
                     widgets.lyrics_stack.set_visible_child_name("empty_lyrics");
                 }
+
+                if let Some(uuid) = track.cover_uuid() {
+                    let mut cache = CoverCache::global().lock().unwrap();
+                    if let Some(texture) = cache.get_texture(uuid) {
+                        widgets.cover.set_paintable(Some(&texture));
+                    } else {
+                        widgets.cover.set_icon_name(Some("Vinyl"));
+                    }
+                }
+
                 self.set_duration(track.duration() as f64);
-
-                // FIXME: Too much CPU usage
-                // TODO: Need implement cache
-                let (sender_async_channel, receiver) = async_channel::bounded(1);
-
-                glib::clone!(
-                    #[strong(rename_to = path)]
-                    self.player_state.get_track().path(),
-                    #[strong]
-                    sender_async_channel,
-                    move || {
-                        gtk::gio::spawn_blocking(move || {
-                            let texture = make_texture(&path);
-
-                            sender_async_channel.send_blocking(texture).unwrap();
-                        });
-                    }
-                )();
-
-                glib::spawn_future_local(glib::clone!(
-                    #[weak(rename_to = cover)]
-                    widgets.cover,
-                    async move {
-                        if let Ok(texture) = receiver.recv().await {
-                            if let Some(texture) = texture {
-                                cover.set_paintable(Some(&texture));
-                            } else {
-                                cover.set_icon_name(Some("Vinyl"));
-                            }
-                        }
-                    }
-                ));
             }
             AppMsg::UpdateUiInitialTrack => {
                 sender.input(AppMsg::UpdateMusicBox);
@@ -957,27 +937,25 @@ impl Component for AppModel {
                 )();
                 self.toaster.add_toast(toast);
             }
-            AppMsg::CheckRepeatStage => {
-                match self.repeat_stage {
-                    RepeatStage::NotRepeat => {
-                        if self.player_state.current_track() == self.player_state.len() - 1 {
-                            self.player_state.set_current_track(0);
-                            sender.input(AppMsg::Pause);
-                            sender.input(AppMsg::UpdateUiInitialTrack);
-                        } else {
-                            sender.input(AppMsg::TrackNext);
-                        }
-                    }
-                    RepeatStage::RepeatTrack => self.player_state.play_track(),
-                    RepeatStage::RepeatPlaylist => {
-                        if self.player_state.current_track() == self.player_state.len() - 1 {
-                            self.player_state.set_current_track(0);
-                            self.player_state.play_track();
-                            sender.input(AppMsg::UpdateMusicBox);
-                        }
+            AppMsg::CheckRepeatStage => match self.repeat_stage {
+                RepeatStage::NotRepeat => {
+                    if self.player_state.current_track() == self.player_state.len() - 1 {
+                        self.player_state.set_current_track(0);
+                        sender.input(AppMsg::Pause);
+                        sender.input(AppMsg::UpdateUiInitialTrack);
+                    } else {
+                        sender.input(AppMsg::TrackNext);
                     }
                 }
-            }
+                RepeatStage::RepeatTrack => self.player_state.play_track(),
+                RepeatStage::RepeatPlaylist => {
+                    if self.player_state.current_track() == self.player_state.len() - 1 {
+                        self.player_state.set_current_track(0);
+                        self.player_state.play_track();
+                        sender.input(AppMsg::UpdateMusicBox);
+                    }
+                }
+            },
             AppMsg::UpdatePosition(position) => {
                 if self.player_state.is_playing() && !self.getting_position {
                     self.set_position(position as f64);

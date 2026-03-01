@@ -1,7 +1,6 @@
-use crate::AppModel;
 use crate::app::AppMsg;
 use crate::audio::track_info::TrackInfo;
-use crate::cover::make_texture;
+use crate::{AppModel, audio::cover_cache::CoverCache};
 
 use gtk::glib::SignalHandlerId;
 use gtk::prelude::*;
@@ -116,40 +115,6 @@ impl RelmGridItem for TrackItem {
         );
         widgets.duration_label.set_label(&duration);
 
-        // FIXME: Too much CPU/RAM usage when there are a large number of objects
-        // TODO: Need implement cache
-        let (sender_async_channel, receiver) = async_channel::bounded(1);
-
-        glib::clone!(
-            #[strong(rename_to = path)]
-            self.info.path(),
-            #[strong]
-            sender_async_channel,
-            move || {
-                relm4::spawn_blocking(move || {
-                    let texture = make_texture(&path);
-
-                    sender_async_channel.send_blocking(texture).unwrap();
-                });
-            }
-        )();
-
-        glib::spawn_future_local(glib::clone!(
-            #[weak(rename_to = image)]
-            widgets.image,
-            async move {
-                if let Ok(texture) = receiver.recv().await {
-                    if let Some(texture) = texture {
-                        image.set_paintable(Some(&texture));
-                        image.set_overflow(gtk::Overflow::Hidden);
-                    } else {
-                        image.set_icon_name(Some("audio-x-generic-symbolic"));
-                    }
-                    image.set_pixel_size(40);
-                }
-            }
-        ));
-
         let index = widgets.grid_item.position() as usize;
         let handler_id = widgets.button.connect_clicked(glib::clone!(
             #[strong(rename_to = sender)]
@@ -160,10 +125,21 @@ impl RelmGridItem for TrackItem {
             }
         ));
         self.signal_handler = Some(handler_id);
+
+        if let Some(uuid) = self.info.cover_uuid() {
+            let mut cache = CoverCache::global().lock().unwrap();
+            if let Some(texture) = cache.get_texture(uuid) {
+                widgets.image.set_paintable(Some(&texture));
+                return widgets.image.set_pixel_size(40);
+            }
+        }
+        widgets.image.set_icon_name(Some("Vinyl"));
+        widgets.image.set_pixel_size(40);
     }
 
     fn unbind(&mut self, widgets: &mut Self::Widgets, _root: &mut Self::Root) {
         if let Some(id) = self.signal_handler.take() {
+            widgets.image.set_paintable(gtk::gdk::Paintable::NONE);
             widgets.button.disconnect(id)
         }
     }

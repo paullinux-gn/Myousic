@@ -1,4 +1,7 @@
-use gtk::glib;
+use gtk::{
+    gio::{self, prelude::FileExt},
+    glib,
+};
 use log::error;
 use mpris_server::{Metadata, PlaybackStatus, Player, Time};
 use relm4::ComponentSender;
@@ -7,9 +10,9 @@ use std::{
     rc::Rc,
 };
 
-use crate::APP_ID;
 use crate::app::{AppModel, AppMsg};
 use crate::audio::track_info::TrackInfo;
+use crate::{APP_ID, audio::cover_cache::CoverCache};
 #[derive(Debug, Clone)]
 pub struct MprisController {
     mpris: Rc<OnceCell<Player>>,
@@ -89,6 +92,24 @@ impl MprisController {
             metadata.set_album(Some(track.album()));
             let length = Time::from_secs(track.duration() as i64);
             metadata.set_length(Some(length));
+
+            let art_url = track.cover_uuid().and_then(|uuid| {
+                let cache = CoverCache::global().lock().unwrap();
+                let path = cache.get_cache_path(uuid).unwrap();
+                let file = gio::File::for_path(path);
+
+                file.query_info(
+                    "standard::type",
+                    gio::FileQueryInfoFlags::NONE,
+                    gio::Cancellable::NONE,
+                )
+                .ok()
+                .filter(|info| info.file_type() == gio::FileType::Regular)
+                .map(|_| file.uri())
+            });
+
+            metadata.set_art_url(art_url);
+
             self.track.replace(Some(track));
         }
 

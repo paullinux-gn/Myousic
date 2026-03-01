@@ -1,7 +1,6 @@
 mod about;
 mod app;
 mod audio;
-mod cover;
 mod lyrics_item;
 mod track_item;
 

@@ -2,6 +2,8 @@ use lofty::prelude::*;
 use lyrx::Lyrics;
 use std::path::PathBuf;
 
+use crate::audio::cover_cache::CoverCache;
+
 #[derive(Debug, Clone)]
 pub struct TrackInfo {
     path: PathBuf,
@@ -11,6 +13,7 @@ pub struct TrackInfo {
     lyrics: Vec<(Option<f64>, String)>,
     disc_number: Option<u32>,
     track_number: Option<u32>,
+    cover_uuid: Option<String>,
     duration: u64,
 }
 impl TrackInfo {
@@ -50,6 +53,10 @@ impl TrackInfo {
         self.track_number
     }
 
+    pub fn cover_uuid(&self) -> Option<&str> {
+        self.cover_uuid.as_deref()
+    }
+
     pub fn new(path: &PathBuf) -> Self {
         let tagged_file = match lofty::read_from_path(path) {
             Ok(f) => f,
@@ -74,9 +81,12 @@ impl TrackInfo {
                     duration: 0,
                     disc_number: None,
                     track_number: None,
+                    cover_uuid: None,
                 };
             }
         };
+
+        let mut cover_cache = CoverCache::global().lock().unwrap();
 
         let mut artist = None;
         let mut title = None;
@@ -84,6 +94,7 @@ impl TrackInfo {
         let mut raw_lyrics = None;
         let mut track_number = None;
         let mut disc_number = None;
+        let mut cover_uuid = None;
 
         if let Some(tag) = tagged_file.primary_tag() {
             artist = tag.artist().map(|s| s.to_string());
@@ -92,6 +103,7 @@ impl TrackInfo {
             raw_lyrics = tag.get_string(ItemKey::Lyrics).map(|s| s.to_string());
             track_number = tag.track();
             disc_number = tag.disk();
+            cover_uuid = cover_cache.cover_art(path, tag);
         } else {
             for tag in tagged_file.tags() {
                 artist = tag.artist().map(|s| s.to_string());
@@ -100,8 +112,10 @@ impl TrackInfo {
                 raw_lyrics = tag.get_string(ItemKey::Lyrics).map(|s| s.to_string());
                 track_number = tag.track();
                 disc_number = tag.disk();
+                cover_uuid = cover_cache.cover_art(path, tag);
             }
         }
+
         let return_title = title.unwrap_or_else(|| {
             path.file_stem()
                 .and_then(|s| s.to_str())
@@ -137,6 +151,7 @@ impl TrackInfo {
             duration,
             disc_number,
             track_number,
+            cover_uuid,
         }
     }
 
