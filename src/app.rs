@@ -741,7 +741,7 @@ impl Component for AppModel {
 
         let about_action: RelmAction<ActionAbout> = {
             RelmAction::new_stateless(glib::clone!(
-                #[strong(rename_to=window)]
+                #[weak(rename_to=window)]
                 root,
                 move |_| about.widgets().dialog.present(Some(&window))
             ))
