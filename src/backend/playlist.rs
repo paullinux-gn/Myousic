@@ -1,4 +1,4 @@
-use crate::audio::track_info::TrackInfo;
+use crate::backend::track_info::TrackInfo;
 use std::sync::Arc;
 
 #[derive(Debug)]

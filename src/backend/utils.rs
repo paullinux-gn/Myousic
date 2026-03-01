@@ -10,7 +10,7 @@ use walkdir::WalkDir;
 use crate::APP_ID;
 use crate::AppModel;
 use crate::app::AppMsg;
-use crate::audio::track_info::TrackInfo;
+use crate::backend::track_info::TrackInfo;
 use crate::track_item::TrackItem;
 
 static USER_STATE_PATH: LazyLock<PathBuf> = LazyLock::new(|| glib::user_state_dir().join(APP_ID));

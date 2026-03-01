@@ -1,8 +1,8 @@
 use crate::app::AppModel;
 use crate::app::AppMsg;
-use crate::audio::mpris::MprisController;
-use crate::audio::playlist::Playlist;
-use crate::audio::track_info::TrackInfo;
+use crate::backend::mpris::MprisController;
+use crate::backend::playlist::Playlist;
+use crate::backend::track_info::TrackInfo;
 use gst::glib;
 use gst::prelude::*;
 use gst_play::*;

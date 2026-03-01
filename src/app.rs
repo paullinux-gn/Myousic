@@ -13,10 +13,10 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use crate::about::About;
-use crate::audio::cover_cache::CoverCache;
-use crate::audio::player_state::PlayerState;
-use crate::audio::track_info::TrackInfo;
-use crate::audio::utils::{open_paths, read_json, write_json};
+use crate::backend::cover_cache::CoverCache;
+use crate::backend::player_state::PlayerState;
+use crate::backend::track_info::TrackInfo;
+use crate::backend::utils::{open_paths, read_json, write_json};
 use crate::lyrics_item::LyricsItem;
 use crate::track_item::TrackItem;
 

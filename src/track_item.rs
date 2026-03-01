@@ -1,6 +1,6 @@
 use crate::app::AppMsg;
-use crate::audio::track_info::TrackInfo;
-use crate::{AppModel, audio::cover_cache::CoverCache};
+use crate::backend::track_info::TrackInfo;
+use crate::{AppModel, backend::cover_cache::CoverCache};
 
 use gtk::glib::SignalHandlerId;
 use gtk::prelude::*;

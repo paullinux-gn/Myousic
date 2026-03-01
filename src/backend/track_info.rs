@@ -2,7 +2,7 @@ use lofty::prelude::*;
 use lyrx::Lyrics;
 use std::path::PathBuf;
 
-use crate::audio::cover_cache::CoverCache;
+use crate::backend::cover_cache::CoverCache;
 
 #[derive(Debug, Clone)]
 pub struct TrackInfo {

@@ -1,6 +1,6 @@
 mod about;
 mod app;
-mod audio;
+mod backend;
 mod lyrics_item;
 mod track_item;
 

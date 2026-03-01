@@ -11,8 +11,8 @@ use std::{
 };
 
 use crate::app::{AppModel, AppMsg};
-use crate::audio::track_info::TrackInfo;
-use crate::{APP_ID, audio::cover_cache::CoverCache};
+use crate::backend::track_info::TrackInfo;
+use crate::{APP_ID, backend::cover_cache::CoverCache};
 #[derive(Debug, Clone)]
 pub struct MprisController {
     mpris: Rc<OnceCell<Player>>,
