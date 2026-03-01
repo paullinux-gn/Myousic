@@ -963,7 +963,9 @@ impl Component for AppModel {
                         if self.player_state.current_track() == self.player_state.len() - 1 {
                             self.player_state.set_current_track(0);
                             sender.input(AppMsg::Pause);
-                            return sender.input(AppMsg::UpdateUiInitialTrack);
+                            sender.input(AppMsg::UpdateUiInitialTrack);
+                        } else {
+                            sender.input(AppMsg::TrackNext);
                         }
                     }
                     RepeatStage::RepeatTrack => self.player_state.play_track(),
@@ -971,11 +973,10 @@ impl Component for AppModel {
                         if self.player_state.current_track() == self.player_state.len() - 1 {
                             self.player_state.set_current_track(0);
                             self.player_state.play_track();
-                            return sender.input(AppMsg::UpdateMusicBox);
+                            sender.input(AppMsg::UpdateMusicBox);
                         }
                     }
                 }
-                sender.input(AppMsg::TrackNext);
             }
             AppMsg::UpdatePosition(position) => {
                 if self.player_state.is_playing() && !self.getting_position {
