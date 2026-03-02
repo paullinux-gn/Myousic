@@ -2,6 +2,7 @@ mod about;
 mod app;
 mod backend;
 mod lyrics_item;
+mod menu;
 mod track_item;
 
 use app::AppModel;

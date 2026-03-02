@@ -2,7 +2,6 @@ use gtk::glib::GString;
 use gtk::prelude::*;
 use rand::prelude::*;
 use relm4::abstractions::Toaster;
-use relm4::actions::*;
 use relm4::adw::prelude::*;
 use relm4::prelude::*;
 use relm4::typed_view::grid::TypedGridView;
@@ -18,6 +17,7 @@ use crate::backend::player_state::PlayerState;
 use crate::backend::track_info::TrackInfo;
 use crate::backend::utils::{open_paths, read_json, write_json};
 use crate::lyrics_item::LyricsItem;
+use crate::menu::MenuModel;
 use crate::track_item::TrackItem;
 
 #[tracker::track]
@@ -69,6 +69,8 @@ pub enum AppMsg {
     Ignore,
     Quit,
     Clear,
+    ClearPlaylist,
+    ShowAboutDialog,
     TrackSelected(usize),
     TrackPlayPause,
     TrackNext,
@@ -455,14 +457,9 @@ impl Component for AppModel {
                         add_top_bar = &adw::HeaderBar {
                             set_show_title: false,
                             add_css_class: "menu",
+                            #[name(pack_start_main_header)]
                             pack_start = &gtk::Box {
                                 set_orientation: gtk::Orientation::Horizontal,
-                                gtk::MenuButton {
-                                    set_icon_name: "open-menu-symbolic",
-                                    set_halign: gtk::Align::Start,
-                                    #[wrap(Some)]
-                                    set_popover = &gtk::PopoverMenu::from_model(Some(&main_menu)),
-                                },
                                 gtk::Button {
                                     set_icon_name: "sidebar-show-symbolic",
                                     add_css_class: "flat",
@@ -559,34 +556,11 @@ impl Component for AppModel {
         }
     }
 
-    menu! {
-        main_menu: {
-            custom: "main_menu",
-            "Add Folder" => ActionOpenRequest,
-            "Add Song" => ActionOpenSong,
-            "Clear" => ActionClearPlaylist,
-            "Reload library" => ActionReloadLibrary,
-            section! {
-                "About" => ActionAbout
-            },
-            section! {
-                "Quit" => ActionQuit
-            }
-        }
-    }
-
     fn init(
         _: Self::Init,
         root: Self::Root,
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
-        let app = relm4::main_application();
-        app.set_accelerators_for_action::<ActionOpenRequest>(&["<primary>F"]);
-        app.set_accelerators_for_action::<ActionOpenSong>(&["<primary>S"]);
-        app.set_accelerators_for_action::<ActionClearPlaylist>(&["<primary>L"]);
-        app.set_accelerators_for_action::<ActionQuit>(&["<primary>Q"]);
-        app.set_accelerators_for_action::<ActionReloadLibrary>(&["<primary>R"]);
-
         let tracks: TypedGridView<TrackItem, gtk::NoSelection> = TypedGridView::new();
         let lyrics: TypedListView<LyricsItem, gtk::NoSelection> = TypedListView::new();
 
@@ -657,6 +631,11 @@ impl Component for AppModel {
         let toast_overlay = model.toaster.overlay_widget();
         let widgets = view_output!();
 
+        let menu = MenuModel::builder()
+            .launch(widgets.main_window.clone())
+            .forward(sender.input_sender(), |msg| msg);
+        widgets.pack_start_main_header.append(menu.widget());
+
         glib::clone!(
             #[strong]
             sender,
@@ -685,79 +664,6 @@ impl Component for AppModel {
             }
         )();
 
-        let action_reload_library: RelmAction<ActionReloadLibrary> = {
-            RelmAction::new_stateless(glib::clone!(
-                #[strong]
-                sender,
-                move |_| {
-                    sender.input(AppMsg::Clear);
-                    sender.input(AppMsg::RestorePlaylist);
-                }
-            ))
-        };
-
-        let action_open_request: RelmAction<ActionOpenRequest> = {
-            RelmAction::new_stateless(glib::clone!(
-                #[strong]
-                sender,
-                move |_| {
-                    sender.input(AppMsg::OpenRequest);
-                }
-            ))
-        };
-
-        let action_open_song: RelmAction<ActionOpenSong> = {
-            RelmAction::new_stateless(glib::clone!(
-                #[strong]
-                sender,
-                move |_| {
-                    sender.input(AppMsg::OpenSong);
-                }
-            ))
-        };
-
-        let action_clear_playlist: RelmAction<ActionClearPlaylist> = {
-            RelmAction::new_stateless(glib::clone!(
-                #[strong]
-                sender,
-                #[weak(rename_to=main_stack)]
-                widgets.main_stack,
-                move |_| {
-                    main_stack.set_visible_child_name("initial_view");
-                    sender.input(AppMsg::Clear);
-                }
-            ))
-        };
-
-        let action_quit: RelmAction<ActionQuit> = {
-            RelmAction::new_stateless(glib::clone!(
-                #[strong]
-                sender,
-                move |_| {
-                    sender.input(AppMsg::Quit);
-                }
-            ))
-        };
-
-        let about = About::builder().launch(()).detach();
-
-        let about_action: RelmAction<ActionAbout> = {
-            RelmAction::new_stateless(glib::clone!(
-                #[weak(rename_to=window)]
-                root,
-                move |_| about.widgets().dialog.present(Some(&window))
-            ))
-        };
-
-        let mut actions_group = RelmActionGroup::<MainMenuActionGroup>::new();
-        actions_group.add_action(action_open_request);
-        actions_group.add_action(action_open_song);
-        actions_group.add_action(action_clear_playlist);
-        actions_group.add_action(action_quit);
-        actions_group.add_action(about_action);
-        actions_group.add_action(action_reload_library);
-        actions_group.register_for_widget(&widgets.main_window);
-
         // App handles track/folder from file manager or from args
         glib::clone!(
             #[strong]
@@ -783,7 +689,7 @@ impl Component for AppModel {
         widgets: &mut Self::Widgets,
         message: Self::Input,
         sender: ComponentSender<Self>,
-        _root: &Self::Root,
+        root: &Self::Root,
     ) {
         self.reset();
         let mut rng = rand::rng();
@@ -796,6 +702,18 @@ impl Component for AppModel {
             AppMsg::DragLeave => self.set_is_drag(false),
             AppMsg::ShowHideSidebar => self.set_visible_sidebar(!self.visible_sidebar),
             AppMsg::SetSidebarVisible(visible) => self.set_visible_sidebar(visible),
+            AppMsg::ClearPlaylist => {
+                widgets.main_stack.set_visible_child_name("initial_view");
+                sender.input(AppMsg::Clear);
+            }
+            AppMsg::ShowAboutDialog => {
+                let about = About::builder().launch(()).detach();
+                glib::clone!(
+                    #[weak]
+                    root,
+                    move || about.widgets().dialog.present(Some(&root))
+                )()
+            }
             AppMsg::Clear => {
                 widgets
                     .main_list_stack
@@ -1145,12 +1063,3 @@ impl Component for AppModel {
         }
     }
 }
-
-relm4::new_action_group!(MainMenuActionGroup, "main_menu_action_group");
-
-relm4::new_stateless_action!(ActionOpenRequest, MainMenuActionGroup, "open_request");
-relm4::new_stateless_action!(ActionOpenSong, MainMenuActionGroup, "open_song");
-relm4::new_stateless_action!(ActionClearPlaylist, MainMenuActionGroup, "clear_playlist");
-relm4::new_stateless_action!(ActionQuit, MainMenuActionGroup, "quit");
-relm4::new_stateless_action!(ActionAbout, MainMenuActionGroup, "about");
-relm4::new_stateless_action!(ActionReloadLibrary, MainMenuActionGroup, "reload_library");
