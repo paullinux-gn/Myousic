@@ -83,7 +83,6 @@ pub enum AppMsg {
     StartChangeVolume,
     EndChangeVolume,
     ChangeVolumeIcon,
-    ClearPlaylist,
     CheckRepeatStage,
     UpdateMusicBox,
     UpdateUiInitialTrack,
@@ -721,8 +720,11 @@ impl Component for AppModel {
             RelmAction::new_stateless(glib::clone!(
                 #[strong]
                 sender,
+                #[weak(rename_to=main_stack)]
+                widgets.main_stack,
                 move |_| {
-                    sender.input(AppMsg::ClearPlaylist);
+                    main_stack.set_visible_child_name("initial_view");
+                    sender.input(AppMsg::Clear);
                 }
             ))
         };
@@ -815,6 +817,7 @@ impl Component for AppModel {
                         self.player_state.current_track(),
                         self.position,
                     );
+                    self.vec_for_restore.clear();
                 }
             }
             AppMsg::Play => {
@@ -981,6 +984,9 @@ impl Component for AppModel {
                 }
             }
             AppMsg::OpenResponse(paths, sort) => {
+                self.player_state.set_current_track(0);
+                self.player_state.seek_position(0.0);
+                self.set_position(0.0);
                 sender.oneshot_command(glib::clone!(
                     #[strong]
                     sender,
@@ -1047,11 +1053,6 @@ impl Component for AppModel {
                 } else {
                     self.set_volume_icon("audio-volume-muted-symbolic");
                 }
-            }
-            AppMsg::ClearPlaylist => {
-                sender.input(AppMsg::Clear);
-                self.vec_for_restore.clear();
-                widgets.main_stack.set_visible_child_name("initial_view");
             }
             AppMsg::RestorePlaylist => {
                 if self.vec_for_restore.is_empty() {
