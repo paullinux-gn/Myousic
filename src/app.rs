@@ -876,7 +876,7 @@ impl Component for AppModel {
                         sender.input(AppMsg::UpdateMusicBox);
                     }
                 }
-            },
+            }
             AppMsg::UpdatePosition(position) => {
                 if self.player_state.is_playing() && !self.getting_position {
                     self.set_position(position as f64);
@@ -902,9 +902,11 @@ impl Component for AppModel {
                 }
             }
             AppMsg::OpenResponse(paths, sort) => {
-                self.player_state.set_current_track(0);
-                self.player_state.seek_position(0.0);
-                self.set_position(0.0);
+                if !(widgets.main_stack.visible_child_name().unwrap() == "main_view") {
+                    self.player_state.set_current_track(0);
+                    self.player_state.seek_position(0.0);
+                    self.set_position(0.0);
+                }
                 sender.oneshot_command(glib::clone!(
                     #[strong]
                     sender,
