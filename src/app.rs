@@ -902,7 +902,7 @@ impl Component for AppModel {
                 }
             }
             AppMsg::OpenResponse(paths, sort) => {
-                if !(widgets.main_stack.visible_child_name().unwrap() == "main_view") {
+                if self.tracks.is_empty() {
                     self.player_state.set_current_track(0);
                     self.player_state.seek_position(0.0);
                     self.set_position(0.0);
