@@ -697,7 +697,11 @@ impl Component for AppModel {
             AppMsg::OpenRequest => self.open_dialog_folder.emit(OpenDialogMsg::Open),
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
             AppMsg::ShufflePlaylist => self.set_is_shuffle(!self.is_shuffle),
-            AppMsg::Stop => self.player_state.stop(),
+            AppMsg::Stop => {
+                self.player_state.stop();
+                self.set_play_pause("media-playback-start-symbolic");
+                self.set_position(0.0);
+            }
             AppMsg::DragEnter => self.set_is_drag(true),
             AppMsg::DragLeave => self.set_is_drag(false),
             AppMsg::ShowHideSidebar => self.set_visible_sidebar(!self.visible_sidebar),
@@ -876,7 +880,7 @@ impl Component for AppModel {
                         sender.input(AppMsg::UpdateMusicBox);
                     }
                 }
-            }
+            },
             AppMsg::UpdatePosition(position) => {
                 if self.player_state.is_playing() && !self.getting_position {
                     self.set_position(position as f64);
