@@ -4,7 +4,6 @@ use rand::prelude::*;
 use relm4::abstractions::Toaster;
 use relm4::adw::prelude::*;
 use relm4::prelude::*;
-use relm4::typed_view::grid::TypedGridView;
 use relm4::typed_view::list::TypedListView;
 use relm4::{ComponentParts, ComponentSender, adw, gtk::gdk, gtk::glib};
 use relm4_components::open_dialog::*;
@@ -19,6 +18,7 @@ use crate::backend::utils::{open_paths, read_json, write_json};
 use crate::lyrics_item::LyricsItem;
 use crate::menu::MenuModel;
 use crate::track_item::TrackItem;
+use crate::playlist::{PlaylistModel, PlaylistMsg};
 
 #[tracker::track]
 #[derive(Debug)]
@@ -28,7 +28,7 @@ pub struct AppModel {
     #[tracker::no_eq]
     open_dialog_song: Controller<OpenDialogMulti>,
     #[tracker::no_eq]
-    tracks: TypedGridView<TrackItem, gtk::NoSelection>,
+    playlist: Controller<PlaylistModel>,
     #[tracker::no_eq]
     lyrics: TypedListView<LyricsItem, gtk::NoSelection>,
     #[tracker::no_eq]
@@ -94,7 +94,7 @@ pub enum AppMsg {
     AdwToastTrackBuild(GString, usize),
     ShufflePlaylist,
     RestorePlaylist,
-    OpenFiles(Vec<TrackItem>, Vec<Arc<TrackInfo>>),
+    AddFilesToPlaylist(Vec<TrackItem>),
     Progress(f64),
     ProgressFinished,
     DragEnter,
@@ -469,6 +469,7 @@ impl Component for AppModel {
                                 },
                             },
                         },
+                            #[name(playlist_box)]
                             gtk::Box {
                                 set_orientation: gtk::Orientation::Vertical,
                                 #[name(progress_bar)]
@@ -476,34 +477,6 @@ impl Component for AppModel {
                                     set_visible: false,
                                     add_css_class: "osd",
                                 },
-                                #[name(main_list_stack)]
-                                gtk::Stack {
-                                    add_child = &adw::Clamp {
-                                        set_maximum_size: 250,
-                                        set_vexpand: true,
-                                        set_valign: gtk::Align::Fill,
-                                        adw::StatusPage {
-                                            set_icon_name: Some("audio-x-generic-symbolic"),
-                                            set_description: Some("You're playlist will be show here."),
-                                        }
-                                    } -> {
-                                        set_name: "empty_playlist",
-                                    },
-                                    add_child = &gtk::ScrolledWindow {
-                                        set_halign: gtk::Align::Fill,
-                                        set_vexpand: true,
-                                        set_hscrollbar_policy: gtk::PolicyType::Never,
-                                        set_vscrollbar_policy: gtk::PolicyType::Automatic,
-                                        set_propagate_natural_height: true,
-                                        #[local_ref]
-                                        tracks_view -> gtk::GridView {
-                                            add_css_class: "transparent-list",
-                                            set_single_click_activate: true,
-                                        },
-                                    } -> {
-                                        set_name: "full_playlist",
-                                    },
-                                }
                             },
                         },
                     } -> {
@@ -561,7 +534,6 @@ impl Component for AppModel {
         root: Self::Root,
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
-        let tracks: TypedGridView<TrackItem, gtk::NoSelection> = TypedGridView::new();
         let lyrics: TypedListView<LyricsItem, gtk::NoSelection> = TypedListView::new();
 
         let open_dialog_folder = OpenDialogMulti::builder()
@@ -604,15 +576,19 @@ impl Component for AppModel {
             move || PlayerState::new(Vec::new(), sender)
         )();
 
+        let playlist = PlaylistModel::builder()
+            .launch(())
+            .forward(sender.input_sender(), |msg| msg);
+
         let model = AppModel {
             open_dialog_folder,
             open_dialog_song,
             player_state,
             vec_for_restore: Vec::new(),
-            tracks,
             lyrics,
             toaster: Toaster::default(),
             tracker: 0,
+            playlist,
             play_pause: "media-playback-start-symbolic",
             position: 0.0,
             duration: 100.0,
@@ -626,10 +602,11 @@ impl Component for AppModel {
             is_drag: false,
             visible_sidebar: true,
         };
-        let tracks_view = &model.tracks.view;
         let lyrics_view = &model.lyrics.view;
         let toast_overlay = model.toaster.overlay_widget();
         let widgets = view_output!();
+
+        widgets.playlist_box.append(model.playlist.widget());
 
         let menu = MenuModel::builder()
             .launch(widgets.main_window.clone())
@@ -719,14 +696,13 @@ impl Component for AppModel {
                 )()
             }
             AppMsg::Clear => {
-                widgets
-                    .main_list_stack
-                    .set_visible_child_name("empty_playlist");
+                self.playlist
+                    .emit(PlaylistMsg::ChangeStackChild("empty_playlist".to_string()));
+                self.playlist.emit(PlaylistMsg::Clear);
                 let current_track = self.player_state.current_track();
                 let mut cache = CoverCache::global().lock().unwrap();
                 cache.clear();
                 self.player_state.clear();
-                self.tracks.clear();
                 self.player_state.set_current_track(current_track);
                 widgets.title.set_label("Title");
                 widgets.artist.set_label("Artist");
@@ -761,9 +737,8 @@ impl Component for AppModel {
             }
             AppMsg::ProgressFinished => {
                 widgets.progress_bar.set_visible(false);
-                widgets
-                    .main_list_stack
-                    .set_visible_child_name("full_playlist");
+                self.playlist
+                    .emit(PlaylistMsg::ChangeStackChild("full_playlist".to_string()));
             }
             AppMsg::TrackNext => {
                 if self.is_shuffle {
@@ -906,7 +881,7 @@ impl Component for AppModel {
                 }
             }
             AppMsg::OpenResponse(paths, sort) => {
-                if self.tracks.is_empty() {
+                if self.playlist.model().tracks.is_empty() {
                     self.player_state.set_current_track(0);
                     self.player_state.seek_position(0.0);
                     self.set_position(0.0);
@@ -1006,18 +981,15 @@ impl Component for AppModel {
                     ));
                 }
             }
-            AppMsg::OpenFiles(items_front, items_backend) => {
+            AppMsg::AddFilesToPlaylist(items_front) => {
                 let message = if items_front.is_empty() {
                     "There are no tracks available".into()
                 } else {
-                    self.player_state.extend(items_backend);
-                    if self.tracks.is_empty() {
+                    if self.playlist.model().tracks.is_empty() {
                         self.player_state.initial_track();
                     }
                     let len = items_front.len();
-                    for item in items_front.into_iter() {
-                        self.tracks.append(item);
-                    }
+                    self.playlist.emit(PlaylistMsg::OpenFiles(items_front));
                     if len == 1 {
                         return sender.input(AppMsg::AdwToastTrackBuild(
                             "Added track".into(),
@@ -1043,18 +1015,14 @@ impl Component for AppModel {
         match message {
             CommandMsg::AddFiles(items_front, items_backend) => {
                 for item in items_backend.iter() {
-                    let path = glib::clone!(
-                        #[strong(rename_to=path)]
-                        item.path(),
-                        move || path
-                    )();
-                    self.vec_for_restore.push(path);
+                    self.vec_for_restore.push(item.path().to_path_buf());
                 }
-                sender.input(AppMsg::OpenFiles(items_front, items_backend));
+                self.player_state.extend(items_backend);
+                sender.input(AppMsg::AddFilesToPlaylist(items_front));
             }
-
             CommandMsg::RestoreFiles(items_front, items_backend) => {
-                sender.input(AppMsg::OpenFiles(items_front, items_backend));
+                self.player_state.extend(items_backend);
+                sender.input(AppMsg::AddFilesToPlaylist(items_front));
             }
         }
     }

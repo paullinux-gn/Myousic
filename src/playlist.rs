@@ -1,0 +1,94 @@
+use gtk::prelude::*;
+use relm4::prelude::*;
+use relm4::typed_view::grid::TypedGridView;
+use relm4::{ComponentParts, ComponentSender, adw};
+
+use crate::app::AppMsg;
+use crate::track_item::TrackItem;
+
+#[derive(Debug)]
+#[tracker::track]
+pub struct PlaylistModel {
+    #[tracker::no_eq]
+    pub tracks: TypedGridView<TrackItem, gtk::NoSelection>,
+    stack_visible_child: String,
+}
+
+#[derive(Debug)]
+pub enum PlaylistMsg {
+    OpenFiles(Vec<TrackItem>),
+    ChangeStackChild(String),
+    Clear,
+}
+
+#[relm4::component(pub)]
+impl SimpleComponent for PlaylistModel {
+    type Init = ();
+    type Input = PlaylistMsg;
+    type Output = AppMsg;
+
+    view! {
+        #[name(main_list_stack)]
+        gtk::Stack {
+            add_child = &adw::Clamp {
+                set_maximum_size: 250,
+                set_vexpand: true,
+                set_valign: gtk::Align::Fill,
+                adw::StatusPage {
+                    set_icon_name: Some("audio-x-generic-symbolic"),
+                    set_description: Some("You're playlist will be show here."),
+                }
+            } -> {
+                set_name: "empty_playlist",
+            },
+            add_child = &gtk::ScrolledWindow {
+                set_halign: gtk::Align::Fill,
+                set_vexpand: true,
+                set_hscrollbar_policy: gtk::PolicyType::Never,
+                set_vscrollbar_policy: gtk::PolicyType::Automatic,
+                set_propagate_natural_height: true,
+                #[local_ref]
+                tracks_view -> gtk::GridView {
+                    add_css_class: "transparent-list",
+                    set_single_click_activate: true,
+                },
+            } -> {
+                set_name: "full_playlist",
+            },
+            #[watch]
+            set_visible_child_name: &model.stack_visible_child
+        }
+    }
+
+    fn init(
+        _: Self::Init,
+        root: Self::Root,
+        _sender: ComponentSender<Self>,
+    ) -> ComponentParts<Self> {
+        let tracks: TypedGridView<TrackItem, gtk::NoSelection> = TypedGridView::new();
+        let model = PlaylistModel {
+            tracker: 0,
+            tracks,
+            stack_visible_child: "empty_playlist".to_string(),
+        };
+        let tracks_view = &model.tracks.view;
+        let widgets = view_output!();
+
+        ComponentParts { model, widgets }
+    }
+
+    fn update(&mut self, message: Self::Input, _sender: ComponentSender<Self>) {
+        self.reset();
+        match message {
+            PlaylistMsg::ChangeStackChild(child) => self.set_stack_visible_child(child),
+            PlaylistMsg::Clear => {
+                self.tracks.clear();
+            }
+            PlaylistMsg::OpenFiles(items) => {
+                for item in items.into_iter() {
+                    self.tracks.append(item);
+                }
+            }
+        }
+    }
+}
