@@ -699,11 +699,9 @@ impl Component for AppModel {
                 self.playlist
                     .emit(PlaylistMsg::ChangeStackChild("empty_playlist".to_string()));
                 self.playlist.emit(PlaylistMsg::Clear);
-                let current_track = self.player_state.current_track();
                 let mut cache = CoverCache::global().lock().unwrap();
                 cache.clear();
                 self.player_state.clear();
-                self.player_state.set_current_track(current_track);
                 widgets.title.set_label("Title");
                 widgets.artist.set_label("Artist");
                 widgets.album.set_label("Album");

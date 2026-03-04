@@ -8,10 +8,10 @@ pub struct Playlist {
 }
 
 impl Playlist {
-    pub fn new(main_list: Vec<Arc<TrackInfo>>) -> Self {
+    pub fn new(main_list: Vec<Arc<TrackInfo>>, current_track: usize) -> Self {
         Playlist {
             main_list,
-            current_track: 0,
+            current_track,
         }
     }
 

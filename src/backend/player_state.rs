@@ -30,7 +30,7 @@ impl PlayerState {
         };
 
         let player_state = PlayerState {
-            playlist: Playlist::new(playlist),
+            playlist: Playlist::new(playlist, 0),
             player,
             mpris: MprisController::new(&sender),
             sender,
@@ -47,7 +47,9 @@ impl PlayerState {
 
     pub fn clear(&mut self) {
         self.player.stop();
-        self.playlist = Playlist::new(Vec::new());
+        // We need save current_track for restore playlist
+        let current_track = self.playlist.current_track;
+        self.playlist = Playlist::new(Vec::new(), current_track);
     }
 
     pub fn play_track(&mut self) {
