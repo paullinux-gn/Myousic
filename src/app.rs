@@ -841,7 +841,9 @@ impl Component for AppModel {
                 RepeatStage::NotRepeat => {
                     if self.player_state.current_track() == self.player_state.len() - 1 {
                         self.player_state.set_current_track(0);
-                        sender.input(AppMsg::Pause);
+                        self.player_state.stop_track();
+                        self.set_play_pause("media-playback-start-symbolic");
+                        self.set_position(0.0);
                         sender.input(AppMsg::UpdateUiInitialTrack);
                     } else {
                         sender.input(AppMsg::TrackNext);
@@ -853,6 +855,8 @@ impl Component for AppModel {
                         self.player_state.set_current_track(0);
                         self.player_state.play_track();
                         sender.input(AppMsg::UpdateMusicBox);
+                    } else {
+                        sender.input(AppMsg::TrackNext);
                     }
                 }
             },

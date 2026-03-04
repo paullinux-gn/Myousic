@@ -57,6 +57,13 @@ impl PlayerState {
         self.mpris.set_playing();
     }
 
+    pub fn stop_track(&mut self) {
+        let uri = self.make_uri();
+        self.player.set_uri(Some(&uri));
+        self.player.stop();
+        self.mpris.set_stopped();
+    }
+
     pub fn initial_track(&mut self) {
         let uri = self.make_uri();
         self.player.set_uri(Some(&uri));
