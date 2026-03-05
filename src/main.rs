@@ -4,7 +4,7 @@ mod backend;
 mod drag_overlay;
 mod lyrics_item;
 mod menu;
-mod playlist;
+mod tracklist;
 mod track_item;
 
 use app::AppModel;

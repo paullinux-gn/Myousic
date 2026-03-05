@@ -19,7 +19,7 @@ use crate::backend::utils::{open_paths, read_json, write_json};
 use crate::drag_overlay::DragOverlayModel;
 use crate::lyrics_item::LyricsItem;
 use crate::menu::MenuModel;
-use crate::playlist::{PlaylistModel, PlaylistMsg};
+use crate::tracklist::{PlaylistModel, PlaylistMsg};
 use crate::track_item::TrackItem;
 
 #[tracker::track]
