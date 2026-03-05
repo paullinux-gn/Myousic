@@ -422,6 +422,55 @@ impl Component for AppModel {
                                             set_transition_type: gtk::StackTransitionType::Crossfade,
                                             add_child = &gtk::Box {
                                                 set_orientation: gtk::Orientation::Vertical,
+                                                gtk::Box {
+                                                    set_orientation: gtk::Orientation::Horizontal,
+                                                    set_size_request: (325, 60),
+                                                    #[name(mini_cover)]
+                                                    append = &gtk::Image {
+                                                        add_css_class: "rounded-image",
+                                                        set_pixel_size: 40,
+                                                        set_overflow: gtk::Overflow::Hidden,
+                                                        set_margin_all: 10,
+                                                        set_margin_start: 10,
+                                                    },
+                                                    gtk::Box {
+                                                        set_orientation: gtk::Orientation::Vertical,
+                                                        set_margin_top: 15,
+                                                        set_margin_start: 5,
+                                                        set_margin_end: 5,
+                                                        #[name(title_label)]
+                                                        gtk::Label {
+                                                            add_css_class: "large-title",
+                                                            set_halign: gtk::Align::Start,
+                                                            set_ellipsize: gtk::pango::EllipsizeMode::End,
+                                                        },
+
+                                                        #[name(artist_label)]
+                                                        gtk::Label {
+                                                            add_css_class: "small-title",
+                                                            set_halign: gtk::Align::Start,
+                                                            set_ellipsize: gtk::pango::EllipsizeMode::End,
+                                                        },
+                                                    },
+                                                    gtk::Box {
+                                                        set_hexpand: true,
+                                                    },
+                                                    gtk::Button {
+                                                        add_css_class: "flat",
+                                                        set_align: gtk::Align::Center,
+                                                        add_css_class: "circular",
+                                                        #[watch]
+                                                        set_icon_name: model.play_pause,
+                                                        connect_clicked => AppMsg::TrackPlayPause
+                                                    },
+                                                    gtk::Button {
+                                                        add_css_class: "flat",
+                                                        set_align: gtk::Align::Center,
+                                                        add_css_class: "circular",
+                                                        set_icon_name: "media-skip-forward-symbolic",
+                                                        connect_clicked => AppMsg::TrackNext
+                                                    }
+                                                },
                                                 gtk::ScrolledWindow {
                                                     set_halign: gtk::Align::Fill,
                                                     set_vexpand: true,
@@ -761,6 +810,8 @@ impl Component for AppModel {
                 widgets.title.set_label(track.title());
                 widgets.artist.set_label(track.artist());
                 widgets.album.set_label(track.album());
+                widgets.title_label.set_label(track.title());
+                widgets.artist_label.set_label(track.artist());
                 self.lyrics.clear();
                 let lyrics = track.lyrics();
                 if !lyrics.is_empty() {
@@ -788,8 +839,10 @@ impl Component for AppModel {
                     let mut cache = CoverCache::global().lock().unwrap();
                     if let Some(texture) = cache.get_texture(uuid) {
                         widgets.cover.set_paintable(Some(&texture));
+                        widgets.mini_cover.set_paintable(Some(&texture));
                     } else {
                         widgets.cover.set_icon_name(Some("Vinyl"));
+                        widgets.mini_cover.set_icon_name(Some("Vinyl"));
                     }
                 }
 
