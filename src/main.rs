@@ -3,8 +3,8 @@ mod app;
 mod backend;
 mod lyrics_item;
 mod menu;
-mod track_item;
 mod playlist;
+mod track_item;
 
 use app::AppModel;
 use gtk::prelude::*;

@@ -17,8 +17,8 @@ use crate::backend::track_info::TrackInfo;
 use crate::backend::utils::{open_paths, read_json, write_json};
 use crate::lyrics_item::LyricsItem;
 use crate::menu::MenuModel;
-use crate::track_item::TrackItem;
 use crate::playlist::{PlaylistModel, PlaylistMsg};
+use crate::track_item::TrackItem;
 
 #[tracker::track]
 #[derive(Debug)]
@@ -85,7 +85,7 @@ pub enum AppMsg {
     StartChangeVolume,
     EndChangeVolume,
     ChangeVolumeIcon,
-    CheckRepeatStage,
+    NotifyTrackEnd,
     UpdateMusicBox,
     UpdateUiInitialTrack,
     UpdateUiSimpleTrack,
@@ -835,29 +835,28 @@ impl Component for AppModel {
                 )();
                 self.toaster.add_toast(toast);
             }
-            AppMsg::CheckRepeatStage => match self.repeat_stage {
-                RepeatStage::NotRepeat => {
-                    if self.player_state.current_track() == self.player_state.len() - 1 {
-                        self.player_state.set_current_track(0);
-                        self.player_state.stop_track();
-                        self.set_play_pause("media-playback-start-symbolic");
-                        self.set_position(0.0);
-                        sender.input(AppMsg::UpdateUiInitialTrack);
-                    } else {
-                        sender.input(AppMsg::TrackNext);
+            AppMsg::NotifyTrackEnd => {
+                match self.repeat_stage {
+                    RepeatStage::NotRepeat => {
+                        if self.player_state.current_track() == self.player_state.len() - 1 {
+                            self.player_state.set_current_track(0);
+                            self.player_state.stop_track();
+                            self.set_play_pause("media-playback-start-symbolic");
+                            self.set_position(0.0);
+                            return sender.input(AppMsg::UpdateUiInitialTrack);
+                        }
+                    }
+                    RepeatStage::RepeatTrack => return self.player_state.play_track(),
+                    RepeatStage::RepeatPlaylist => {
+                        if self.player_state.current_track() == self.player_state.len() - 1 {
+                            self.player_state.set_current_track(0);
+                            self.player_state.play_track();
+                            return sender.input(AppMsg::UpdateMusicBox);
+                        }
                     }
                 }
-                RepeatStage::RepeatTrack => self.player_state.play_track(),
-                RepeatStage::RepeatPlaylist => {
-                    if self.player_state.current_track() == self.player_state.len() - 1 {
-                        self.player_state.set_current_track(0);
-                        self.player_state.play_track();
-                        sender.input(AppMsg::UpdateMusicBox);
-                    } else {
-                        sender.input(AppMsg::TrackNext);
-                    }
-                }
-            },
+                return sender.input(AppMsg::TrackNext);
+            }
             AppMsg::UpdatePosition(position) => {
                 if self.player_state.is_playing() && !self.getting_position {
                     self.set_position(position as f64);
