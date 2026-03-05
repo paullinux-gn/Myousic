@@ -4,8 +4,8 @@ mod backend;
 mod drag_overlay;
 mod lyrics_item;
 mod menu;
-mod tracklist;
 mod track_item;
+mod tracklist;
 
 use app::AppModel;
 use gtk::prelude::*;

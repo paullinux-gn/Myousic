@@ -77,7 +77,7 @@ impl SimpleComponent for PlaylistModel {
         ComponentParts { model, widgets }
     }
 
-    fn update(&mut self, message: Self::Input, _sender: ComponentSender<Self>) {
+    fn update(&mut self, message: Self::Input, sender: ComponentSender<Self>) {
         self.reset();
         match message {
             PlaylistMsg::ChangeStackChild(child) => self.set_stack_visible_child(child),
@@ -85,9 +85,22 @@ impl SimpleComponent for PlaylistModel {
                 self.tracks.clear();
             }
             PlaylistMsg::OpenFiles(items) => {
-                for item in items.into_iter() {
-                    self.tracks.append(item);
-                }
+                let message = if items.is_empty() {
+                    "There are no tracks available".into()
+                } else {
+                    let len = items.len();
+                    for item in items.into_iter() {
+                        self.tracks.append(item);
+                    }
+                    if len == 1 {
+                        return sender
+                            .output(AppMsg::AdwToastTrackBuild("Added track".into()))
+                            .unwrap();
+                    } else {
+                        format!("Added {} tracks", len).into()
+                    }
+                };
+                sender.output(AppMsg::AdwToastBuild(message)).unwrap();
             }
         }
     }

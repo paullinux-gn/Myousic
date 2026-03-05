@@ -19,8 +19,8 @@ use crate::backend::utils::{open_paths, read_json, write_json};
 use crate::drag_overlay::DragOverlayModel;
 use crate::lyrics_item::LyricsItem;
 use crate::menu::MenuModel;
-use crate::tracklist::{PlaylistModel, PlaylistMsg};
 use crate::track_item::TrackItem;
+use crate::tracklist::{PlaylistModel, PlaylistMsg};
 
 #[tracker::track]
 #[derive(Debug)]
@@ -95,7 +95,7 @@ pub enum AppMsg {
     UpdateUiSimpleTrack,
     UpdatePosition(u64),
     AdwToastBuild(GString),
-    AdwToastTrackBuild(GString, usize),
+    AdwToastTrackBuild(GString),
     ShufflePlaylist,
     RestorePlaylist,
     AddFilesToPlaylist(Vec<TrackItem>),
@@ -808,7 +808,7 @@ impl Component for AppModel {
                 let toast = adw::Toast::builder().title(message).timeout(2).build();
                 self.toaster.add_toast(toast);
             }
-            AppMsg::AdwToastTrackBuild(message, index) => {
+            AppMsg::AdwToastTrackBuild(message) => {
                 let toast = adw::Toast::builder()
                     .title(message)
                     .timeout(4)
@@ -819,8 +819,9 @@ impl Component for AppModel {
                     sender,
                     #[weak]
                     toast,
-                    #[strong]
-                    index,
+                    #[strong(rename_to=index)]
+                    self.player_state.len()
+                        - 1,
                     move || {
                         toast.connect_button_clicked(move |this| {
                             this.dismiss();
@@ -979,24 +980,10 @@ impl Component for AppModel {
                 }
             }
             AppMsg::AddFilesToPlaylist(items_front) => {
-                let message = if items_front.is_empty() {
-                    "There are no tracks available".into()
-                } else {
-                    if self.playlist.model().tracks.is_empty() {
-                        self.player_state.initial_track();
-                    }
-                    let len = items_front.len();
-                    self.playlist.emit(PlaylistMsg::OpenFiles(items_front));
-                    if len == 1 {
-                        return sender.input(AppMsg::AdwToastTrackBuild(
-                            "Added track".into(),
-                            self.player_state.len() - 1,
-                        ));
-                    } else {
-                        format!("Added {} tracks", len).into()
-                    }
-                };
-                sender.input(AppMsg::AdwToastBuild(message));
+                if self.playlist.model().tracks.is_empty() {
+                    self.player_state.initial_track();
+                }
+                self.playlist.emit(PlaylistMsg::OpenFiles(items_front))
             }
             AppMsg::Ignore => {}
         }
