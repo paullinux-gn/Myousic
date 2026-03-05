@@ -1,11 +1,11 @@
 mod about;
 mod app;
 mod backend;
+mod drag_overlay;
 mod lyrics_item;
 mod menu;
 mod playlist;
 mod track_item;
-mod drag_overlay;
 
 use app::AppModel;
 use gtk::prelude::*;

@@ -1,4 +1,5 @@
 use gtk::glib::GString;
+use gtk::prelude::WidgetExt;
 use gtk::prelude::*;
 use rand::prelude::*;
 use relm4::abstractions::Toaster;
@@ -9,7 +10,6 @@ use relm4::{ComponentParts, ComponentSender, adw, gtk::gdk, gtk::glib};
 use relm4_components::open_dialog::*;
 use std::path::PathBuf;
 use std::sync::Arc;
-use gtk::prelude::WidgetExt;
 
 use crate::about::About;
 use crate::backend::cover_cache::CoverCache;
@@ -592,7 +592,7 @@ impl Component for AppModel {
         let lyrics_view = &model.lyrics.view;
         let toast_overlay = model.toaster.overlay_widget();
         let widgets = view_output!();
-        glib::clone! (
+        glib::clone!(
             #[weak(rename_to=main_overlay)]
             widgets.main_overlay,
             #[weak(rename_to=drag_overlay)]
