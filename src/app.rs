@@ -457,56 +457,56 @@ impl Component for AppModel {
                             },
                         },
 
-                    #[wrap(Some)]
-                    set_content = &adw::ToolbarView {
-                        add_top_bar = &adw::HeaderBar {
-                            set_show_title: false,
-                            add_css_class: "menu",
-                            #[name(pack_start_main_header)]
-                            pack_start = &gtk::Box {
-                                set_orientation: gtk::Orientation::Horizontal,
-                                gtk::Button {
-                                    set_icon_name: "sidebar-show-symbolic",
-                                    add_css_class: "flat",
-                                    #[watch]
-                                    set_class_active: ("accent", !model.visible_sidebar),
-                                    connect_clicked => AppMsg::ShowHideSidebar
+                        #[wrap(Some)]
+                        set_content = &adw::ToolbarView {
+                            add_top_bar = &adw::HeaderBar {
+                                set_show_title: false,
+                                add_css_class: "menu",
+                                #[name(pack_start_main_header)]
+                                pack_start = &gtk::Box {
+                                    set_orientation: gtk::Orientation::Horizontal,
+                                    gtk::Button {
+                                        set_icon_name: "sidebar-show-symbolic",
+                                        add_css_class: "flat",
+                                        #[watch]
+                                        set_class_active: ("accent", !model.visible_sidebar),
+                                        connect_clicked => AppMsg::ShowHideSidebar
+                                    },
                                 },
                             },
-                        },
-                            #[name(playlist_box)]
-                            gtk::Box {
-                                set_orientation: gtk::Orientation::Vertical,
-                                #[name(progress_bar)]
-                                gtk::ProgressBar {
-                                    set_visible: false,
-                                    add_css_class: "osd",
+                                #[name(playlist_box)]
+                                gtk::Box {
+                                    set_orientation: gtk::Orientation::Vertical,
+                                    #[name(progress_bar)]
+                                    gtk::ProgressBar {
+                                        set_visible: false,
+                                        add_css_class: "osd",
+                                    },
                                 },
                             },
-                        },
-                    } -> {
+                        } -> {
                             set_name: "main_view"
+                        }
+                    },
+                },
+                add_overlay = &adw::Clamp {
+                    set_can_target: false,
+                    add_css_class: "overlay-layer",
+                    #[watch]
+                    set_class_active: ("visible", model.is_drag),
+                    set_maximum_size: 700,
+                    set_vexpand: true,
+                    set_align: gtk::Align::Fill,
+                    adw::StatusPage {
+                        set_align: gtk::Align::Center,
+                        set_icon_name: Some("audio-x-generic-symbolic"),
+                        set_margin_start: 12,
+                        set_margin_end: 12,
+                        set_title: "Drop song or folder here",
+                        set_width_request: 300,
+                        set_hexpand: true,
                     }
                 },
-            },
-            add_overlay = &adw::Clamp {
-                set_can_target: false,
-                add_css_class: "overlay-layer",
-                #[watch]
-                set_class_active: ("visible", model.is_drag),
-                set_maximum_size: 700,
-                set_vexpand: true,
-                set_align: gtk::Align::Fill,
-                adw::StatusPage {
-                    set_align: gtk::Align::Center,
-                    set_icon_name: Some("audio-x-generic-symbolic"),
-                    set_margin_start: 12,
-                    set_margin_end: 12,
-                    set_title: "Drop song or folder here",
-                    set_width_request: 300,
-                    set_hexpand: true,
-                }
-            },
             }
         }
     }
