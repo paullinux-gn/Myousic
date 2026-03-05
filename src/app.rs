@@ -9,12 +9,14 @@ use relm4::{ComponentParts, ComponentSender, adw, gtk::gdk, gtk::glib};
 use relm4_components::open_dialog::*;
 use std::path::PathBuf;
 use std::sync::Arc;
+use gtk::prelude::WidgetExt;
 
 use crate::about::About;
 use crate::backend::cover_cache::CoverCache;
 use crate::backend::player_state::PlayerState;
 use crate::backend::track_info::TrackInfo;
 use crate::backend::utils::{open_paths, read_json, write_json};
+use crate::drag_overlay::DragOverlayModel;
 use crate::lyrics_item::LyricsItem;
 use crate::menu::MenuModel;
 use crate::playlist::{PlaylistModel, PlaylistMsg};
@@ -29,6 +31,8 @@ pub struct AppModel {
     open_dialog_song: Controller<OpenDialogMulti>,
     #[tracker::no_eq]
     playlist: Controller<PlaylistModel>,
+    #[tracker::no_eq]
+    drag_overlay: Controller<DragOverlayModel>,
     #[tracker::no_eq]
     lyrics: TypedListView<LyricsItem, gtk::NoSelection>,
     #[tracker::no_eq]
@@ -130,6 +134,7 @@ impl Component for AppModel {
             ) {
                 add_setter: (&split_view, "collapsed", Some(&true.to_value())),
             },
+            #[name(main_overlay)]
             gtk::Overlay {
                 #[local_ref]
                 toast_overlay -> adw::ToastOverlay {
@@ -502,29 +507,6 @@ impl Component for AppModel {
                     set_hexpand: true,
                 }
             },
-                add_controller = gtk::DropTarget {
-                    set_actions: gdk::DragAction::COPY,
-                    set_types: &[gdk::FileList::static_type()],
-                    connect_drop[sender] => move |_target, value, _x, _y| {
-                        if let Ok(file_list) = value.get::<gdk::FileList>() {
-                            let files: Vec<PathBuf> = file_list
-                                .files()
-                                .into_iter()
-                                .filter_map(|f| f.path())
-                                .collect();
-                            sender.input(AppMsg::OpenResponse(files, true));
-                            return true;
-                        }
-                        false
-                    },
-                    connect_enter[sender] => move |_target, _x, _y| {
-                        sender.input(AppMsg::DragEnter);
-                        gdk::DragAction::COPY
-                    },
-                    connect_leave[sender] => move |_target| {
-                        sender.input(AppMsg::DragLeave);
-                    },
-                }
             }
         }
     }
@@ -580,12 +562,17 @@ impl Component for AppModel {
             .launch(())
             .forward(sender.input_sender(), |msg| msg);
 
+        let drag_overlay = DragOverlayModel::builder()
+            .launch(())
+            .forward(sender.input_sender(), |msg| msg);
+
         let model = AppModel {
             open_dialog_folder,
             open_dialog_song,
             player_state,
             vec_for_restore: Vec::new(),
             lyrics,
+            drag_overlay,
             toaster: Toaster::default(),
             tracker: 0,
             playlist,
@@ -605,7 +592,15 @@ impl Component for AppModel {
         let lyrics_view = &model.lyrics.view;
         let toast_overlay = model.toaster.overlay_widget();
         let widgets = view_output!();
-
+        glib::clone! (
+            #[weak(rename_to=main_overlay)]
+            widgets.main_overlay,
+            #[weak(rename_to=drag_overlay)]
+            model.drag_overlay.widget(),
+            move || {
+                main_overlay.add_controller(drag_overlay);
+            }
+        )();
         widgets.playlist_box.append(model.playlist.widget());
 
         let menu = MenuModel::builder()
