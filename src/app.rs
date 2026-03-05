@@ -757,7 +757,7 @@ impl Component for AppModel {
                     sender.input(AppMsg::UpdateUiSimpleTrack);
                     self.player_state.play_track()
                 } else {
-                    self.player_state.track_previous()
+                    self.player_state.track_previous(&self.repeat_stage)
                 }
                 self.player_state.seek_position(0.0)
             }

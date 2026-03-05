@@ -113,8 +113,8 @@ impl PlayerState {
         self.play_track();
     }
 
-    pub fn track_previous(&mut self) {
-        self.playlist.track_previous();
+    pub fn track_previous(&mut self, stage: &RepeatStage) {
+        self.playlist.track_previous(stage);
         self.sender.input(AppMsg::UpdateUiSimpleTrack);
         self.play_track();
     }
