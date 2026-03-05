@@ -1,4 +1,4 @@
-use crate::backend::track_info::TrackInfo;
+use crate::{app::RepeatStage, backend::track_info::TrackInfo};
 use std::sync::Arc;
 
 #[derive(Debug)]
@@ -15,10 +15,12 @@ impl Playlist {
         }
     }
 
-    pub fn track_next(&mut self) {
+    pub fn track_next(&mut self, stage: &RepeatStage) {
         let index_next = self.current_track + 1;
         if index_next < self.main_list.len() {
-            self.current_track = index_next;
+            self.set_current_track(index_next);
+        } else if stage == &RepeatStage::RepeatPlaylist {
+            self.set_current_track(0)
         }
     }
 

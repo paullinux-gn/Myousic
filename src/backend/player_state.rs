@@ -1,5 +1,6 @@
 use crate::app::AppModel;
 use crate::app::AppMsg;
+use crate::app::RepeatStage;
 use crate::backend::mpris::MprisController;
 use crate::backend::playlist::Playlist;
 use crate::backend::track_info::TrackInfo;
@@ -106,8 +107,8 @@ impl PlayerState {
         self.player.set_volume(linear_volume);
     }
 
-    pub fn track_next(&mut self) {
-        self.playlist.track_next();
+    pub fn track_next(&mut self, stage: &RepeatStage) {
+        self.playlist.track_next(stage);
         self.sender.input(AppMsg::UpdateUiSimpleTrack);
         self.play_track();
     }

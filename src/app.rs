@@ -52,7 +52,7 @@ pub struct AppModel {
 }
 
 #[derive(Debug, PartialEq)]
-enum RepeatStage {
+pub enum RepeatStage {
     RepeatTrack,
     RepeatPlaylist,
     NotRepeat,
@@ -745,7 +745,7 @@ impl Component for AppModel {
                     sender.input(AppMsg::UpdateUiSimpleTrack);
                     self.player_state.play_track();
                 } else {
-                    self.player_state.track_next();
+                    self.player_state.track_next(&self.repeat_stage);
                 }
                 self.player_state.seek_position(0.0)
             }
@@ -882,6 +882,7 @@ impl Component for AppModel {
                 }
             }
             AppMsg::OpenResponse(paths, sort) => {
+                // Avoid incorrect set position, current_track after playlist restore
                 if self.playlist.model().tracks.is_empty() {
                     self.player_state.set_current_track(0);
                     self.player_state.seek_position(0.0);
