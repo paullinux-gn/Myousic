@@ -438,6 +438,7 @@ impl Component for AppModel {
                                                         set_margin_top: 15,
                                                         set_margin_start: 5,
                                                         set_margin_end: 5,
+                                                        set_margin_bottom: 15,
                                                         #[name(title_label)]
                                                         gtk::Label {
                                                             add_css_class: "large-title",
@@ -468,6 +469,7 @@ impl Component for AppModel {
                                                         set_align: gtk::Align::Center,
                                                         add_css_class: "circular",
                                                         set_icon_name: "media-skip-forward-symbolic",
+                                                        set_margin_end: 10,
                                                         connect_clicked => AppMsg::TrackNext
                                                     }
                                                 },
