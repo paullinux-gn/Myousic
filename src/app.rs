@@ -457,15 +457,14 @@ impl Component for AppModel {
                                                         set_hexpand: true,
                                                     },
                                                     gtk::Button {
-                                                        add_css_class: "flat",
                                                         set_align: gtk::Align::Center,
                                                         add_css_class: "circular",
+                                                        set_margin_end: 10,
                                                         #[watch]
                                                         set_icon_name: model.play_pause,
                                                         connect_clicked => AppMsg::TrackPlayPause
                                                     },
                                                     gtk::Button {
-                                                        add_css_class: "flat",
                                                         set_align: gtk::Align::Center,
                                                         add_css_class: "circular",
                                                         set_icon_name: "media-skip-forward-symbolic",
