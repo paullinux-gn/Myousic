@@ -28,10 +28,9 @@ Vinyl inspired by another music player, [Amberol](https://gitlab.gnome.org/World
 
 One of the most important aim of Vinyl is a simple codebase that does not lag behind or overtake [Amberol](https://gitlab.gnome.org/World/amberol) in functionality. Relm4 and GstPlayApi are responsible for this.
 
-However, this is not the case now :D
-
 ![preview1](./images/preview1.png)
 ![preview2](./images/preview2.png)
+![preview3](./images/preview3.png)
 </div>
 
 ## Run
