@@ -35,7 +35,7 @@ impl Playlist {
 
     pub fn get_track(&self) -> &TrackInfo {
         // Avoid rust panic, if .json file in the /state was changed
-        if !(self.current_track > self.main_list.len()) {
+        if self.current_track <= self.main_list.len() {
             return &self.main_list[self.current_track];
         }
         &self.main_list[0]
