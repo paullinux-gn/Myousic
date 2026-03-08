@@ -7,34 +7,44 @@
   <name>Vinyl</name>
   <summary>Simple Adwaita music player</summary>
   <description>
-    <p>Simple adwaita music player, developed on relm4 and gst-rs</p>
+    <p>
+      Vinyl is a simple and elegant adwaita music player, which aims to provide a simple codebase for developers,
+      while simple users get the same or more features as in other music players. Flawless integrated with the GNOME desktop, 
+      Vinyl provides a simple user-friendly interface, MPRIS support, lyrics support and more. Vinyl is the first player with 
+      a good lyrics (.lrc) support.
+    </p>
+
+    <p>Features include:</p>
+    <ul>
+      <li>Very simple user-friendly interface inspired by amberol.</li>
+      <li>Play of music using GStreamer.</li>
+      <li>Viewing of lyrics like listview.</li>
+      <li>MPRIS support for controlling Vinyl from other applications.</li>
+      <li>A fully responsive interface using GTK and Libadwaita.</li>
+    </ul>
   </description>
 
   <developer id="tld.vendor">
     <name>M23Snezhok</name>
   </developer>
 
-  <!-- Required: Should be a link to the upstream homepage for the component -->
   <url type="homepage">https://codeberg.org/M23Snezhok/Vinyl</url>
-  <!-- Recommended: It is highly recommended for open-source projects to display the source code repository -->
   <url type="vcs-browser">https://codeberg.org/M23Snezhok/Vinyl</url>
-  <!-- Should point to the software's bug tracking system, for users to report new bugs -->
   <url type="bugtracker">https://codeberg.org/M23Snezhok/Vinyl/issues</url>
-  <!-- Should link a FAQ page for this software, to answer some of the most-asked questions in detail -->
   <url type="faq">https://codeberg.org/M23Snezhok/Vinyl#readme</url>
 
   <translation type="gettext">Vinyl</translation>
-  <!-- All graphical applications having a desktop file must have this tag in the MetaInfo.
-     If this is present, appstreamcli compose will pull icons, keywords and categories from the desktop file. -->
   <launchable type="desktop-id">page.codeberg.M23Snezhok.Vinyl.desktop</launchable>
-  <!-- Use the OARS website (https://hughsie.github.io/oars/generate.html) to generate these and make sure to use oars-1.1 -->
   <content_rating type="oars-1.1" />
 
-  <!-- Applications should set a brand color in both light and dark variants like so -->
   <branding>
     <color type="primary" scheme_preference="light">#dc8add</color>
     <color type="primary" scheme_preference="dark">#813d9c</color>
   </branding>
+
+  <requires>
+    <internet>offline-only</internet>
+  </requires>
 
   <screenshots>
     <screenshot type="default">
