@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg height="128px" viewBox="0 0 128 128" width="128px" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<svg height="128px" viewBox="0 0 128 128" width="128px" xmlns="http://www.w3.org/2000/svg">
     <filter id="a" height="100%" width="100%" x="0%" y="0%">
         <feColorMatrix color-interpolation-filters="sRGB" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"/>
     </filter>
@@ -22,17 +22,36 @@
         <stop offset="0.502977" stop-color="#4b4065"/>
         <stop offset="1" stop-color="#241f31"/>
     </linearGradient>
-    <linearGradient id="e" gradientUnits="userSpaceOnUse">
+    <linearGradient id="f" gradientUnits="userSpaceOnUse" x1="29.3836952177" x2="98.6170265217" y1="235.01685338738" y2="235.01685338738">
         <stop offset="0" stop-color="#241f31"/>
         <stop offset="0.5" stop-color="#4b4065"/>
         <stop offset="1" stop-color="#241f31"/>
     </linearGradient>
-    <linearGradient id="f" x1="29.3836952177" x2="98.6170265217" xlink:href="#e" y1="235.01685338738" y2="235.01685338738"/>
-    <linearGradient id="g" x1="24.53109380326" x2="103.46909589056" xlink:href="#e" y1="235.01694710944" y2="235.01694710944"/>
-    <linearGradient id="h" x1="19.6787088187" x2="108.32199180037" xlink:href="#e" y1="235.01682212001" y2="235.01682212001"/>
-    <linearGradient id="i" x1="14.82668812852" x2="113.17401457713" xlink:href="#e" y1="235.01682426914" y2="235.01682426914"/>
-    <linearGradient id="j" x1="9.97446007242" x2="118.02568149394" xlink:href="#e" y1="235.01686765711" y2="235.01686765711"/>
-    <linearGradient id="k" x1="5.08103179341" x2="122.91972479483" xlink:href="#e" y1="235.01700611195" y2="235.01700611195"/>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="24.53109380326" x2="103.46909589056" y1="235.01694710944" y2="235.01694710944">
+        <stop offset="0" stop-color="#241f31"/>
+        <stop offset="0.5" stop-color="#4b4065"/>
+        <stop offset="1" stop-color="#241f31"/>
+    </linearGradient>
+    <linearGradient id="h" gradientUnits="userSpaceOnUse" x1="19.6787088187" x2="108.32199180037" y1="235.01682212001" y2="235.01682212001">
+        <stop offset="0" stop-color="#241f31"/>
+        <stop offset="0.5" stop-color="#4b4065"/>
+        <stop offset="1" stop-color="#241f31"/>
+    </linearGradient>
+    <linearGradient id="i" gradientUnits="userSpaceOnUse" x1="14.82668812852" x2="113.17401457713" y1="235.01682426914" y2="235.01682426914">
+        <stop offset="0" stop-color="#241f31"/>
+        <stop offset="0.5" stop-color="#4b4065"/>
+        <stop offset="1" stop-color="#241f31"/>
+    </linearGradient>
+    <linearGradient id="j" gradientUnits="userSpaceOnUse" x1="9.97446007242" x2="118.02568149394" y1="235.01686765711" y2="235.01686765711">
+        <stop offset="0" stop-color="#241f31"/>
+        <stop offset="0.5" stop-color="#4b4065"/>
+        <stop offset="1" stop-color="#241f31"/>
+    </linearGradient>
+    <linearGradient id="k" gradientUnits="userSpaceOnUse" x1="5.08103179341" x2="122.91972479483" y1="235.01700611195" y2="235.01700611195">
+        <stop offset="0" stop-color="#241f31"/>
+        <stop offset="0.5" stop-color="#4b4065"/>
+        <stop offset="1" stop-color="#241f31"/>
+    </linearGradient>
     <clipPath id="l">
         <path d="m 0 0 h 128 v 128 h -128 z m 0 0"/>
     </clipPath>
