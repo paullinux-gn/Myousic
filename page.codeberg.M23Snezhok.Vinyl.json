@@ -34,7 +34,7 @@
                 "append-path" : "/usr/lib/sdk/rust-stable/bin",
                 "env" : {
                     "CARGO_HOME": "/run/build/Vinyl/cargo",
-                    "CARGO_NET_OFFLINE": true,
+                    "CARGO_NET_OFFLINE": "true",
                     "RUST_BACKTRACE" : "1",
                     "RUST_LOG" : "Vinyl=debug"
                 }
