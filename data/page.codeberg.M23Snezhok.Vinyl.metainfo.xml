@@ -48,17 +48,17 @@
 
   <screenshots>
     <screenshot type="default">
-      <image>https://codeberg.org/M23Snezhok/Vinyl/src/tag/v1.0/images/preview1.png</image>
+      <image>https://codeberg.org/M23Snezhok/Vinyl/raw/tag/v1.0/images/preview1.png</image>
       <caption>Vinyl playing No You Girls by Franz Ferdinand</caption>
     </screenshot>
 
     <screenshot>
-      <image>https://codeberg.org/M23Snezhok/Vinyl/src/tag/v1.0/images/preview2.png</image>
+      <image>https://codeberg.org/M23Snezhok/Vinyl/raw/tag/v1.0/images/preview2.png</image>
       <caption>Vinyl shows lyrics for the currently playing track</caption>
     </screenshot>
 
     <screenshot>
-      <image>https://codeberg.org/M23Snezhok/Vinyl/src/tag/v1.0/images/preview3.png</image>
+      <image>https://codeberg.org/M23Snezhok/Vinyl/raw/tag/v1.0/images/preview3.png</image>
       <caption>Resizable window Vinyl</caption>
     </screenshot>
   </screenshots>
@@ -67,7 +67,7 @@
   <release version="1.0" date="2026-03-08">
     <url type="details">https://codeberg.org/M23Snezhok/Vinyl/releases/tag/v1.0</url>
     <description>
-      <p>Version 1.0</p>
+      <p>First release</p>
         <ul>
           <li>Play music with gstreamer</li>
           <li>Basic media controls (play, pause, loop track or playlist)</li>
