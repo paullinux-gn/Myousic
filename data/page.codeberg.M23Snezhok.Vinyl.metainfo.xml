@@ -64,6 +64,16 @@
   </screenshots>
 
   <releases>
+  <release version="1.0.1" date="2026-03-09">
+    <url type="details">https://codeberg.org/M23Snezhok/Vinyl/releases/tag/v1.0.1</url>
+    <description>
+      <p>HOTFIX</p>
+        <ul>
+          <li>Fix developer name for flathub</li>
+          <li>Remove useless cleanup from manifest</li>
+        </ul>
+    </description>
+  </release>
   <release version="1.0" date="2026-03-08">
     <url type="details">https://codeberg.org/M23Snezhok/Vinyl/releases/tag/v1.0</url>
     <description>
