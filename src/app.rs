@@ -361,6 +361,8 @@ impl Component for AppModel {
                                                             set_align: gtk::Align::Center,
                                                             #[watch]
                                                             set_icon_name: &model.volume_icon,
+                                                            #[watch]
+                                                            set_class_active: ("accent", model.getting_volume),
                                                             add_css_class: "flat",
                                                             #[wrap(Some)]
                                                             set_popover = &gtk::Popover {
