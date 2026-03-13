@@ -809,50 +809,53 @@ impl Component for AppModel {
                 self.player_state.seek_position(0.0)
             }
             AppMsg::UpdateMusicBox => {
-                let track = &self.player_state.get_track();
-                widgets.title.set_label(track.title());
-                widgets.artist.set_label(track.artist());
-                widgets.album.set_label(track.album());
-                widgets.title_label.set_label(track.title());
-                widgets.artist_label.set_label(track.artist());
-                self.lyrics.clear();
-                let lyrics = track.lyrics();
-                if !lyrics.is_empty() {
-                    for (position, text) in lyrics.iter() {
-                        if text.is_empty() {
-                            continue;
+                if let Some(track) = &self.player_state.get_track() {
+                    widgets.title.set_label(track.title());
+                    widgets.artist.set_label(track.artist());
+                    widgets.album.set_label(track.album());
+                    widgets.title_label.set_label(track.title());
+                    widgets.artist_label.set_label(track.artist());
+                    self.lyrics.clear();
+                    let lyrics = track.lyrics();
+                    if !lyrics.is_empty() {
+                        for (position, text) in lyrics.iter() {
+                            if text.is_empty() {
+                                continue;
+                            }
+                            let lyric_item = glib::clone!(
+                                #[strong]
+                                sender,
+                                #[strong]
+                                text,
+                                #[strong]
+                                position,
+                                move || LyricsItem::new(sender, text, position)
+                            )();
+                            self.lyrics.append(lyric_item);
+                            widgets.lyrics_stack.set_visible_child_name("lyrics");
                         }
-                        let lyric_item = glib::clone!(
-                            #[strong]
-                            sender,
-                            #[strong]
-                            text,
-                            #[strong]
-                            position,
-                            move || LyricsItem::new(sender, text, position)
-                        )();
-                        self.lyrics.append(lyric_item);
-                        widgets.lyrics_stack.set_visible_child_name("lyrics");
+                    } else {
+                        widgets.lyrics_stack.set_visible_child_name("empty_lyrics");
                     }
-                } else {
-                    widgets.lyrics_stack.set_visible_child_name("empty_lyrics");
-                }
 
-                if let Some(uuid) = track.cover_uuid() {
-                    let mut cache = CoverCache::global().lock().unwrap();
-                    if let Some(texture) = cache.get_texture(uuid) {
-                        widgets.cover.set_paintable(Some(&texture));
-                        widgets.mini_cover.set_paintable(Some(&texture));
+                    if let Some(uuid) = track.cover_uuid() {
+                        let mut cache = CoverCache::global().lock().unwrap();
+                        if let Some(texture) = cache.get_texture(uuid) {
+                            widgets.cover.set_paintable(Some(&texture));
+                            widgets.mini_cover.set_paintable(Some(&texture));
+                        } else {
+                            widgets.cover.set_icon_name(Some("Vinyl"));
+                            widgets.mini_cover.set_icon_name(Some("Vinyl"));
+                        }
                     } else {
                         widgets.cover.set_icon_name(Some("Vinyl"));
                         widgets.mini_cover.set_icon_name(Some("Vinyl"));
                     }
-                } else {
-                    widgets.cover.set_icon_name(Some("Vinyl"));
-                    widgets.mini_cover.set_icon_name(Some("Vinyl"));
-                }
 
-                self.set_duration(track.duration() as f64);
+                    self.set_duration(track.duration() as f64);
+                } else {
+                    sender.input(AppMsg::AdwToastBuild("Error to update music box".into()))
+                }
             }
             AppMsg::UpdateUiInitialTrack => {
                 sender.input(AppMsg::UpdateMusicBox);

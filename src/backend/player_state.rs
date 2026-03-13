@@ -54,24 +54,33 @@ impl PlayerState {
     }
 
     pub fn play_track(&mut self) {
-        let uri = self.make_uri();
-        self.player.set_uri(Some(&uri));
-        self.player.play();
-        self.mpris.set_playing();
+        if let Some (uri) = &self.make_uri() {
+            self.player.set_uri(Some(uri));
+            self.player.play();
+            self.mpris.set_playing();   
+        } else {
+            self.sender.input(AppMsg::AdwToastBuild("Error to play track".into()))
+        }
     }
 
     pub fn stop_track(&mut self) {
-        let uri = self.make_uri();
-        self.player.set_uri(Some(&uri));
-        self.player.stop();
-        self.mpris.set_stopped();
+        if let Some (uri) = &self.make_uri() {
+            self.player.set_uri(Some(uri));
+            self.player.stop();
+            self.mpris.set_stopped();  
+        } else {
+            self.sender.input(AppMsg::AdwToastBuild("Error to set track".into()))
+        }
     }
 
     pub fn initial_track(&mut self) {
-        let uri = self.make_uri();
-        self.player.set_uri(Some(&uri));
-        self.mpris.set_paused();
-        self.sender.input(AppMsg::UpdateUiInitialTrack);
+        if let Some (uri) = &self.make_uri() {
+            self.player.set_uri(Some(uri));
+            self.mpris.set_paused();
+            self.sender.input(AppMsg::UpdateUiInitialTrack);
+        } else {
+            self.sender.input(AppMsg::AdwToastBuild("Error to set track".into()))
+        }
     }
 
     pub fn toggle_play_pause(&mut self) {
@@ -174,11 +183,14 @@ impl PlayerState {
         self.mpris.set_position(position as u64);
     }
 
-    fn make_uri(&mut self) -> String {
+    fn make_uri(&mut self) -> Option<String> {
         let music_file = &self.playlist.get_track();
-        let path = &music_file.path();
-        self.mpris.set_track(music_file);
-        glib::filename_to_uri(path, None).unwrap().to_string()
+        if let Some(music_file) = music_file {
+            let path = &music_file.path();
+            self.mpris.set_track(music_file);
+            return Some(glib::filename_to_uri(path, None).unwrap().to_string());
+        }
+        None
     }
 
     pub fn set_current_track(&mut self, new_index: usize) {
@@ -193,7 +205,7 @@ impl PlayerState {
         self.playlist.main_list.len()
     }
 
-    pub fn get_track(&self) -> &TrackInfo {
+    pub fn get_track(&self) -> Option<&TrackInfo> {
         self.playlist.get_track()
     }
 
