@@ -54,32 +54,35 @@ impl PlayerState {
     }
 
     pub fn play_track(&mut self) {
-        if let Some (uri) = &self.make_uri() {
+        if let Some(uri) = &self.make_uri() {
             self.player.set_uri(Some(uri));
             self.player.play();
-            self.mpris.set_playing();   
+            self.mpris.set_playing();
         } else {
-            self.sender.input(AppMsg::AdwToastBuild("Error to play track".into()))
+            self.sender
+                .input(AppMsg::AdwToastBuild("Error to play track".into()))
         }
     }
 
     pub fn stop_track(&mut self) {
-        if let Some (uri) = &self.make_uri() {
+        if let Some(uri) = &self.make_uri() {
             self.player.set_uri(Some(uri));
             self.player.stop();
-            self.mpris.set_stopped();  
+            self.mpris.set_stopped();
         } else {
-            self.sender.input(AppMsg::AdwToastBuild("Error to set track".into()))
+            self.sender
+                .input(AppMsg::AdwToastBuild("Error to set track".into()))
         }
     }
 
     pub fn initial_track(&mut self) {
-        if let Some (uri) = &self.make_uri() {
+        if let Some(uri) = &self.make_uri() {
             self.player.set_uri(Some(uri));
             self.mpris.set_paused();
             self.sender.input(AppMsg::UpdateUiInitialTrack);
         } else {
-            self.sender.input(AppMsg::AdwToastBuild("Error to set track".into()))
+            self.sender
+                .input(AppMsg::AdwToastBuild("Error to set track".into()))
         }
     }
 
