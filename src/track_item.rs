@@ -70,8 +70,7 @@ pub struct TrackWidgets {
     title_label: gtk::Label,
     artist_label: gtk::Label,
     duration_label: gtk::Label,
-    image: gtk::Image,
-    grid_item: gtk::ListItem,
+    image: gtk::Image
 }
 
 impl RelmGridItem for TrackItem {
@@ -134,12 +133,7 @@ impl RelmGridItem for TrackItem {
             title_label,
             artist_label,
             duration_label,
-            image,
-            grid_item: glib::clone!(
-                #[strong]
-                item,
-                move || item
-            )(),
+            image
         };
 
         (root, widgets)
@@ -155,7 +149,7 @@ impl RelmGridItem for TrackItem {
         );
         widgets.duration_label.set_label(&duration);
 
-        let index = widgets.grid_item.position() as usize;
+        let index = self.position as usize;
         let handler_id = widgets.button.connect_clicked(glib::clone!(
             #[strong(rename_to = sender)]
             self.sender,
