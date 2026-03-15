@@ -9,14 +9,16 @@ use std::sync::Arc;
 
 #[derive(Debug)]
 pub struct TrackItem {
+    position: u32,
     info: Arc<TrackInfo>,
     sender: ComponentSender<AppModel>,
     signal_handler: Option<SignalHandlerId>,
 }
 
 impl TrackItem {
-    pub fn new(sender: ComponentSender<AppModel>, info: Arc<TrackInfo>) -> Self {
+    pub fn new(sender: ComponentSender<AppModel>, info: Arc<TrackInfo>, position: u32) -> Self {
         TrackItem {
+            position,
             info,
             sender,
             signal_handler: Default::default(),

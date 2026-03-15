@@ -11,7 +11,6 @@ use crate::APP_ID;
 use crate::AppModel;
 use crate::app::AppMsg;
 use crate::backend::track_info::TrackInfo;
-use crate::track_item::TrackItem;
 
 static USER_STATE_PATH: LazyLock<PathBuf> = LazyLock::new(|| glib::user_state_dir().join(APP_ID));
 
@@ -44,7 +43,7 @@ pub async fn open_paths(
     paths: Vec<PathBuf>,
     sender: ComponentSender<AppModel>,
     sort: bool,
-) -> (Vec<TrackItem>, Vec<Arc<TrackInfo>>) {
+) -> Vec<Arc<TrackInfo>> {
     let audio_extensions = ["mp3", "flac", "wav", "ogg", "m4a", "opus"];
 
     sender.input(AppMsg::Progress(0.0));
@@ -72,19 +71,10 @@ pub async fn open_paths(
     .unwrap();
 
     let total = received_paths.len();
-    let mut items_front = Vec::new();
     let mut items_backend = Vec::new();
 
     for (process, path) in received_paths.into_iter().enumerate() {
         let info = Arc::new(TrackInfo::new(&path));
-        let item = glib::clone!(
-            #[strong]
-            sender,
-            #[strong]
-            info,
-            move || TrackItem::new(sender, info)
-        )();
-        items_front.push(item);
         items_backend.push(info);
         let progress = (process + 1) as f64 / total as f64;
         sender.input(AppMsg::Progress(progress));
@@ -92,25 +82,17 @@ pub async fn open_paths(
 
     // Sort tracks by tags
     if sort {
-        let mut combined: Vec<(TrackItem, Arc<TrackInfo>)> = items_front
-            .into_iter()
-            .zip(items_backend.into_iter())
-            .collect();
-
-        combined.sort_by(|(_, a), (_, b)| {
+        items_backend.sort_by(|a, b| {
             a.album()
                 .cmp(b.album())
                 .then(a.disc_number().cmp(&b.disc_number()))
                 .then(a.track_number().cmp(&b.track_number()))
                 .then(a.path().cmp(b.path()))
         });
-
-        let (sorted_front, sorted_backend): (Vec<TrackItem>, Vec<Arc<TrackInfo>>) =
-            combined.into_iter().unzip();
         sender.input(AppMsg::ProgressFinished);
-        return (sorted_front, sorted_backend);
+        return items_backend;
     }
     sender.input(AppMsg::ProgressFinished);
 
-    (items_front, items_backend)
+    items_backend
 }

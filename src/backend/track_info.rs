@@ -1,7 +1,10 @@
 use crate::backend::cover_cache::CoverCache;
 use lofty::{prelude::*, tag::Tag};
 use lyrx::Lyrics;
-use std::{fs, path::{Path, PathBuf}};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+};
 
 #[derive(Debug, Clone)]
 pub struct TrackInfo {

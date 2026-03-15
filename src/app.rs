@@ -99,7 +99,7 @@ pub enum AppMsg {
     AdwToastTrackBuild(GString),
     ShufflePlaylist,
     RestorePlaylist,
-    AddFilesToPlaylist(Vec<TrackItem>),
+    AddFilesToPlaylist(Vec<Arc<TrackInfo>>),
     Progress(f64),
     ProgressFinished,
     DragEnter,
@@ -111,8 +111,8 @@ pub enum AppMsg {
 
 #[derive(Debug)]
 pub enum CommandMsg {
-    AddFiles(Vec<TrackItem>, Vec<Arc<TrackInfo>>),
-    RestoreFiles(Vec<TrackItem>, Vec<Arc<TrackInfo>>),
+    AddFiles(Vec<Arc<TrackInfo>>),
+    RestoreFiles(Vec<Arc<TrackInfo>>),
 }
 
 #[relm4::component(pub)]
@@ -973,8 +973,8 @@ impl Component for AppModel {
                     #[strong]
                     sender,
                     async move {
-                        let (items_front, items_backend) = open_paths(paths, sender, sort).await;
-                        CommandMsg::AddFiles(items_front, items_backend)
+                        let items_backend = open_paths(paths, sender, sort).await;
+                        CommandMsg::AddFiles(items_backend)
                     }
                 ));
             }
@@ -1057,18 +1057,33 @@ impl Component for AppModel {
                         #[strong(rename_to=vec_for_restore)]
                         self.vec_for_restore,
                         async move {
-                            let (items_front, items_backend) =
-                                open_paths(vec_for_restore, sender, false).await;
-                            CommandMsg::RestoreFiles(items_front, items_backend)
+                            let items_backend = open_paths(vec_for_restore, sender, false).await;
+                            CommandMsg::RestoreFiles(items_backend)
                         }
                     ));
                 }
             }
-            AppMsg::AddFilesToPlaylist(items_front) => {
+            AppMsg::AddFilesToPlaylist(items_backend) => {
+                let mut items_front = vec![];
+                let mut position = 0;
+                for item in items_backend.iter() {
+                    position += 1;
+                    let track_item = glib::clone!(
+                        #[strong]
+                        sender,
+                        #[strong]
+                        item,
+                        #[strong]
+                        position,
+                        move || TrackItem::new(sender, item, position)
+                    )();
+                    items_front.push(track_item);
+                }
+                self.playlist.emit(PlaylistMsg::OpenFiles(items_front));
+
                 if self.playlist.model().tracks.is_empty() {
                     self.player_state.initial_track();
                 }
-                self.playlist.emit(PlaylistMsg::OpenFiles(items_front))
             }
             AppMsg::Ignore => {}
         }
@@ -1082,16 +1097,16 @@ impl Component for AppModel {
         _root: &Self::Root,
     ) {
         match message {
-            CommandMsg::AddFiles(items_front, items_backend) => {
+            CommandMsg::AddFiles(items_backend) => {
                 for item in items_backend.iter() {
                     self.vec_for_restore.push(item.path().to_path_buf());
                 }
-                self.player_state.extend(items_backend);
-                sender.input(AppMsg::AddFilesToPlaylist(items_front));
+                self.player_state.extend(items_backend.clone());
+                sender.input(AppMsg::AddFilesToPlaylist(items_backend));
             }
-            CommandMsg::RestoreFiles(items_front, items_backend) => {
-                self.player_state.extend(items_backend);
-                sender.input(AppMsg::AddFilesToPlaylist(items_front));
+            CommandMsg::RestoreFiles(items_backend) => {
+                self.player_state.extend(items_backend.clone());
+                sender.input(AppMsg::AddFilesToPlaylist(items_backend));
             }
         }
     }
