@@ -1,6 +1,6 @@
 use gtk::glib::GString;
 use gtk::prelude::WidgetExt;
-use gtk::prelude::*;
+use gtk::{ListScrollFlags, prelude::*};
 use rand::prelude::*;
 use relm4::abstractions::Toaster;
 use relm4::adw::prelude::*;
@@ -53,6 +53,7 @@ pub struct AppModel {
     getting_volume: bool,
     is_drag: bool,
     visible_sidebar: bool,
+    raw_lyrics: Vec<(Option<f64>, String)>,
 }
 
 #[derive(Debug, PartialEq)]
@@ -82,7 +83,7 @@ pub enum AppMsg {
     StartGetPosition,
     EndGetPosition(f64),
     GetPosition(f64),
-    SeekPositonLyrics(f64),
+    SeekPositonLyrics(i64),
     RepeatTrack,
     ChangeVolume(f64),
     ChangeVolumeScale(f64),
@@ -105,6 +106,7 @@ pub enum AppMsg {
     DragLeave,
     ShowHideSidebar,
     SetSidebarVisible(bool),
+    ScrollLyrics(i64),
 }
 
 #[derive(Debug)]
@@ -640,6 +642,7 @@ impl Component for AppModel {
             volume_icon: "audio-volume-high-symbolic",
             is_drag: false,
             visible_sidebar: true,
+            raw_lyrics: vec![],
         };
         let lyrics_view = &model.lyrics.view;
         let toast_overlay = model.toaster.overlay_widget();
@@ -817,6 +820,7 @@ impl Component for AppModel {
                     widgets.artist_label.set_label(track.artist());
                     self.lyrics.clear();
                     let lyrics = track.lyrics();
+                    let clone_lyrics = lyrics.clone();
                     if !lyrics.is_empty() {
                         for (position, text) in lyrics.iter() {
                             if text.is_empty() {
@@ -829,7 +833,7 @@ impl Component for AppModel {
                                 text,
                                 #[strong]
                                 position,
-                                move || LyricsItem::new(sender, text, position)
+                                move || LyricsItem::new(sender, text, position.map(|v| v as i64))
                             )();
                             self.lyrics.append(lyric_item);
                             widgets.lyrics_stack.set_visible_child_name("lyrics");
@@ -853,6 +857,7 @@ impl Component for AppModel {
                     }
 
                     self.set_duration(track.duration() as f64);
+                    self.set_raw_lyrics(clone_lyrics);
                 } else {
                     sender.input(AppMsg::AdwToastBuild("Error to update music box".into()))
                 }
@@ -918,6 +923,9 @@ impl Component for AppModel {
             AppMsg::UpdatePosition(position) => {
                 if self.player_state.is_playing() && !self.getting_position {
                     self.set_position(position as f64);
+                    if !self.raw_lyrics.is_empty() {
+                        sender.input(AppMsg::ScrollLyrics(position as i64))
+                    }
                 }
             }
             AppMsg::GetPosition(position) => {
@@ -932,11 +940,26 @@ impl Component for AppModel {
                 self.set_getting_position(false);
             }
             AppMsg::SeekPositonLyrics(value) => {
-                if value > self.duration {
+                if value > self.duration as i64 {
                     sender.input(AppMsg::AdwToastBuild("Positon not found".into()))
                 } else {
-                    self.set_position(value);
+                    self.set_position(value as f64);
                     self.player_state.seek_position(self.position);
+                }
+            }
+            AppMsg::ScrollLyrics(position) => {
+                if let Some(idx) = self
+                    .lyrics
+                    .find(|choice| choice.position() == Some(position))
+                {
+                    self.lyrics
+                        .iter()
+                        .for_each(|choice| choice.borrow().unaccent());
+                    let cell = self.lyrics.get(idx).unwrap();
+                    cell.borrow().accent();
+                    widgets
+                        .lyrics_view
+                        .scroll_to(idx, ListScrollFlags::NONE, None);
                 }
             }
             AppMsg::OpenResponse(paths, sort) => {

@@ -24,7 +24,7 @@ version = "0.4.29"
 
 [dependencies.lyrx]
 package = "lyrx"
-version = "0.2.1"
+version = "0.2.2"
 
 [dependencies.rand]
 package = "rand"
@@ -57,7 +57,7 @@ version = "0.10.3"
 
 [dependencies.lofty]
 package = "lofty"
-version = "0.23.2"
+version = "0.23.3"
 
 [dependencies.gst]
 package = "gstreamer"

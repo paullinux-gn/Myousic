@@ -1,8 +1,7 @@
-use lofty::prelude::*;
-use lyrx::Lyrics;
-use std::path::PathBuf;
-
 use crate::backend::cover_cache::CoverCache;
+use lofty::{prelude::*, tag::Tag};
+use lyrx::Lyrics;
+use std::{fs, path::{Path, PathBuf}};
 
 #[derive(Debug, Clone)]
 pub struct TrackInfo {
@@ -100,7 +99,7 @@ impl TrackInfo {
             artist = tag.artist().map(|s| s.to_string());
             title = tag.title().map(|s| s.to_string());
             album = tag.album().map(|s| s.to_string());
-            raw_lyrics = tag.get_string(ItemKey::Lyrics).map(|s| s.to_string());
+            raw_lyrics = Self::get_raw_lyrics(path, tag);
             track_number = tag.track();
             disc_number = tag.disk();
             cover_uuid = cover_cache.cover_art(path, tag);
@@ -109,7 +108,7 @@ impl TrackInfo {
                 artist = tag.artist().map(|s| s.to_string());
                 title = tag.title().map(|s| s.to_string());
                 album = tag.album().map(|s| s.to_string());
-                raw_lyrics = tag.get_string(ItemKey::Lyrics).map(|s| s.to_string());
+                raw_lyrics = Self::get_raw_lyrics(path, tag);
                 track_number = tag.track();
                 disc_number = tag.disk();
                 cover_uuid = cover_cache.cover_art(path, tag);
@@ -152,6 +151,37 @@ impl TrackInfo {
             disc_number,
             track_number,
             cover_uuid,
+        }
+    }
+
+    fn get_raw_lyrics(path: &Path, tag: &Tag) -> Option<String> {
+        fn lyrics_in_folder(path: &Path) -> Option<String> {
+            let lrc_path = path.with_extension("lrc");
+            let txt_path = path.with_extension("txt");
+            if lrc_path.exists() {
+                fs::read_to_string(&lrc_path).ok()
+            } else if txt_path.exists() {
+                fs::read_to_string(&txt_path).ok()
+            } else {
+                None
+            }
+        }
+        // We can't support sync lyrics from ID3v2
+        // See more here: https://github.com/Serial-ATA/lofty-rs/discussions/632
+        if path.to_string_lossy().ends_with(".mp3") {
+            let lyrics = tag.get_string(ItemKey::UnsyncLyrics).map(|s| s.to_string());
+            if lyrics.is_none() {
+                lyrics_in_folder(path)
+            } else {
+                lyrics
+            }
+        } else {
+            let lyrics = tag.get_string(ItemKey::Lyrics).map(|s| s.to_string());
+            if lyrics.is_none() {
+                lyrics_in_folder(path)
+            } else {
+                lyrics
+            }
         }
     }
 
