@@ -813,6 +813,9 @@ impl Component for AppModel {
             }
             AppMsg::UpdateMusicBox => {
                 if let Some(track) = &self.player_state.get_track() {
+                    self.playlist.emit(PlaylistMsg::ScrollTrack(
+                        self.player_state.current_track() as u32
+                    ));
                     widgets.title.set_label(track.title());
                     widgets.artist.set_label(track.artist());
                     widgets.album.set_label(track.album());
@@ -1067,7 +1070,6 @@ impl Component for AppModel {
                 let mut items_front = vec![];
                 let mut position = 0;
                 for item in items_backend.iter() {
-                    position += 1;
                     let track_item = glib::clone!(
                         #[strong]
                         sender,
@@ -1078,6 +1080,7 @@ impl Component for AppModel {
                         move || TrackItem::new(sender, item, position)
                     )();
                     items_front.push(track_item);
+                    position += 1;
                 }
                 self.playlist.emit(PlaylistMsg::OpenFiles(items_front));
 

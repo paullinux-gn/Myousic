@@ -13,6 +13,27 @@ pub struct TrackItem {
     info: Arc<TrackInfo>,
     sender: ComponentSender<AppModel>,
     signal_handler: Option<SignalHandlerId>,
+    button_widget: Option<gtk::Button>,
+}
+
+impl PartialEq for TrackItem {
+    fn eq(&self, other: &Self) -> bool {
+        self.position == other.position
+    }
+}
+
+impl Eq for TrackItem {}
+
+impl PartialOrd for TrackItem {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for TrackItem {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        self.position.cmp(&other.position)
+    }
 }
 
 impl TrackItem {
@@ -22,6 +43,25 @@ impl TrackItem {
             info,
             sender,
             signal_handler: Default::default(),
+            button_widget: None,
+        }
+    }
+
+    pub fn position(&self) -> u32 {
+        self.position
+    }
+
+    pub fn accent(&self) {
+        if let Some(button) = &self.button_widget
+        {
+            button.add_css_class("accent");
+        }
+    }
+
+    pub fn unaccent(&self) {
+        if let Some(button) = &self.button_widget
+        {
+            button.remove_css_class("accent");
         }
     }
 }
@@ -126,6 +166,7 @@ impl RelmGridItem for TrackItem {
                 sender.input(AppMsg::TrackSelected(index))
             }
         ));
+        self.button_widget = Some(widgets.button.clone());
         self.signal_handler = Some(handler_id);
 
         if let Some(uuid) = self.info.cover_uuid() {

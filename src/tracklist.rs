@@ -1,4 +1,4 @@
-use gtk::prelude::*;
+use gtk::{ListScrollFlags, prelude::*};
 use relm4::prelude::*;
 use relm4::typed_view::grid::TypedGridView;
 use relm4::{ComponentParts, ComponentSender, adw};
@@ -19,13 +19,15 @@ pub enum PlaylistMsg {
     OpenFiles(Vec<TrackItem>),
     ChangeStackChild(String),
     Clear,
+    ScrollTrack(u32),
 }
 
 #[relm4::component(pub)]
-impl SimpleComponent for PlaylistModel {
+impl Component for PlaylistModel {
     type Init = ();
     type Input = PlaylistMsg;
     type Output = AppMsg;
+    type CommandOutput = ();
 
     view! {
         #[name(main_list_stack)]
@@ -77,7 +79,13 @@ impl SimpleComponent for PlaylistModel {
         ComponentParts { model, widgets }
     }
 
-    fn update(&mut self, message: Self::Input, sender: ComponentSender<Self>) {
+    fn update_with_view(
+        &mut self,
+        widgets: &mut Self::Widgets,
+        message: Self::Input,
+        sender: ComponentSender<Self>,
+        _root: &Self::Root,
+    ) {
         self.reset();
         match message {
             PlaylistMsg::ChangeStackChild(child) => self.set_stack_visible_child(child),
@@ -102,6 +110,19 @@ impl SimpleComponent for PlaylistModel {
                 };
                 sender.output(AppMsg::AdwToastBuild(message)).unwrap();
             }
+            PlaylistMsg::ScrollTrack(position) => {
+                if let Some(idx) = self.tracks.find(|choice| choice.position() == position) {
+                    self.tracks
+                        .iter()
+                        .for_each(|choice| choice.borrow().unaccent());
+                    let cell = self.tracks.get(idx).unwrap();
+                    cell.borrow().accent();
+                    widgets
+                        .tracks_view
+                        .scroll_to(idx, ListScrollFlags::NONE, None);
+                }
+            }
         }
+        self.update_view(widgets, sender);
     }
 }
