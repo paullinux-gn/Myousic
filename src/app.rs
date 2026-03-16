@@ -1068,14 +1068,16 @@ impl Component for AppModel {
             }
             AppMsg::AddFilesToPlaylist(items_backend) => {
                 let mut items_front = vec![];
-                for (position, item) in items_backend.iter().enumerate() {
+                let len = self.player_state.len();
+                let start_position = len - items_backend.len();
+
+                for (i, item) in items_backend.iter().enumerate() {
+                    let position = start_position + i;
                     let track_item = glib::clone!(
                         #[strong]
                         sender,
                         #[strong]
                         item,
-                        #[strong]
-                        position,
                         move || TrackItem::new(sender, item, position as u32)
                     )();
                     items_front.push(track_item);

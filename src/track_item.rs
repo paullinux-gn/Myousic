@@ -70,7 +70,7 @@ pub struct TrackWidgets {
     title_label: gtk::Label,
     artist_label: gtk::Label,
     duration_label: gtk::Label,
-    image: gtk::Image
+    image: gtk::Image,
 }
 
 impl RelmGridItem for TrackItem {
@@ -133,7 +133,7 @@ impl RelmGridItem for TrackItem {
             title_label,
             artist_label,
             duration_label,
-            image
+            image,
         };
 
         (root, widgets)
@@ -154,6 +154,7 @@ impl RelmGridItem for TrackItem {
             #[strong(rename_to = sender)]
             self.sender,
             move |_btn| {
+                println!("{:?}", index);
                 // Use the cloned sender to send a message
                 sender.input(AppMsg::TrackSelected(index))
             }
