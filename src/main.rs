@@ -121,6 +121,10 @@ fn set_global_css() {
     .overlay-layer.visible {
         opacity: 1;
     }
+
+    .track-background {
+        background-color: alpha(var(--sidebar-bg-color), 1);
+    }
 ",
     );
 }
