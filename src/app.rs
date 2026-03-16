@@ -813,7 +813,7 @@ impl Component for AppModel {
             }
             AppMsg::UpdateMusicBox => {
                 if let Some(track) = &self.player_state.get_track() {
-                    self.playlist.emit(PlaylistMsg::ScrollTrack(
+                    self.playlist.emit(PlaylistMsg::AccentTrack(
                         self.player_state.current_track() as u32
                     ));
                     widgets.title.set_label(track.title());
