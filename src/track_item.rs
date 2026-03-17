@@ -154,7 +154,6 @@ impl RelmGridItem for TrackItem {
             #[strong(rename_to = sender)]
             self.sender,
             move |_btn| {
-                println!("{:?}", index);
                 // Use the cloned sender to send a message
                 sender.input(AppMsg::TrackSelected(index))
             }
