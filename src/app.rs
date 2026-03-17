@@ -660,9 +660,15 @@ impl Component for AppModel {
         )();
         widgets.playlist_box.append(model.playlist.widget());
 
-        let menu = MenuModel::builder()
-            .launch(widgets.main_window.clone())
-            .forward(sender.input_sender(), |msg| msg);
+        let menu = glib::clone!(
+            #[strong]
+            sender,
+            #[strong(rename_to=main_window)]
+            widgets.main_window,
+            move || MenuModel::builder()
+                .launch(main_window)
+                .forward(sender.input_sender(), |msg| msg)
+        )();
         widgets.pack_start_main_header.append(menu.widget());
 
         glib::clone!(
