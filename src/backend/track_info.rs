@@ -1,5 +1,5 @@
 use crate::backend::cover_cache::CoverCache;
-use lofty::{prelude::*, tag::Tag};
+use lofty::{prelude::*, tag::{Tag, TagType}};
 use lyrx::Lyrics;
 use std::{
     fs,
@@ -171,7 +171,7 @@ impl TrackInfo {
         }
         // We can't support sync lyrics from ID3v2
         // See more here: https://github.com/Serial-ATA/lofty-rs/discussions/632
-        if path.to_string_lossy().ends_with(".mp3") {
+        if tag.tag_type() == TagType::Id3v2 {
             let lyrics = tag.get_string(ItemKey::UnsyncLyrics).map(|s| s.to_string());
             if lyrics.is_none() {
                 lyrics_in_folder(path)
