@@ -91,6 +91,8 @@ impl RelmGridItem for TrackItem {
                         append = &gtk::Image {
                             add_css_class: "rounded-image",
                             set_overflow: gtk::Overflow::Hidden,
+                            set_icon_name: Some("Vinyl"),
+                            set_pixel_size: 40,
                             set_margin_end: 15,
                         },
 
@@ -158,18 +160,26 @@ impl RelmGridItem for TrackItem {
                 sender.input(AppMsg::TrackSelected(index))
             }
         ));
-        self.button_widget = Some(widgets.button.clone());
         self.signal_handler = Some(handler_id);
 
         if let Some(uuid) = self.info.cover_uuid() {
             let mut cache = CoverCache::global().lock().unwrap();
             if let Some(texture) = cache.get_texture(uuid) {
                 widgets.image.set_paintable(Some(&texture));
-                return widgets.image.set_pixel_size(40);
+                widgets.image.set_pixel_size(40);
+            } else {
+                widgets.image.set_icon_name(Some("Vinyl"));
+                widgets.image.set_pixel_size(40);
             }
         }
-        widgets.image.set_icon_name(Some("Vinyl"));
-        widgets.image.set_pixel_size(40);
+
+        glib::clone!(
+            #[weak(rename_to=button)]
+            widgets.button,
+            move || {
+                self.button_widget = Some(button);
+            }
+        )();
     }
 
     fn unbind(&mut self, widgets: &mut Self::Widgets, _root: &mut Self::Root) {
