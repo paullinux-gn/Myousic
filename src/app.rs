@@ -432,15 +432,17 @@ impl Component for AppModel {
                                                     #[name(mini_cover)]
                                                     append = &gtk::Image {
                                                         add_css_class: "rounded-image",
-                                                        set_pixel_size: 40,
+                                                        set_pixel_size: 50,
                                                         set_overflow: gtk::Overflow::Hidden,
-                                                        set_margin_all: 10,
-                                                        set_margin_start: 10,
+                                                        set_margin_bottom: 20,
+                                                        set_margin_top: 15,
+                                                        set_margin_start: 15,
+                                                        set_margin_end: 10,
                                                     },
                                                     gtk::Box {
                                                         set_orientation: gtk::Orientation::Vertical,
-                                                        set_margin_top: 15,
-                                                        set_margin_start: 5,
+                                                        set_margin_top: 20,
+                                                        set_margin_start: 3,
                                                         set_margin_end: 5,
                                                         set_margin_bottom: 15,
                                                         #[name(title_label)]
