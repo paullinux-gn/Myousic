@@ -120,7 +120,7 @@ impl RelmListItem for LyricsItem {
             }
         ));
         self.signal_handler = Some(handler_id);
-        
+
         glib::clone!(
             #[weak(rename_to=line)]
             widgets.line_label,

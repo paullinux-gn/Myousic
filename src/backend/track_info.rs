@@ -1,5 +1,8 @@
 use crate::backend::cover_cache::CoverCache;
-use lofty::{prelude::*, tag::{Tag, TagType}};
+use lofty::{
+    prelude::*,
+    tag::{Tag, TagType},
+};
 use lyrx::Lyrics;
 use std::{
     fs,
