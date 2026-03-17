@@ -38,7 +38,7 @@ impl Component for PlaylistModel {
                 set_valign: gtk::Align::Fill,
                 adw::StatusPage {
                     set_icon_name: Some("audio-x-generic-symbolic"),
-                    set_description: Some("You're playlist will be show here."),
+                    set_description: Some("Your tracks will be listed here."),
                 }
             } -> {
                 set_name: "empty_playlist",
