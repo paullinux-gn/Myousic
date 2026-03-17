@@ -31,6 +31,7 @@ One of the most important aim of Vinyl is a simple codebase that does not lag be
 ![preview1](./images/preview1.png)
 ![preview2](./images/preview2.png)
 ![preview3](./images/preview3.png)
+![preview4](./images/preview4.png)
 </div>
 
 ## Run
