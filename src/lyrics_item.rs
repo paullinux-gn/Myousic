@@ -119,8 +119,15 @@ impl RelmListItem for LyricsItem {
                 }
             }
         ));
-        self.line_widget = Some(widgets.line_label.clone());
         self.signal_handler = Some(handler_id);
+        
+        glib::clone!(
+            #[weak(rename_to=line)]
+            widgets.line_label,
+            move || {
+                self.line_widget = Some(line);
+            }
+        )();
     }
 
     fn unbind(&mut self, _widgets: &mut Self::Widgets, root: &mut Self::Root) {
