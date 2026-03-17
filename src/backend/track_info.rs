@@ -158,6 +158,9 @@ impl TrackInfo {
     }
 
     fn get_raw_lyrics(path: &Path, tag: &Tag) -> Option<String> {
+        let mut lyrics: Option<String>;
+        lyrics = lyrics_in_folder(path);
+
         fn lyrics_in_folder(path: &Path) -> Option<String> {
             let lrc_path = path.with_extension("lrc");
             let txt_path = path.with_extension("txt");
@@ -172,19 +175,15 @@ impl TrackInfo {
         // We can't support sync lyrics from ID3v2
         // See more here: https://github.com/Serial-ATA/lofty-rs/discussions/632
         if tag.tag_type() == TagType::Id3v2 {
-            let lyrics = tag.get_string(ItemKey::UnsyncLyrics).map(|s| s.to_string());
             if lyrics.is_none() {
-                lyrics_in_folder(path)
-            } else {
-                lyrics
+                lyrics = tag.get_string(ItemKey::UnsyncLyrics).map(|s| s.to_string())
             }
+            lyrics
         } else {
-            let lyrics = tag.get_string(ItemKey::Lyrics).map(|s| s.to_string());
             if lyrics.is_none() {
-                lyrics_in_folder(path)
-            } else {
-                lyrics
+                lyrics = tag.get_string(ItemKey::Lyrics).map(|s| s.to_string())
             }
+            lyrics
         }
     }
 
