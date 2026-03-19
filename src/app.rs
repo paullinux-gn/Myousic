@@ -18,7 +18,7 @@ use crate::backend::track_info::TrackInfo;
 use crate::backend::utils::{open_paths, read_json, write_json};
 use crate::drag_overlay::DragOverlayModel;
 use crate::lyrics_item::LyricsItem;
-use crate::menu::MenuModel;
+use crate::menu::{MenuModel, MenuMsg};
 use crate::track_item::TrackItem;
 use crate::tracklist::{PlaylistModel, PlaylistMsg};
 
@@ -31,6 +31,8 @@ pub struct AppModel {
     open_dialog_song: Controller<OpenDialogMulti>,
     #[tracker::no_eq]
     playlist: Controller<PlaylistModel>,
+    #[tracker::no_eq]
+    menu: Controller<MenuModel>,
     #[tracker::no_eq]
     drag_overlay: Controller<DragOverlayModel>,
     #[tracker::no_eq]
@@ -621,6 +623,16 @@ impl Component for AppModel {
             .launch(())
             .forward(sender.input_sender(), |msg| msg);
 
+        let menu = glib::clone!(
+            #[strong]
+            sender,
+            #[strong(rename_to=main_window)]
+            root,
+            move || MenuModel::builder()
+                .launch(main_window)
+                .forward(sender.input_sender(), |msg| msg)
+        )();
+
         let model = AppModel {
             open_dialog_folder,
             open_dialog_song,
@@ -631,6 +643,7 @@ impl Component for AppModel {
             toaster: Toaster::default(),
             tracker: 0,
             playlist,
+            menu,
             play_pause: "media-playback-start-symbolic",
             position: 0.0,
             duration: 100.0,
@@ -659,16 +672,7 @@ impl Component for AppModel {
         )();
         widgets.playlist_box.append(model.playlist.widget());
 
-        let menu = glib::clone!(
-            #[strong]
-            sender,
-            #[strong(rename_to=main_window)]
-            widgets.main_window,
-            move || MenuModel::builder()
-                .launch(main_window)
-                .forward(sender.input_sender(), |msg| msg)
-        )();
-        widgets.pack_start_main_header.append(menu.widget());
+        widgets.pack_start_main_header.append(model.menu.widget());
 
         glib::clone!(
             #[strong]
@@ -789,11 +793,13 @@ impl Component for AppModel {
                 widgets.main_stack.set_visible_child_name("main_view");
                 widgets.progress_bar.set_visible(true);
                 widgets.progress_bar.set_fraction(process);
+                self.menu.emit(MenuMsg::SetActionsEnabled(false))
             }
             AppMsg::ProgressFinished => {
                 widgets.progress_bar.set_visible(false);
                 self.playlist
                     .emit(PlaylistMsg::ChangeStackChild("full_playlist".to_string()));
+                self.menu.emit(MenuMsg::SetActionsEnabled(true))
             }
             AppMsg::TrackNext => {
                 if self.is_shuffle {

@@ -4,12 +4,21 @@ use relm4::prelude::*;
 
 use crate::app::AppMsg;
 
-pub struct MenuModel;
+#[derive(Debug)]
+pub struct MenuModel {
+    action_clear_playlist: RelmAction<ActionClearPlaylist>,
+    action_reload_library: RelmAction<ActionReloadLibrary>,
+}
+
+#[derive(Debug)]
+pub enum MenuMsg {
+    SetActionsEnabled(bool),
+}
 
 #[relm4::component(pub)]
 impl SimpleComponent for MenuModel {
     type Init = adw::ApplicationWindow;
-    type Input = ();
+    type Input = MenuMsg;
     type Output = AppMsg;
 
     view! {
@@ -48,9 +57,6 @@ impl SimpleComponent for MenuModel {
         app.set_accelerators_for_action::<ActionClearPlaylist>(&["<primary>L"]);
         app.set_accelerators_for_action::<ActionQuit>(&["<primary>Q"]);
         app.set_accelerators_for_action::<ActionReloadLibrary>(&["<primary>R"]);
-
-        let model = MenuModel {};
-        let widgets = view_output!();
 
         let action_reload_library: RelmAction<ActionReloadLibrary> = {
             RelmAction::new_stateless(glib::clone!(
@@ -116,13 +122,37 @@ impl SimpleComponent for MenuModel {
         let mut actions_group = RelmActionGroup::<MainMenuActionGroup>::new();
         actions_group.add_action(action_open_request);
         actions_group.add_action(action_open_song);
-        actions_group.add_action(action_clear_playlist);
+        actions_group.add_action((glib::clone!(
+            #[strong]
+            action_clear_playlist,
+            move || action_clear_playlist
+        ))());
         actions_group.add_action(action_quit);
         actions_group.add_action(about_action);
-        actions_group.add_action(action_reload_library);
+        actions_group.add_action((glib::clone!(
+            #[strong]
+            action_reload_library,
+            move || action_reload_library
+        ))());
         actions_group.register_for_widget(&window);
 
+        let model = MenuModel {
+            action_clear_playlist,
+            action_reload_library,
+        };
+
+        let widgets = view_output!();
+
         ComponentParts { model, widgets }
+    }
+
+    fn update(&mut self, msg: Self::Input, _sender: ComponentSender<Self>) {
+        match msg {
+            MenuMsg::SetActionsEnabled(enabled) => {
+                self.action_clear_playlist.set_enabled(enabled);
+                self.action_reload_library.set_enabled(enabled)
+            }
+        }
     }
 }
 
