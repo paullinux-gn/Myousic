@@ -368,13 +368,12 @@ impl Component for AppModel {
                                                             add_css_class: "flat",
                                                             #[wrap(Some)]
                                                             set_popover = &gtk::Popover {
-                                                                set_size_request: (50, 150),
+                                                                set_size_request: (150, 50),
                                                                 gtk::Scale {
-                                                                    set_orientation: gtk::Orientation::Vertical,
+                                                                    set_orientation: gtk::Orientation::Horizontal,
                                                                     set_range: (0.0, 1.0),
                                                                     #[watch]
                                                                     set_value: model.volume_value,
-                                                                    set_inverted: true,
                                                                     connect_change_value[sender] => move |_, _, value| {
                                                                         sender.input(AppMsg::ChangeVolumeScale(value));
                                                                         gtk::glib::Propagation::Stop
