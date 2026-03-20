@@ -1,4 +1,4 @@
-use gtk::prelude::*;
+use gtk::{ListScrollFlags, prelude::*};
 use relm4::prelude::*;
 use relm4::typed_view::grid::TypedGridView;
 use relm4::{ComponentParts, ComponentSender, adw};
@@ -20,6 +20,7 @@ pub enum PlaylistMsg {
     ChangeStackChild(String),
     Clear,
     AccentTrack(u32),
+    ScrollTracklist(u32),
 }
 
 #[relm4::component(pub)]
@@ -115,6 +116,12 @@ impl Component for PlaylistModel {
                     self.tracks.iter().for_each(|c| c.borrow().unaccent());
                     let cell = self.tracks.get(idx).unwrap();
                     cell.borrow().accent();
+                }
+            }
+            PlaylistMsg::ScrollTracklist(position) => {
+                let tracks_view = &widgets.tracks_view;
+                if let Some(idx) = self.tracks.find(|c| c.position() == position) {
+                    tracks_view.scroll_to(idx, ListScrollFlags::NONE, None);
                 }
             }
         }
