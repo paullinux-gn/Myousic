@@ -86,14 +86,6 @@ impl PlayerState {
         }
     }
 
-    pub fn toggle_play_pause(&mut self) {
-        if self.is_playing() {
-            self.pause();
-        } else {
-            self.play();
-        }
-    }
-
     pub fn play(&mut self) {
         self.player.play();
         self.mpris.set_playing();

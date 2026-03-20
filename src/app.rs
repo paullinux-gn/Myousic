@@ -993,11 +993,10 @@ impl Component for AppModel {
             }
             AppMsg::TrackPlayPause => {
                 if self.player_state.is_playing() {
-                    self.set_play_pause("media-playback-start-symbolic");
+                    sender.input(AppMsg::Pause)
                 } else {
-                    self.set_play_pause("media-playback-pause-symbolic");
+                    sender.input(AppMsg::Play)
                 }
-                self.player_state.toggle_play_pause();
             }
             AppMsg::RepeatTrack => {
                 self.set_repeat_stage(match self.repeat_stage {
