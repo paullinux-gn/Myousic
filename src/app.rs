@@ -109,6 +109,7 @@ pub enum AppMsg {
     ShowHideSidebar,
     SetSidebarVisible(bool),
     ScrollLyrics(i64),
+    ToggleSearch,
 }
 
 #[derive(Debug)]
@@ -530,6 +531,11 @@ impl Component for AppModel {
                                         connect_clicked => AppMsg::ShowHideSidebar
                                     },
                                 },
+                                pack_end = &gtk::Button {
+                                    set_icon_name: "system-search-symbolic",
+                                    add_css_class: "flat",
+                                    connect_clicked => AppMsg::ToggleSearch
+                                },
                             },
                                 #[name(playlist_box)]
                                 gtk::Box {
@@ -732,6 +738,7 @@ impl Component for AppModel {
         self.reset();
         let mut rng = rand::rng();
         match message {
+            AppMsg::ToggleSearch => self.playlist.emit(PlaylistMsg::ToggleSearch),
             AppMsg::OpenRequest => self.open_dialog_folder.emit(OpenDialogMsg::Open),
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
             AppMsg::ShufflePlaylist => self.set_is_shuffle(!self.is_shuffle),

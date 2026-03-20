@@ -12,6 +12,7 @@ pub struct PlaylistModel {
     #[tracker::no_eq]
     pub tracks: TypedGridView<TrackItem, gtk::NoSelection>,
     stack_visible_child: String,
+    visible_search: bool,
 }
 
 #[derive(Debug)]
@@ -21,6 +22,8 @@ pub enum PlaylistMsg {
     Clear,
     AccentTrack(u32),
     ScrollTracklist(u32),
+    SearchChanged(String),
+    ToggleSearch,
 }
 
 #[relm4::component(pub)]
@@ -31,48 +34,73 @@ impl Component for PlaylistModel {
     type CommandOutput = ();
 
     view! {
-        #[name(main_list_stack)]
-        gtk::Stack {
-            add_child = &adw::Clamp {
-                set_maximum_size: 250,
-                set_vexpand: true,
-                set_valign: gtk::Align::Fill,
-                adw::StatusPage {
-                    set_icon_name: Some("audio-x-generic-symbolic"),
-                    set_description: Some("Your tracks will be listed here."),
-                }
-            } -> {
-                set_name: "empty_playlist",
-            },
-            add_child = &gtk::ScrolledWindow {
-                set_halign: gtk::Align::Fill,
-                set_vexpand: true,
-                set_hscrollbar_policy: gtk::PolicyType::Never,
-                set_vscrollbar_policy: gtk::PolicyType::Automatic,
-                set_propagate_natural_height: true,
-                #[local_ref]
-                tracks_view -> gtk::GridView {
-                    add_css_class: "transparent-list",
-                    set_single_click_activate: true,
+        gtk::Box {
+            set_orientation: gtk::Orientation::Vertical,
+            #[name(search_bar)]
+            gtk::SearchBar {
+                #[watch]
+                set_search_mode: model.visible_search,
+                #[wrap(Some)]
+                set_child = &gtk::SearchEntry {
+                    set_hexpand: true,
+                    set_placeholder_text: Some("Search tracks..."),
+                    set_width_request: 300,
+
+                    connect_search_changed[sender] => move |entry| {
+                        let text = entry.text().to_string();
+                        sender.input(PlaylistMsg::SearchChanged(text));
+                    },
+
+                    connect_stop_search[sender] => move |_| {
+                        sender.input(PlaylistMsg::ToggleSearch);
+                    },
                 },
-            } -> {
-                set_name: "full_playlist",
             },
-            #[watch]
-            set_visible_child_name: &model.stack_visible_child
+            #[name(main_list_stack)]
+            gtk::Stack {
+                add_child = &adw::Clamp {
+                    set_maximum_size: 250,
+                    set_vexpand: true,
+                    set_valign: gtk::Align::Fill,
+                    adw::StatusPage {
+                        set_icon_name: Some("audio-x-generic-symbolic"),
+                        set_description: Some("Your tracks will be listed here."),
+                    }
+                } -> {
+                    set_name: "empty_playlist",
+                },
+                add_child = &gtk::ScrolledWindow {
+                    set_halign: gtk::Align::Fill,
+                    set_vexpand: true,
+                    set_hscrollbar_policy: gtk::PolicyType::Never,
+                    set_vscrollbar_policy: gtk::PolicyType::Automatic,
+                    set_propagate_natural_height: true,
+                    #[local_ref]
+                    tracks_view -> gtk::GridView {
+                        add_css_class: "transparent-list",
+                        set_single_click_activate: true,
+                    },
+                } -> {
+                    set_name: "full_playlist",
+                },
+                #[watch]
+                set_visible_child_name: &model.stack_visible_child
+            }
         }
     }
 
     fn init(
         _: Self::Init,
         root: Self::Root,
-        _sender: ComponentSender<Self>,
+        sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
         let tracks: TypedGridView<TrackItem, gtk::NoSelection> = TypedGridView::new();
+
         let model = PlaylistModel {
             tracker: 0,
             tracks,
             stack_visible_child: "empty_playlist".to_string(),
+            visible_search: false,
         };
         let tracks_view = &model.tracks.view;
         let widgets = view_output!();
@@ -123,6 +151,18 @@ impl Component for PlaylistModel {
                 if let Some(idx) = self.tracks.find(|c| c.position() == position) {
                     tracks_view.scroll_to(idx, ListScrollFlags::NONE, None);
                 }
+            }
+            PlaylistMsg::SearchChanged(query) => {
+                self.tracks.clear_filters();
+                self.tracks.add_filter(move |item| {
+                    item.info()
+                        .title()
+                        .to_lowercase()
+                        .contains(&query.to_lowercase())
+                });
+            }
+            PlaylistMsg::ToggleSearch => {
+                self.set_visible_search(!self.visible_search);
             }
         }
         self.update_view(widgets, sender);

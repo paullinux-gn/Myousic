@@ -62,6 +62,10 @@ impl TrackItem {
             button.remove_css_class("track-background");
         }
     }
+
+    pub fn info(&self) -> &Arc<TrackInfo> {
+        &self.info
+    }
 }
 
 #[derive(Debug)]
