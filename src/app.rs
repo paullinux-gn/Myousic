@@ -964,18 +964,12 @@ impl Component for AppModel {
                 }
             }
             AppMsg::ScrollLyrics(position) => {
-                if let Some(idx) = self
-                    .lyrics
-                    .find(|choice| choice.position() == Some(position))
-                {
-                    self.lyrics
-                        .iter()
-                        .for_each(|choice| choice.borrow().unaccent());
+                let lyrics_view = &widgets.lyrics_view;
+                if let Some(idx) = self.lyrics.find(|c| c.position() == Some(position)) {
+                    self.lyrics.iter().for_each(|c| c.borrow().unaccent());
                     let cell = self.lyrics.get(idx).unwrap();
                     cell.borrow().accent();
-                    widgets
-                        .lyrics_view
-                        .scroll_to(idx, ListScrollFlags::NONE, None);
+                    lyrics_view.scroll_to(idx, ListScrollFlags::NONE, None);
                 }
             }
             AppMsg::OpenResponse(paths, sort) => {

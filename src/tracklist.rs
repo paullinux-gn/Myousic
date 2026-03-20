@@ -111,10 +111,8 @@ impl Component for PlaylistModel {
                 sender.output(AppMsg::AdwToastBuild(message)).unwrap();
             }
             PlaylistMsg::AccentTrack(position) => {
-                if let Some(idx) = self.tracks.find(|choice| choice.position() == position) {
-                    self.tracks
-                        .iter()
-                        .for_each(|choice| choice.borrow().unaccent());
+                if let Some(idx) = self.tracks.find(|c| c.position() == position) {
+                    self.tracks.iter().for_each(|c| c.borrow().unaccent());
                     let cell = self.tracks.get(idx).unwrap();
                     cell.borrow().accent();
                 }
