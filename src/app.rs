@@ -845,7 +845,11 @@ impl Component for AppModel {
                             let lyric_item = glib::clone!(
                                 #[strong]
                                 sender,
-                                move || LyricsItem::new(sender, text.to_string(), position.map(|v| v as i64))
+                                move || LyricsItem::new(
+                                    sender,
+                                    text.to_string(),
+                                    position.map(|v| v as i64)
+                                )
                             )();
                             self.lyrics.append(lyric_item);
                             widgets.lyrics_stack.set_visible_child_name("lyrics");
