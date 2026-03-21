@@ -845,11 +845,7 @@ impl Component for AppModel {
                             let lyric_item = glib::clone!(
                                 #[strong]
                                 sender,
-                                #[strong]
-                                text,
-                                #[strong]
-                                position,
-                                move || LyricsItem::new(sender, text, position.map(|v| v as i64))
+                                move || LyricsItem::new(sender, text.to_string(), position.map(|v| v as i64))
                             )();
                             self.lyrics.append(lyric_item);
                             widgets.lyrics_stack.set_visible_child_name("lyrics");
@@ -868,7 +864,7 @@ impl Component for AppModel {
                             widgets.mini_cover.set_icon_name(Some("Vinyl"));
                         }
                     }
-                    
+
                     self.set_duration(track.duration() as f64);
                     self.set_raw_lyrics(clone_lyrics);
                 } else {
