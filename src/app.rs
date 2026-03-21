@@ -897,14 +897,12 @@ impl Component for AppModel {
                     .timeout(4)
                     .button_label("Play")
                     .build();
+                let index = self.player_state.len() - 1;
                 glib::clone!(
                     #[strong]
                     sender,
                     #[weak]
                     toast,
-                    #[strong(rename_to=index)]
-                    self.player_state.len()
-                        - 1,
                     move || {
                         toast.connect_button_clicked(move |this| {
                             this.dismiss();
