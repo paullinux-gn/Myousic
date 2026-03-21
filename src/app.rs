@@ -957,7 +957,7 @@ impl Component for AppModel {
             }
             AppMsg::SeekPositonLyrics(value) => {
                 if value > self.duration as i64 {
-                    sender.input(AppMsg::AdwToastBuild("Positon not found".into()))
+                    sender.input(AppMsg::AdwToastBuild("Position not found".into()))
                 } else {
                     self.set_position(value as f64);
                     self.player_state.seek_position(self.position);
