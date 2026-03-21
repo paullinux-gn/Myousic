@@ -852,8 +852,8 @@ impl Component for AppModel {
                                 )
                             )();
                             self.lyrics.append(lyric_item);
-                            widgets.lyrics_stack.set_visible_child_name("lyrics");
                         }
+                        widgets.lyrics_stack.set_visible_child_name("lyrics");
                     } else {
                         widgets.lyrics_stack.set_visible_child_name("empty_lyrics");
                     }
