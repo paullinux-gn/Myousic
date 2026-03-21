@@ -158,6 +158,14 @@ impl Component for PlaylistModel {
                     item.info()
                         .title()
                         .to_lowercase()
+                        .contains(&query.to_lowercase()) ||
+                    item.info()
+                        .artist()
+                        .to_lowercase()
+                        .contains(&query.to_lowercase()) ||
+                    item.info()
+                        .album()
+                        .to_lowercase()
                         .contains(&query.to_lowercase())
                 });
             }
