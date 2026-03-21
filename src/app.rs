@@ -110,6 +110,7 @@ pub enum AppMsg {
     SetSidebarVisible(bool),
     ScrollLyrics(i64),
     ToggleSearch,
+    SetRepeatStage(RepeatStage),
 }
 
 #[derive(Debug)]
@@ -1000,12 +1001,19 @@ impl Component for AppModel {
                     sender.input(AppMsg::Play)
                 }
             }
-            AppMsg::RepeatTrack => {
-                self.set_repeat_stage(match self.repeat_stage {
-                    RepeatStage::NotRepeat => RepeatStage::RepeatPlaylist,
-                    RepeatStage::RepeatPlaylist => RepeatStage::RepeatTrack,
-                    RepeatStage::RepeatTrack => RepeatStage::NotRepeat,
-                });
+            AppMsg::RepeatTrack => match self.repeat_stage {
+                RepeatStage::NotRepeat => {
+                    sender.input(AppMsg::SetRepeatStage(RepeatStage::RepeatPlaylist))
+                }
+                RepeatStage::RepeatPlaylist => {
+                    sender.input(AppMsg::SetRepeatStage(RepeatStage::RepeatTrack))
+                }
+                RepeatStage::RepeatTrack => {
+                    sender.input(AppMsg::SetRepeatStage(RepeatStage::NotRepeat))
+                }
+            },
+            AppMsg::SetRepeatStage(stage) => {
+                self.set_repeat_stage(stage);
                 self.set_repeat_icon(match self.repeat_stage {
                     RepeatStage::RepeatTrack => "media-playlist-repeat-song-symbolic",
                     RepeatStage::RepeatPlaylist => "media-playlist-repeat-symbolic",

@@ -3,14 +3,14 @@ use gtk::{
     glib,
 };
 use log::error;
-use mpris_server::{Metadata, PlaybackStatus, Player, Time};
+use mpris_server::{LoopStatus, Metadata, PlaybackStatus, Player, Time};
 use relm4::ComponentSender;
 use std::{
     cell::{OnceCell, RefCell},
     rc::Rc,
 };
 
-use crate::app::{AppModel, AppMsg};
+use crate::app::{AppModel, AppMsg, RepeatStage};
 use crate::backend::track_info::TrackInfo;
 use crate::{APP_ID, backend::cover_cache::CoverCache};
 #[derive(Debug, Clone)]
@@ -199,6 +199,19 @@ fn setup_signals(sender: ComponentSender<AppModel>, mpris: &Player) {
         move |_, offset| {
             let offset = offset.as_secs();
             sender.input(AppMsg::EndGetPosition(offset as f64))
+        }
+    ));
+
+    mpris.connect_set_loop_status(glib::clone!(
+        #[strong]
+        sender,
+        move |_, status| {
+            let mode = match status {
+                LoopStatus::None => RepeatStage::NotRepeat,
+                LoopStatus::Track => RepeatStage::RepeatTrack,
+                LoopStatus::Playlist => RepeatStage::RepeatPlaylist,
+            };
+            sender.input(AppMsg::SetRepeatStage(mode));
         }
     ));
 }
