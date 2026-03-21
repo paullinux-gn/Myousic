@@ -867,11 +867,8 @@ impl Component for AppModel {
                             widgets.cover.set_icon_name(Some("Vinyl"));
                             widgets.mini_cover.set_icon_name(Some("Vinyl"));
                         }
-                    } else {
-                        widgets.cover.set_icon_name(Some("Vinyl"));
-                        widgets.mini_cover.set_icon_name(Some("Vinyl"));
                     }
-
+                    
                     self.set_duration(track.duration() as f64);
                     self.set_raw_lyrics(clone_lyrics);
                 } else {
