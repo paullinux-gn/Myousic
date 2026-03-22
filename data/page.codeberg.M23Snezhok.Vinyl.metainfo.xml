@@ -46,6 +46,11 @@
     <internet>offline-only</internet>
   </requires>
 
+  <categories>
+    <category>AudioVideo</category>
+    <category>Music</category>
+  </categories>
+
   <screenshots>
     <screenshot type="default">
       <image>https://codeberg.org/M23Snezhok/Vinyl/raw/tag/v1.1.0/images/preview1.png</image>
