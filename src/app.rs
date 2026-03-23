@@ -297,7 +297,6 @@ impl Component for AppModel {
                                                                     sender.input(AppMsg::StartGetPosition);
                                                                 },
                                                                 gdk::EventType::ButtonRelease => {
-                                                                    // FIXME: We shouldn't get position from widget
                                                                     let scale = controller.widget().unwrap()
                                                                         .downcast::<gtk::Scale>()
                                                                         .unwrap();
