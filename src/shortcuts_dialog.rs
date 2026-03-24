@@ -1,0 +1,43 @@
+use relm4::actions::AccelsPlus;
+use relm4::{ComponentParts, SimpleComponent, adw};
+
+use crate::menu::MainMenuActionGroup;
+
+relm4::new_stateless_action!(pub ShortcutsAction, MainMenuActionGroup, "shortcuts");
+
+pub struct ShortcutsView;
+
+#[relm4::component(pub)]
+impl SimpleComponent for ShortcutsView {
+    type Init = ();
+    type Input = ();
+    type Output = ();
+
+    view! {
+        #[name(dialog)]
+        adw::ShortcutsDialog {
+            add = adw::ShortcutsSection::new(Some("General")) {
+                add = adw::ShortcutsItem::from_action("Open folder picker", "main_menu_action_group.open_request"),
+                add = adw::ShortcutsItem::from_action("Open file picker", "main_menu_action_group.open_song"),
+                add = adw::ShortcutsItem::from_action("Clear playlist", "main_menu_action_group.clear_playlist"),
+                add = adw::ShortcutsItem::from_action("Reload library", "main_menu_action_group.reload_library"),
+                add = adw::ShortcutsItem::from_action("Quit", "main_menu_action_group.quit"),
+            },
+        },
+    }
+
+    fn init(
+        _init: Self::Init,
+        root: Self::Root,
+        _sender: relm4::ComponentSender<Self>,
+    ) -> ComponentParts<Self> {
+        let app = relm4::main_adw_application();
+        app.set_accelerators_for_action::<ShortcutsAction>(&["<Ctrl>question"]);
+
+        let model = Self {};
+
+        let widgets = view_output!();
+
+        ComponentParts { model, widgets }
+    }
+}

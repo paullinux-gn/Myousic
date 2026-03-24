@@ -3,6 +3,7 @@ use gtk::prelude::WidgetExt;
 use gtk::{ListScrollFlags, prelude::*};
 use rand::prelude::*;
 use relm4::abstractions::Toaster;
+use relm4::actions::{RelmAction, RelmActionGroup};
 use relm4::adw::prelude::*;
 use relm4::prelude::*;
 use relm4::typed_view::list::TypedListView;
@@ -18,7 +19,8 @@ use crate::backend::track_info::TrackInfo;
 use crate::backend::utils::{open_paths, read_json, write_json};
 use crate::drag_overlay::DragOverlayModel;
 use crate::lyrics_item::LyricsItem;
-use crate::menu::{MenuModel, MenuMsg};
+use crate::menu::{MainMenuActionGroup, MenuModel, MenuMsg};
+use crate::shortcuts_dialog::{ShortcutsAction, ShortcutsView};
 use crate::track_item::TrackItem;
 use crate::tracklist::{PlaylistModel, PlaylistMsg};
 
@@ -667,6 +669,22 @@ impl Component for AppModel {
         let lyrics_view = &model.lyrics.view;
         let toast_overlay = model.toaster.overlay_widget();
         let widgets = view_output!();
+
+        let mut application_action_group = RelmActionGroup::<MainMenuActionGroup>::new();
+
+        let shortcuts = ShortcutsView::builder().launch(()).detach();
+
+        let shortcuts_action = RelmAction::<ShortcutsAction>::new_stateless(glib::clone!(
+            #[weak]
+            root,
+            move |_| {
+                shortcuts.widgets().dialog.present(Some(&root));
+            }
+        ));
+
+        application_action_group.add_action(shortcuts_action);
+        application_action_group.register_for_widget(&root);
+
         glib::clone!(
             #[weak(rename_to=main_overlay)]
             widgets.main_overlay,

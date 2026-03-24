@@ -156,7 +156,7 @@ impl SimpleComponent for MenuModel {
     }
 }
 
-relm4::new_action_group!(MainMenuActionGroup, "main_menu_action_group");
+relm4::new_action_group!(pub MainMenuActionGroup, "main_menu_action_group");
 
 relm4::new_stateless_action!(ActionOpenRequest, MainMenuActionGroup, "open_request");
 relm4::new_stateless_action!(ActionOpenSong, MainMenuActionGroup, "open_song");

@@ -4,6 +4,7 @@ mod backend;
 mod drag_overlay;
 mod lyrics_item;
 mod menu;
+mod shortcuts_dialog;
 mod track_item;
 mod tracklist;
 
