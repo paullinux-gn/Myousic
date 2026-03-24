@@ -12,6 +12,7 @@
 [![Stargazers][stars-shield]][stars-url]
 [![Issues][issues-shield]][issues-url]
 [![License][license-shield]][license-url]
+[![Downloads][downloads-shield]][downloads-url]
 
 [license-shield]: https://img.shields.io/badge/license-gpl3%20or%20later-brightgreen?style=for-the-badge&color=813D9C
 [license-url]: https://codeberg.org/M23Snezhok/Vinyl/src/branch/main/LICENSE
@@ -21,12 +22,17 @@
 [forks-url]: https://codeberg.org/M23Snezhok/Vinyl/forks
 [issues-shield]: https://img.shields.io/gitea/issues/open/M23Snezhok/Vinyl?gitea_url=https%3A%2F%2Fcodeberg.org&style=for-the-badge&color=813D9C
 [issues-url]: https://codeberg.org/M23Snezhok/Vinyl/issues
+[downloads-shield]: https://img.shields.io/flathub/downloads/page.codeberg.M23Snezhok.Vinyl?style=for-the-badge&color=813D9C
+[downloads-url]: https://flathub.org/apps/page.codeberg.M23Snezhok.Vinyl
 
 Simple adwaita music player, developed on [relm4](https://relm4.org/) and [gst-rs](https://gitlab.freedesktop.org/gstreamer/gstreamer-rs)
 
 Vinyl inspired by another music player, [Amberol](https://gitlab.gnome.org/World/amberol). In other words, it just plays music. Nothing superfluous.
 
 One of the most important aim of Vinyl is a simple codebase that does not lag behind or overtake [Amberol](https://gitlab.gnome.org/World/amberol) in functionality. Relm4 and GstPlayApi are responsible for this.
+
+<a href="https://flathub.org/apps/page.codeberg.M23Snezhok.Vinyl">
+<img src="https://flathub.org/assets/badges/flathub-badge-en.png" width="200"/></a>
 
 ![preview1](./images/preview1.png)
 ![preview2](./images/preview2.png)
