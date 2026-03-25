@@ -111,7 +111,7 @@ pub enum AppMsg {
     ProgressFinished,
     DragEnter,
     DragLeave,
-    ShowHideSidebar,
+    ToggleSidebar,
     SetSidebarVisible(bool),
     ScrollLyrics(i64),
     ToggleSearch,
@@ -534,7 +534,7 @@ impl Component for AppModel {
                                         add_css_class: "flat",
                                         #[watch]
                                         set_class_active: ("accent", !model.visible_sidebar),
-                                        connect_clicked => AppMsg::ShowHideSidebar
+                                        connect_clicked => AppMsg::ToggleSidebar
                                     },
                                 },
                                 pack_end = &gtk::Button {
@@ -704,7 +704,7 @@ impl Component for AppModel {
             #[strong]
             sender,
             move |_| {
-                sender.input(AppMsg::ShowHideSidebar);
+                sender.input(AppMsg::ToggleSidebar);
             }
         ));
 
@@ -801,7 +801,7 @@ impl Component for AppModel {
             }
             AppMsg::DragEnter => self.set_is_drag(true),
             AppMsg::DragLeave => self.set_is_drag(false),
-            AppMsg::ShowHideSidebar => self.set_visible_sidebar(!self.visible_sidebar),
+            AppMsg::ToggleSidebar => self.set_visible_sidebar(!self.visible_sidebar),
             AppMsg::SetSidebarVisible(visible) => self.set_visible_sidebar(visible),
             AppMsg::ClearPlaylist => {
                 widgets.main_stack.set_visible_child_name("initial_view");
