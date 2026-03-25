@@ -20,7 +20,10 @@ use crate::backend::utils::{open_paths, read_json, write_json};
 use crate::drag_overlay::DragOverlayModel;
 use crate::lyrics_item::LyricsItem;
 use crate::menu::{MenuModel, MenuMsg};
-use crate::shortcuts_dialog::{ShortcutsAction, ShortcutsView, ShortcutsViewActionGroup};
+use crate::shortcuts::{
+    ChangeStackChildAction, ShortcutsAction, ShortcutsView, ShortcutsViewActionGroup,
+    ToggleSibarAction, UIActionGroup,
+};
 use crate::track_item::TrackItem;
 use crate::tracklist::{PlaylistModel, PlaylistMsg};
 
@@ -113,6 +116,7 @@ pub enum AppMsg {
     ScrollLyrics(i64),
     ToggleSearch,
     SetRepeatStage(RepeatStage),
+    ChangeStackChild,
 }
 
 #[derive(Debug)]
@@ -672,6 +676,7 @@ impl Component for AppModel {
 
         let mut application_shortcuts_group = RelmActionGroup::<ShortcutsViewActionGroup>::new();
 
+        // Register shortcuts for root
         let shortcuts = ShortcutsView::builder().launch(()).detach();
 
         let shortcuts_action = RelmAction::<ShortcutsAction>::new_stateless(glib::clone!(
@@ -684,6 +689,28 @@ impl Component for AppModel {
 
         application_shortcuts_group.add_action(shortcuts_action);
         application_shortcuts_group.register_for_widget(&root);
+
+        let mut application_ui_group = RelmActionGroup::<UIActionGroup>::new();
+
+        let shortcuts_action = RelmAction::<ChangeStackChildAction>::new_stateless(glib::clone!(
+            #[strong]
+            sender,
+            move |_| {
+                sender.input(AppMsg::ChangeStackChild);
+            }
+        ));
+
+        let toggle_sidebar_action = RelmAction::<ToggleSibarAction>::new_stateless(glib::clone!(
+            #[strong]
+            sender,
+            move |_| {
+                sender.input(AppMsg::ShowHideSidebar);
+            }
+        ));
+
+        application_ui_group.add_action(toggle_sidebar_action);
+        application_ui_group.add_action(shortcuts_action);
+        application_ui_group.register_for_widget(&root);
 
         glib::clone!(
             #[weak(rename_to=main_overlay)]
@@ -760,6 +787,13 @@ impl Component for AppModel {
             AppMsg::OpenRequest => self.open_dialog_folder.emit(OpenDialogMsg::Open),
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
             AppMsg::ShufflePlaylist => self.set_is_shuffle(!self.is_shuffle),
+            AppMsg::ChangeStackChild => {
+                if widgets.view_stack.visible_child_name().unwrap() == "Player" {
+                    widgets.view_stack.set_visible_child_name("Lyrics")
+                } else {
+                    widgets.view_stack.set_visible_child_name("Player")
+                }
+            }
             AppMsg::Stop => {
                 self.player_state.stop();
                 self.set_play_pause("media-playback-start-symbolic");

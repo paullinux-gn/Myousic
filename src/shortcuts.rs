@@ -1,8 +1,14 @@
 use relm4::actions::AccelsPlus;
 use relm4::{ComponentParts, SimpleComponent, adw};
 
+use crate::app::AppMsg;
+
 relm4::new_action_group!(pub ShortcutsViewActionGroup, "shortcuts_view_action_group");
 relm4::new_stateless_action!(pub ShortcutsAction, ShortcutsViewActionGroup, "shortcuts");
+
+relm4::new_action_group!(pub UIActionGroup, "ui_action_group");
+relm4::new_stateless_action!(pub ChangeStackChildAction, UIActionGroup, "change_stack_child");
+relm4::new_stateless_action!(pub ToggleSibarAction, UIActionGroup, "toggle_sidebar");
 
 pub struct ShortcutsView;
 
@@ -10,7 +16,7 @@ pub struct ShortcutsView;
 impl SimpleComponent for ShortcutsView {
     type Init = ();
     type Input = ();
-    type Output = ();
+    type Output = AppMsg;
 
     view! {
         #[name(dialog)]
@@ -22,6 +28,10 @@ impl SimpleComponent for ShortcutsView {
                 add = adw::ShortcutsItem::from_action("Reload library", "main_menu_action_group.reload_library"),
                 add = adw::ShortcutsItem::from_action("Quit", "main_menu_action_group.quit"),
             },
+            add = adw::ShortcutsSection::new(Some("UI")) {
+                add = adw::ShortcutsItem::from_action("Switch tabs on sidebar", "ui_action_group.change_stack_child"),
+                add = adw::ShortcutsItem::from_action("Toggle sidebar", "ui_action_group.toggle_sidebar"),
+            },
         },
     }
 
@@ -32,6 +42,8 @@ impl SimpleComponent for ShortcutsView {
     ) -> ComponentParts<Self> {
         let app = relm4::main_adw_application();
         app.set_accelerators_for_action::<ShortcutsAction>(&["<primary>question"]);
+        app.set_accelerators_for_action::<ChangeStackChildAction>(&["<primary>Tab"]);
+        app.set_accelerators_for_action::<ToggleSibarAction>(&["F9"]);
 
         let model = Self {};
 
