@@ -1,9 +1,8 @@
 use relm4::actions::AccelsPlus;
 use relm4::{ComponentParts, SimpleComponent, adw};
 
-use crate::menu::MainMenuActionGroup;
-
-relm4::new_stateless_action!(pub ShortcutsAction, MainMenuActionGroup, "shortcuts");
+relm4::new_action_group!(pub ShortcutsViewActionGroup, "shortcuts_view_action_group");
+relm4::new_stateless_action!(pub ShortcutsAction, ShortcutsViewActionGroup, "shortcuts");
 
 pub struct ShortcutsView;
 

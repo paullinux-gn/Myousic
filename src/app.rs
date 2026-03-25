@@ -19,8 +19,8 @@ use crate::backend::track_info::TrackInfo;
 use crate::backend::utils::{open_paths, read_json, write_json};
 use crate::drag_overlay::DragOverlayModel;
 use crate::lyrics_item::LyricsItem;
-use crate::menu::{MainMenuActionGroup, MenuModel, MenuMsg};
-use crate::shortcuts_dialog::{ShortcutsAction, ShortcutsView};
+use crate::menu::{MenuModel, MenuMsg};
+use crate::shortcuts_dialog::{ShortcutsAction, ShortcutsView, ShortcutsViewActionGroup};
 use crate::track_item::TrackItem;
 use crate::tracklist::{PlaylistModel, PlaylistMsg};
 
@@ -670,7 +670,7 @@ impl Component for AppModel {
         let toast_overlay = model.toaster.overlay_widget();
         let widgets = view_output!();
 
-        let mut application_action_group = RelmActionGroup::<MainMenuActionGroup>::new();
+        let mut application_shortcuts_group = RelmActionGroup::<ShortcutsViewActionGroup>::new();
 
         let shortcuts = ShortcutsView::builder().launch(()).detach();
 
@@ -682,8 +682,8 @@ impl Component for AppModel {
             }
         ));
 
-        application_action_group.add_action(shortcuts_action);
-        application_action_group.register_for_widget(&root);
+        application_shortcuts_group.add_action(shortcuts_action);
+        application_shortcuts_group.register_for_widget(&root);
 
         glib::clone!(
             #[weak(rename_to=main_overlay)]
