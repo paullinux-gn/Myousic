@@ -31,7 +31,7 @@ impl SimpleComponent for ShortcutsView {
         _sender: relm4::ComponentSender<Self>,
     ) -> ComponentParts<Self> {
         let app = relm4::main_adw_application();
-        app.set_accelerators_for_action::<ShortcutsAction>(&["<Ctrl>question"]);
+        app.set_accelerators_for_action::<ShortcutsAction>(&["<primary>question"]);
 
         let model = Self {};
 
