@@ -22,7 +22,7 @@ use crate::lyrics_item::LyricsItem;
 use crate::menu::{MenuModel, MenuMsg};
 use crate::shortcuts::{
     ChangeStackChildAction, ShortcutsAction, ShortcutsView, ShortcutsViewActionGroup,
-    ToggleSibarAction, UIActionGroup,
+    ToggleSidebarAction, UIActionGroup,
 };
 use crate::track_item::TrackItem;
 use crate::tracklist::{PlaylistModel, PlaylistMsg};
@@ -700,7 +700,7 @@ impl Component for AppModel {
             }
         ));
 
-        let toggle_sidebar_action = RelmAction::<ToggleSibarAction>::new_stateless(glib::clone!(
+        let toggle_sidebar_action = RelmAction::<ToggleSidebarAction>::new_stateless(glib::clone!(
             #[strong]
             sender,
             move |_| {

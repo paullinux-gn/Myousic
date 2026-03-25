@@ -8,7 +8,7 @@ relm4::new_stateless_action!(pub ShortcutsAction, ShortcutsViewActionGroup, "sho
 
 relm4::new_action_group!(pub UIActionGroup, "ui_action_group");
 relm4::new_stateless_action!(pub ChangeStackChildAction, UIActionGroup, "change_stack_child");
-relm4::new_stateless_action!(pub ToggleSibarAction, UIActionGroup, "toggle_sidebar");
+relm4::new_stateless_action!(pub ToggleSidebarAction, UIActionGroup, "toggle_sidebar");
 
 pub struct ShortcutsView;
 
@@ -43,7 +43,7 @@ impl SimpleComponent for ShortcutsView {
         let app = relm4::main_adw_application();
         app.set_accelerators_for_action::<ShortcutsAction>(&["<primary>question"]);
         app.set_accelerators_for_action::<ChangeStackChildAction>(&["<primary>Tab"]);
-        app.set_accelerators_for_action::<ToggleSibarAction>(&["F9"]);
+        app.set_accelerators_for_action::<ToggleSidebarAction>(&["F9"]);
 
         let model = Self {};
 
