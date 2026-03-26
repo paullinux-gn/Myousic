@@ -74,6 +74,19 @@
   </screenshots>
 
   <releases>
+  <release version="1.2.0" date="2026-03-26">
+    <url type="details">https://codeberg.org/M23Snezhok/Vinyl/releases/tag/v1.2.0</url>
+    <description>
+      <p>Shortcuts, search, GNOME 50 support and more!</p>
+        <ul>
+          <li>Added search functionality for tracks, albums, and artists</li>
+          <li>Changed volume scale orientation for better accessibility</li>
+          <li>Updated SDK to GNOME 50 and added the new Shortcuts Dialog</li>
+          <li>Added global keyboard shortcuts: Ctrl+Tab to switch between player and lyrics, F9 to toggle sidebar</li>
+          <li>Fixed incorrect seeking when using MPRIS</li>
+        </ul>
+    </description>
+  </release>
   <release version="1.1.0" date="2026-03-17">
     <url type="details">https://codeberg.org/M23Snezhok/Vinyl/releases/tag/v1.1.0</url>
     <description>
