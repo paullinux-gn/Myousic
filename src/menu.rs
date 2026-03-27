@@ -3,6 +3,7 @@ use relm4::actions::*;
 use relm4::prelude::*;
 
 use crate::app::AppMsg;
+use crate::shortcuts::ShortcutsAction;
 
 #[derive(Debug)]
 pub struct MenuModel {
@@ -38,7 +39,8 @@ impl SimpleComponent for MenuModel {
             "Clear" => ActionClearPlaylist,
             "Reload library" => ActionReloadLibrary,
             section! {
-                "About" => ActionAbout
+                "About" => ActionAbout,
+                "Keyboard Shortcuts" => ShortcutsAction
             },
             section! {
                 "Quit" => ActionQuit
