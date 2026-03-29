@@ -21,7 +21,7 @@ use crate::drag_overlay::DragOverlayModel;
 use crate::lyrics_item::LyricsItem;
 use crate::menu::{MenuModel, MenuMsg};
 use crate::shortcuts::{
-    ChangeStackChildAction, ShortcutsAction, ShortcutsView, ShortcutsViewActionGroup,
+    ChangeStackChildAction, FindAction, ShortcutsAction, ShortcutsView, ShortcutsViewActionGroup,
     ToggleSidebarAction, UIActionGroup,
 };
 use crate::track_item::TrackItem;
@@ -708,7 +708,16 @@ impl Component for AppModel {
             }
         ));
 
+        let find_action = RelmAction::<FindAction>::new_stateless(glib::clone!(
+            #[strong]
+            sender,
+            move |_| {
+                sender.input(AppMsg::ToggleSearch);
+            }
+        ));
+
         application_ui_group.add_action(toggle_sidebar_action);
+        application_ui_group.add_action(find_action);
         application_ui_group.add_action(shortcuts_action);
         application_ui_group.register_for_widget(&root);
 
