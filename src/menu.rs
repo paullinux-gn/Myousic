@@ -54,7 +54,7 @@ impl SimpleComponent for MenuModel {
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
         let app = relm4::main_application();
-        app.set_accelerators_for_action::<ActionOpenRequest>(&["<primary>F"]);
+        app.set_accelerators_for_action::<ActionOpenRequest>(&["<primary>A"]);
         app.set_accelerators_for_action::<ActionOpenSong>(&["<primary>S"]);
         app.set_accelerators_for_action::<ActionClearPlaylist>(&["<primary>L"]);
         app.set_accelerators_for_action::<ActionQuit>(&["<primary>Q"]);
