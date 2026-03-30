@@ -19,6 +19,7 @@ pub struct TrackInfo {
     disc_number: Option<u32>,
     track_number: Option<u32>,
     cover_uuid: Option<String>,
+    raw_lyrics: String,
     duration: u64,
 }
 impl TrackInfo {
@@ -40,6 +41,10 @@ impl TrackInfo {
 
     pub fn lyrics(&self) -> &Vec<(Option<f64>, String)> {
         &self.lyrics
+    }
+
+    pub fn raw_lyrics(&self) -> &str {
+        self.raw_lyrics.as_ref()
     }
 
     pub fn duration(&self) -> u64 {
@@ -83,6 +88,7 @@ impl TrackInfo {
                         .to_string_lossy()
                         .to_string(),
                     lyrics: vec![],
+                    raw_lyrics: String::new(),
                     duration: 0,
                     disc_number: None,
                     track_number: None,
@@ -138,8 +144,10 @@ impl TrackInfo {
         });
 
         let lyrics: Vec<(Option<f64>, String)>;
+        let mut return_raw_lyrics = String::new();
         if let Some(raw_lyrics) = raw_lyrics {
-            lyrics = Self::get_lyrics(raw_lyrics)
+            lyrics = Self::get_lyrics(raw_lyrics.to_string());
+            return_raw_lyrics = raw_lyrics;
         } else {
             lyrics = vec![]
         }
@@ -153,6 +161,7 @@ impl TrackInfo {
             artist,
             album: return_album,
             lyrics,
+            raw_lyrics: return_raw_lyrics,
             duration,
             disc_number,
             track_number,
