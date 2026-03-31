@@ -207,7 +207,6 @@ impl Component for AppModel {
                                     #[wrap(Some)]
                                     set_title_widget = &adw::ViewSwitcher {
                                         set_policy: adw::ViewSwitcherPolicy::Wide,
-                                        set_visible: true,
                                         set_stack: Some(&view_stack),
                                     },
                                     #[name(colapsed_button)]
