@@ -178,6 +178,10 @@ impl PlayerState {
         self.mpris.set_position(position as u64);
     }
 
+    pub fn set_mpris_position(&self, position: u64) {
+        self.mpris.set_position(position);
+    }
+
     fn make_uri(&mut self) -> Option<String> {
         let music_file = &self.playlist.get_track();
         if let Some(music_file) = music_file {

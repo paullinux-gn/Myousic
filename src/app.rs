@@ -997,6 +997,7 @@ impl Component for AppModel {
             AppMsg::UpdatePosition(position) => {
                 if self.player_state.is_playing() && !self.getting_position {
                     self.set_position(position as f64);
+                    self.player_state.set_mpris_position(position);
                     if !self.raw_lyrics.is_empty() {
                         sender.input(AppMsg::ScrollLyrics(position as i64))
                     }
