@@ -427,7 +427,7 @@ impl Component for AppModel {
                                             },
                                         }
                                     },
-                                    add_titled_with_icon[Some("Lyrics"), "Lyrics", "view-continuous-symbolic"] = &gtk::Overlay {
+                                    add_titled_with_icon[Some("Lyrics"), "Lyrics", "lyrics-symbolic"] = &gtk::Overlay {
                                         #[name(lyrics_stack)]
                                         gtk::Stack {
                                             set_transition_type: gtk::StackTransitionType::Crossfade,
@@ -567,7 +567,7 @@ impl Component for AppModel {
                     set_align: gtk::Align::Fill,
                     adw::StatusPage {
                         set_align: gtk::Align::Center,
-                        set_icon_name: Some("audio-x-generic-symbolic"),
+                        set_icon_name: Some("attachment-symbolic"),
                         set_margin_start: 12,
                         set_margin_end: 12,
                         set_title: "Drop song or folder here",

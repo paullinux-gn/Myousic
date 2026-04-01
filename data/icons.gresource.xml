@@ -3,4 +3,12 @@
     <gresource prefix="page/codeberg/M23Snezhok/Vinyl/icons">
         <file preprocess="xml-stripblanks" alias="Vinyl.svg">hicolor/scalable/apps/page.codeberg.M23Snezhok.Vinyl.svg</file>
     </gresource>
+
+    <gresource prefix="page/codeberg/M23Snezhok/Vinyl/icons/scalable/actions/">
+        <file preprocess="xml-stripblanks" alias="lyrics-symbolic.svg">hicolor/scalable/actions/lyrics-symbolic.svg</file>
+    </gresource>
+
+    <gresource prefix="page/codeberg/M23Snezhok/Vinyl/icons/scalable/actions/">
+        <file preprocess="xml-stripblanks" alias="attachment-symbolic.svg">hicolor/scalable/actions/attachment-symbolic.svg</file>
+    </gresource>
 </gresources>
