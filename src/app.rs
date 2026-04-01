@@ -884,9 +884,18 @@ impl Component for AppModel {
                     sender.input(AppMsg::UpdateUiSimpleTrack);
                     self.player_state.play_track();
                 } else {
-                    self.player_state.track_next(&self.repeat_stage);
+                    if self.player_state.current_track() == self.player_state.len() - 1
+                        && self.repeat_stage == RepeatStage::NotRepeat
+                    {
+                        self.player_state.set_current_track(0);
+                        self.player_state.stop_track();
+                        self.set_position(0.0);
+                        sender.input(AppMsg::UpdateUiInitialTrack);
+                    } else {
+                        self.player_state.track_next(&self.repeat_stage);
+                    }
                 }
-                self.player_state.seek_position(0.0)
+                self.player_state.seek_position(0.0);
             }
             AppMsg::TrackPrevious => {
                 self.player_state.track_previous(&self.repeat_stage);
