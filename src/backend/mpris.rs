@@ -238,8 +238,8 @@ fn setup_signals(sender: ComponentSender<AppModel>, mpris: &Player) {
     mpris.connect_set_shuffle(glib::clone!(
         #[strong]
         sender,
-        move |_, s| {
-            sender.input(AppMsg::SetShuffle(s))
+        move |_, is_shuffle| {
+            sender.input(AppMsg::SetShufflePlaylist(is_shuffle))
         }
     ));
 
