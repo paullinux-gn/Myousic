@@ -60,7 +60,7 @@ pub struct AppModel {
     getting_volume: bool,
     is_drag: bool,
     visible_sidebar: bool,
-    raw_lyrics: Vec<(Option<f64>, String)>,
+    current_lyrics: Vec<(Option<f64>, String)>,
 }
 
 #[derive(Debug, PartialEq, Clone, Copy)]
@@ -668,7 +668,7 @@ impl Component for AppModel {
             volume_icon: "audio-volume-high-symbolic",
             is_drag: false,
             visible_sidebar: true,
-            raw_lyrics: vec![],
+            current_lyrics: vec![],
         };
         let lyrics_view = &model.lyrics.view;
         let toast_overlay = model.toaster.overlay_widget();
@@ -941,7 +941,7 @@ impl Component for AppModel {
                     }
 
                     self.set_duration(track.duration() as f64);
-                    self.set_raw_lyrics(clone_lyrics);
+                    self.set_current_lyrics(clone_lyrics);
                 } else {
                     sender.input(AppMsg::AdwToastBuild("Error to update music box".into()))
                 }
@@ -1006,7 +1006,7 @@ impl Component for AppModel {
                 if self.player_state.is_playing() && !self.getting_position {
                     self.set_position(position as f64);
                     self.player_state.set_mpris_position(position);
-                    if !self.raw_lyrics.is_empty() {
+                    if !self.current_lyrics.is_empty() {
                         sender.input(AppMsg::ScrollLyrics(position as i64))
                     }
                 }
