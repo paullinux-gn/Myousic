@@ -32,6 +32,7 @@
   <url type="vcs-browser">https://codeberg.org/M23Snezhok/Vinyl</url>
   <url type="bugtracker">https://codeberg.org/M23Snezhok/Vinyl/issues</url>
   <url type="faq">https://codeberg.org/M23Snezhok/Vinyl#readme</url>
+  <url type="donation">https://www.patreon.com/M23Snezhok</url>
 
   <translation type="gettext">Vinyl</translation>
   <launchable type="desktop-id">page.codeberg.M23Snezhok.Vinyl.desktop</launchable>
@@ -53,27 +54,40 @@
 
   <screenshots>
     <screenshot type="default">
-      <image>https://codeberg.org/M23Snezhok/Vinyl/raw/tag/v1.1.0/images/preview1.png</image>
+      <image>https://codeberg.org/M23Snezhok/Vinyl/raw/tag/v1.2.1/images/preview1.png</image>
       <caption>Vinyl playing Why Are Sundays So Depressing</caption>
     </screenshot>
 
     <screenshot>
-      <image>https://codeberg.org/M23Snezhok/Vinyl/raw/tag/v1.1.0/images/preview2.png</image>
+      <image>https://codeberg.org/M23Snezhok/Vinyl/raw/tag/v1.2.1/images/preview2.png</image>
       <caption>Vinyl shows lyrics for the currently playing track</caption>
     </screenshot>
 
     <screenshot>
-      <image>https://codeberg.org/M23Snezhok/Vinyl/raw/tag/v1.1.0/images/preview3.png</image>
+      <image>https://codeberg.org/M23Snezhok/Vinyl/raw/tag/v1.2.1/images/preview3.png</image>
       <caption>Resizable window Vinyl</caption>
     </screenshot>
 
     <screenshot>
-      <image>https://codeberg.org/M23Snezhok/Vinyl/raw/tag/v1.1.0/images/preview4.png</image>
+      <image>https://codeberg.org/M23Snezhok/Vinyl/raw/tag/v1.2.1/images/preview4.png</image>
       <caption>Resizable window Vinyl with lyrics</caption>
     </screenshot>
   </screenshots>
 
   <releases>
+  <release version="1.2.1" date="2026-04-01">
+    <url type="details">https://codeberg.org/M23Snezhok/Vinyl/releases/tag/v1.2.1</url>
+    <description>
+      <p>Little fix MPRIS, More suitable icons</p>
+        <ul>
+          <li>Fixed a bug where seeking to a position via MPRIS did not work</li>
+          <li>Added ability to toggle shuffle from MPRIS</li>
+          <li>Added ability to change loop stages from MPRIS</li>
+          <li>Changed the lyrics icon</li>
+          <li>Changed the icon on the drop overlay</li>
+        </ul>
+    </description>
+  </release>
   <release version="1.2.0" date="2026-03-26">
     <url type="details">https://codeberg.org/M23Snezhok/Vinyl/releases/tag/v1.2.0</url>
     <description>
