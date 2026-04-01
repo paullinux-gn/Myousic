@@ -78,8 +78,9 @@
   <release version="1.2.1" date="2026-04-01">
     <url type="details">https://codeberg.org/M23Snezhok/Vinyl/releases/tag/v1.2.1</url>
     <description>
-      <p>Little fix MPRIS, More suitable icons</p>
+      <p>Little fix MPRIS, More suitable icons and more!</p>
         <ul>
+          <li>Improve search, added search by lyrics</li>
           <li>Fixed a bug where seeking to a position via MPRIS did not work</li>
           <li>Added ability to toggle shuffle from MPRIS</li>
           <li>Added ability to change loop stages from MPRIS</li>
