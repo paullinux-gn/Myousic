@@ -167,6 +167,20 @@ impl MprisController {
             }
         ));
     }
+
+    pub fn set_mpris_shuffle(&self, is_shuffle: bool) {
+        glib::spawn_future_local(glib::clone!(
+            #[weak(rename_to = mpris)]
+            self.mpris,
+            async move {
+                if let Some(mpris) = mpris.get()
+                    && let Err(err) = mpris.set_shuffle(is_shuffle).await
+                {
+                    error!("Unable to set MPRIS shuffle status: {err:?}");
+                }
+            }
+        ));
+    }
 }
 
 fn setup_signals(sender: ComponentSender<AppModel>, mpris: &Player) {
@@ -224,8 +238,8 @@ fn setup_signals(sender: ComponentSender<AppModel>, mpris: &Player) {
     mpris.connect_set_shuffle(glib::clone!(
         #[strong]
         sender,
-        move |_, _| {
-            sender.input(AppMsg::ShufflePlaylist)
+        move |_, s| {
+            sender.input(AppMsg::SetShuffle(s))
         }
     ));
 

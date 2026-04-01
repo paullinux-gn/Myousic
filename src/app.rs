@@ -105,6 +105,7 @@ pub enum AppMsg {
     AdwToastBuild(GString),
     AdwToastTrackBuild(GString),
     ShufflePlaylist,
+    SetShuffle(bool),
     RestorePlaylist,
     AddFilesToPlaylist(Vec<Arc<TrackInfo>>),
     Progress(f64),
@@ -794,7 +795,14 @@ impl Component for AppModel {
             AppMsg::ToggleSearch => self.playlist.emit(PlaylistMsg::ToggleSearch),
             AppMsg::OpenRequest => self.open_dialog_folder.emit(OpenDialogMsg::Open),
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
-            AppMsg::ShufflePlaylist => self.set_is_shuffle(!self.is_shuffle),
+            AppMsg::ShufflePlaylist => {
+                let shuffle = !self.is_shuffle;
+                sender.input(AppMsg::SetShuffle(shuffle));
+            }
+            AppMsg::SetShuffle(is_shuffle) => {
+                self.set_is_shuffle(is_shuffle);
+                self.player_state.set_mpris_shuffle(is_shuffle);
+            }
             AppMsg::ChangeStackChild => {
                 if widgets.view_stack.visible_child_name().unwrap() == "Player" {
                     widgets.view_stack.set_visible_child_name("Lyrics")

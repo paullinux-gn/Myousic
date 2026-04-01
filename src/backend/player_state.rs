@@ -186,6 +186,10 @@ impl PlayerState {
         self.mpris.set_mpris_repeat_stage(stage);
     }
 
+    pub fn set_mpris_shuffle(&self, is_shuffle: bool) {
+        self.mpris.set_mpris_shuffle(is_shuffle);
+    }
+
     fn make_uri(&mut self) -> Option<String> {
         let music_file = &self.playlist.get_track();
         if let Some(music_file) = music_file {
