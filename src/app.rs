@@ -63,7 +63,7 @@ pub struct AppModel {
     raw_lyrics: Vec<(Option<f64>, String)>,
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Clone, Copy)]
 pub enum RepeatStage {
     RepeatTrack,
     RepeatPlaylist,
@@ -1076,6 +1076,7 @@ impl Component for AppModel {
                 }
             },
             AppMsg::SetRepeatStage(stage) => {
+                self.player_state.set_mpris_repeat_stage(stage);
                 self.set_repeat_stage(stage);
                 self.set_repeat_icon(match self.repeat_stage {
                     RepeatStage::RepeatTrack => "media-playlist-repeat-song-symbolic",

@@ -148,6 +148,25 @@ impl MprisController {
             }
         ));
     }
+
+    pub fn set_mpris_repeat_stage(&self, stage: RepeatStage) {
+        glib::spawn_future_local(glib::clone!(
+            #[weak(rename_to = mpris)]
+            self.mpris,
+            async move {
+                let stage = match stage {
+                    RepeatStage::NotRepeat => LoopStatus::None,
+                    RepeatStage::RepeatTrack => LoopStatus::Track,
+                    RepeatStage::RepeatPlaylist => LoopStatus::Playlist,
+                };
+                if let Some(mpris) = mpris.get()
+                    && let Err(err) = mpris.set_loop_status(stage).await
+                {
+                    error!("Unable to set MPRIS loop status: {err:?}");
+                }
+            }
+        ));
+    }
 }
 
 fn setup_signals(sender: ComponentSender<AppModel>, mpris: &Player) {

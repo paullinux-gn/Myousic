@@ -182,6 +182,10 @@ impl PlayerState {
         self.mpris.set_position(position);
     }
 
+    pub fn set_mpris_repeat_stage(&self, stage: RepeatStage) {
+        self.mpris.set_mpris_repeat_stage(stage);
+    }
+
     fn make_uri(&mut self) -> Option<String> {
         let music_file = &self.playlist.get_track();
         if let Some(music_file) = music_file {
