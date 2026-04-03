@@ -1,5 +1,5 @@
 [package]
-name = "Vinyl"
+name = "vinyl-player"
 version = "1.2.1"
 authors = ["Mikhail Kostin <m23snezhok@protonmail.com>"]
 edition = "2024"
