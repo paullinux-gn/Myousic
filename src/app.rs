@@ -17,7 +17,9 @@ use crate::backend::player_state::PlayerState;
 use crate::backend::track_info::TrackInfo;
 use crate::backend::utils::{open_paths, read_json, write_json};
 use crate::drag_overlay::DragOverlayModel;
-use crate::init::{init_controllers, init_dialogs, register_shortcuts};
+use crate::init::{
+    init_controllers, init_dialogs, register_shortcuts, ui_signals_handler,
+};
 use crate::lyrics_item::LyricsItem;
 use crate::menu::{MenuModel, MenuMsg};
 use crate::track_item::TrackItem;
@@ -648,27 +650,9 @@ impl Component for AppModel {
             sender,
             #[weak(rename_to=split_view)]
             widgets.split_view,
-            move || {
-                split_view.connect_show_sidebar_notify({
-                    move |sv| {
-                        sender.input(AppMsg::SetSidebarVisible(sv.shows_sidebar()));
-                    }
-                });
-            }
-        )();
-
-        glib::clone!(
-            #[weak(rename_to=button)]
+            #[weak(rename_to=collapsed_button)]
             widgets.colapsed_button,
-            #[weak(rename_to=split_view)]
-            widgets.split_view,
-            move || {
-                split_view.connect_collapsed_notify({
-                    move |sv| {
-                        button.set_visible(sv.is_collapsed());
-                    }
-                });
-            }
+            move || ui_signals_handler(sender, split_view, collapsed_button)
         )();
 
         // App handles track/folder from file manager or from args
@@ -680,7 +664,7 @@ impl Component for AppModel {
             }
         )();
 
-        gtk::glib::idle_add_local_once({
+        glib::idle_add_local_once({
             move || {
                 if let Some(path) = crate::OPEN_FILE.lock().unwrap().take() {
                     sender.input(AppMsg::OpenResponse(path, true));

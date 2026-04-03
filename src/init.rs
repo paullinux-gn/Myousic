@@ -135,3 +135,37 @@ pub fn init_controllers(
 
     (playlist, drag_overlay, menu)
 }
+
+pub fn ui_signals_handler(
+    sender: ComponentSender<AppModel>,
+    split_view: adw::OverlaySplitView,
+    colapsed_button: gtk::Button,
+) {
+    glib::clone!(
+        #[strong]
+        sender,
+        #[weak(rename_to=split_view)]
+        split_view,
+        move || {
+            split_view.connect_show_sidebar_notify({
+                move |sv| {
+                    sender.input(AppMsg::SetSidebarVisible(sv.shows_sidebar()));
+                }
+            });
+        }
+    )();
+
+    glib::clone!(
+        #[weak]
+        colapsed_button,
+        #[weak]
+        split_view,
+        move || {
+            split_view.connect_collapsed_notify({
+                move |sv| {
+                    colapsed_button.set_visible(sv.is_collapsed());
+                }
+            });
+        }
+    )();
+}
