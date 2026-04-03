@@ -3,7 +3,6 @@ use gtk::prelude::WidgetExt;
 use gtk::{ListScrollFlags, prelude::*};
 use rand::prelude::*;
 use relm4::abstractions::Toaster;
-use relm4::actions::{RelmAction, RelmActionGroup};
 use relm4::adw::prelude::*;
 use relm4::prelude::*;
 use relm4::typed_view::list::TypedListView;
@@ -18,12 +17,9 @@ use crate::backend::player_state::PlayerState;
 use crate::backend::track_info::TrackInfo;
 use crate::backend::utils::{open_paths, read_json, write_json};
 use crate::drag_overlay::DragOverlayModel;
+use crate::init::{init_controllers, init_dialogs, register_shortcuts};
 use crate::lyrics_item::LyricsItem;
 use crate::menu::{MenuModel, MenuMsg};
-use crate::shortcuts::{
-    ChangeStackChildAction, FindAction, ShortcutsAction, ShortcutsView, ShortcutsViewActionGroup,
-    ToggleSidebarAction, UIActionGroup,
-};
 use crate::track_item::TrackItem;
 use crate::tracklist::{PlaylistModel, PlaylistMsg};
 
@@ -587,39 +583,7 @@ impl Component for AppModel {
     ) -> ComponentParts<Self> {
         let lyrics: TypedListView<LyricsItem, gtk::NoSelection> = TypedListView::new();
 
-        let open_dialog_folder = OpenDialogMulti::builder()
-            .transient_for_native(&root)
-            .launch(OpenDialogSettings {
-                folder_mode: true,
-                ..Default::default()
-            })
-            .forward(sender.input_sender(), |response| match response {
-                OpenDialogResponse::Accept(paths) => AppMsg::OpenResponse(paths, true),
-                OpenDialogResponse::Cancel => AppMsg::Ignore,
-            });
-
-        let open_dialog_song = {
-            let audio_filter = gtk::FileFilter::new();
-            audio_filter.set_name(Some("Audio Files"));
-
-            ["audio/*"]
-                .into_iter()
-                .for_each(|mime| audio_filter.add_mime_type(mime));
-
-            OpenDialogMulti::builder()
-                .transient_for_native(&root)
-                .launch(OpenDialogSettings {
-                    filters: vec![audio_filter],
-                    ..Default::default()
-                })
-                .forward(sender.input_sender(), |response| match response {
-                    OpenDialogResponse::Accept(paths) => AppMsg::OpenResponse(paths, true),
-                    OpenDialogResponse::Cancel => AppMsg::Ignore,
-                })
-        };
-
-        open_dialog_song.widget().set_title("Select song");
-        open_dialog_folder.widget().set_title("Select folder");
+        let (open_dialog_folder, open_dialog_song) = init_dialogs(&root, &sender);
 
         let player_state = glib::clone!(
             #[strong]
@@ -627,22 +591,12 @@ impl Component for AppModel {
             move || PlayerState::new(Vec::new(), sender)
         )();
 
-        let playlist = PlaylistModel::builder()
-            .launch(())
-            .forward(sender.input_sender(), |msg| msg);
-
-        let drag_overlay = DragOverlayModel::builder()
-            .launch(())
-            .forward(sender.input_sender(), |msg| msg);
-
-        let menu = glib::clone!(
+        let (playlist, drag_overlay, menu) = glib::clone!(
+            #[strong]
+            root,
             #[strong]
             sender,
-            #[strong(rename_to=main_window)]
-            root,
-            move || MenuModel::builder()
-                .launch(main_window)
-                .forward(sender.input_sender(), |msg| msg)
+            move || init_controllers(root, sender)
         )();
 
         let model = AppModel {
@@ -674,52 +628,7 @@ impl Component for AppModel {
         let toast_overlay = model.toaster.overlay_widget();
         let widgets = view_output!();
 
-        let mut application_shortcuts_group = RelmActionGroup::<ShortcutsViewActionGroup>::new();
-
-        // Register shortcuts for root
-        let shortcuts = ShortcutsView::builder().launch(()).detach();
-
-        let shortcuts_action = RelmAction::<ShortcutsAction>::new_stateless(glib::clone!(
-            #[weak]
-            root,
-            move |_| {
-                shortcuts.widgets().dialog.present(Some(&root));
-            }
-        ));
-
-        application_shortcuts_group.add_action(shortcuts_action);
-        application_shortcuts_group.register_for_widget(&root);
-
-        let mut application_ui_group = RelmActionGroup::<UIActionGroup>::new();
-
-        let shortcuts_action = RelmAction::<ChangeStackChildAction>::new_stateless(glib::clone!(
-            #[strong]
-            sender,
-            move |_| {
-                sender.input(AppMsg::ChangeStackChild);
-            }
-        ));
-
-        let toggle_sidebar_action = RelmAction::<ToggleSidebarAction>::new_stateless(glib::clone!(
-            #[strong]
-            sender,
-            move |_| {
-                sender.input(AppMsg::ToggleSidebar);
-            }
-        ));
-
-        let find_action = RelmAction::<FindAction>::new_stateless(glib::clone!(
-            #[strong]
-            sender,
-            move |_| {
-                sender.input(AppMsg::ToggleSearch);
-            }
-        ));
-
-        application_ui_group.add_action(toggle_sidebar_action);
-        application_ui_group.add_action(find_action);
-        application_ui_group.add_action(shortcuts_action);
-        application_ui_group.register_for_widget(&root);
+        register_shortcuts(&root, &sender);
 
         glib::clone!(
             #[weak(rename_to=main_overlay)]

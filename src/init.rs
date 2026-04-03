@@ -1,0 +1,137 @@
+use gtk::{glib, prelude::*};
+use relm4::ComponentSender;
+use relm4::actions::{RelmAction, RelmActionGroup};
+use relm4::adw::prelude::AdwDialogExt;
+use relm4::prelude::*;
+use relm4_components::open_dialog::*;
+
+use crate::app::{AppModel, AppMsg};
+use crate::drag_overlay::DragOverlayModel;
+use crate::menu::MenuModel;
+use crate::shortcuts::{
+    ChangeStackChildAction, FindAction, ShortcutsAction, ShortcutsView, ShortcutsViewActionGroup,
+    ToggleSidebarAction, UIActionGroup,
+};
+use crate::tracklist::PlaylistModel;
+
+pub fn init_dialogs(
+    root: &adw::ApplicationWindow,
+    sender: &ComponentSender<AppModel>,
+) -> (
+    Controller<OpenDialogInner<MultiSelection>>,
+    Controller<OpenDialogInner<MultiSelection>>,
+) {
+    let open_dialog_folder = OpenDialogMulti::builder()
+        .transient_for_native(&root)
+        .launch(OpenDialogSettings {
+            folder_mode: true,
+            ..Default::default()
+        })
+        .forward(sender.input_sender(), |response| match response {
+            OpenDialogResponse::Accept(paths) => AppMsg::OpenResponse(paths, true),
+            OpenDialogResponse::Cancel => AppMsg::Ignore,
+        });
+
+    let open_dialog_song = {
+        let audio_filter = gtk::FileFilter::new();
+        audio_filter.set_name(Some("Audio Files"));
+
+        ["audio/*"]
+            .into_iter()
+            .for_each(|mime| audio_filter.add_mime_type(mime));
+
+        OpenDialogMulti::builder()
+            .transient_for_native(&root)
+            .launch(OpenDialogSettings {
+                filters: vec![audio_filter],
+                ..Default::default()
+            })
+            .forward(sender.input_sender(), |response| match response {
+                OpenDialogResponse::Accept(paths) => AppMsg::OpenResponse(paths, true),
+                OpenDialogResponse::Cancel => AppMsg::Ignore,
+            })
+    };
+
+    open_dialog_song.widget().set_title("Select song");
+    open_dialog_folder.widget().set_title("Select folder");
+
+    (open_dialog_folder, open_dialog_song)
+}
+
+pub fn register_shortcuts(root: &adw::ApplicationWindow, sender: &ComponentSender<AppModel>) {
+    let mut application_shortcuts_group = RelmActionGroup::<ShortcutsViewActionGroup>::new();
+
+    // Register shortcuts for root
+    let shortcuts = ShortcutsView::builder().launch(()).detach();
+
+    let shortcuts_action = RelmAction::<ShortcutsAction>::new_stateless(glib::clone!(
+        #[weak]
+        root,
+        move |_| {
+            shortcuts.widgets().dialog.present(Some(&root));
+        }
+    ));
+
+    application_shortcuts_group.add_action(shortcuts_action);
+    application_shortcuts_group.register_for_widget(&root);
+
+    let mut application_ui_group = RelmActionGroup::<UIActionGroup>::new();
+
+    let shortcuts_action = RelmAction::<ChangeStackChildAction>::new_stateless(glib::clone!(
+        #[strong]
+        sender,
+        move |_| {
+            sender.input(AppMsg::ChangeStackChild);
+        }
+    ));
+
+    let toggle_sidebar_action = RelmAction::<ToggleSidebarAction>::new_stateless(glib::clone!(
+        #[strong]
+        sender,
+        move |_| {
+            sender.input(AppMsg::ToggleSidebar);
+        }
+    ));
+
+    let find_action = RelmAction::<FindAction>::new_stateless(glib::clone!(
+        #[strong]
+        sender,
+        move |_| {
+            sender.input(AppMsg::ToggleSearch);
+        }
+    ));
+
+    application_ui_group.add_action(toggle_sidebar_action);
+    application_ui_group.add_action(find_action);
+    application_ui_group.add_action(shortcuts_action);
+    application_ui_group.register_for_widget(&root);
+}
+
+pub fn init_controllers(
+    root: adw::ApplicationWindow,
+    sender: ComponentSender<AppModel>,
+) -> (
+    Controller<PlaylistModel>,
+    Controller<DragOverlayModel>,
+    Controller<MenuModel>,
+) {
+    let playlist = PlaylistModel::builder()
+        .launch(())
+        .forward(sender.input_sender(), |msg| msg);
+
+    let drag_overlay = DragOverlayModel::builder()
+        .launch(())
+        .forward(sender.input_sender(), |msg| msg);
+
+    let menu = glib::clone!(
+        #[strong]
+        sender,
+        #[strong(rename_to=main_window)]
+        root,
+        move || MenuModel::builder()
+            .launch(main_window)
+            .forward(sender.input_sender(), |msg| msg)
+    )();
+
+    (playlist, drag_overlay, menu)
+}

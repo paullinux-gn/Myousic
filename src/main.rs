@@ -2,6 +2,7 @@ mod about;
 mod app;
 mod backend;
 mod drag_overlay;
+mod init;
 mod lyrics_item;
 mod menu;
 mod shortcuts;
