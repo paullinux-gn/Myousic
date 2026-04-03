@@ -22,7 +22,7 @@ pub fn init_dialogs(
     Controller<OpenDialogInner<MultiSelection>>,
 ) {
     let open_dialog_folder = OpenDialogMulti::builder()
-        .transient_for_native(&root)
+        .transient_for_native(root)
         .launch(OpenDialogSettings {
             folder_mode: true,
             ..Default::default()
@@ -41,7 +41,7 @@ pub fn init_dialogs(
             .for_each(|mime| audio_filter.add_mime_type(mime));
 
         OpenDialogMulti::builder()
-            .transient_for_native(&root)
+            .transient_for_native(root)
             .launch(OpenDialogSettings {
                 filters: vec![audio_filter],
                 ..Default::default()
@@ -73,7 +73,7 @@ pub fn register_shortcuts(root: &adw::ApplicationWindow, sender: &ComponentSende
     ));
 
     application_shortcuts_group.add_action(shortcuts_action);
-    application_shortcuts_group.register_for_widget(&root);
+    application_shortcuts_group.register_for_widget(root);
 
     let mut application_ui_group = RelmActionGroup::<UIActionGroup>::new();
 
@@ -104,7 +104,7 @@ pub fn register_shortcuts(root: &adw::ApplicationWindow, sender: &ComponentSende
     application_ui_group.add_action(toggle_sidebar_action);
     application_ui_group.add_action(find_action);
     application_ui_group.add_action(shortcuts_action);
-    application_ui_group.register_for_widget(&root);
+    application_ui_group.register_for_widget(root);
 }
 
 pub fn init_controllers(
