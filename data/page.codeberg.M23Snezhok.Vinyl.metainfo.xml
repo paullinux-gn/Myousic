@@ -75,6 +75,16 @@
   </screenshots>
 
   <releases>
+  <release version="1.2.2" date="2026-04-03">
+    <url type="details">https://codeberg.org/M23Snezhok/Vinyl/releases/tag/v1.2.2</url>
+    <description>
+      <p>HOTFIX</p>
+        <ul>
+          <li>Fixed "Next Track" behavior when repeat mode is disabled</li>
+          <li>Changed binary application name</li>
+        </ul>
+    </description>
+  </release>
   <release version="1.2.1" date="2026-04-01">
     <url type="details">https://codeberg.org/M23Snezhok/Vinyl/releases/tag/v1.2.1</url>
     <description>
