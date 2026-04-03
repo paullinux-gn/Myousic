@@ -18,7 +18,7 @@ use crate::backend::track_info::TrackInfo;
 use crate::backend::utils::{open_paths, read_json, write_json};
 use crate::drag_overlay::DragOverlayModel;
 use crate::init::{
-    init_controllers, init_dialogs, register_shortcuts, ui_signals_handler,
+    init_controllers, init_dialogs, register_shortcuts, signals_from_enviroment, ui_signals_handler,
 };
 use crate::lyrics_item::LyricsItem;
 use crate::menu::{MenuModel, MenuMsg};
@@ -655,22 +655,11 @@ impl Component for AppModel {
             move || ui_signals_handler(sender, split_view, collapsed_button)
         )();
 
-        // App handles track/folder from file manager or from args
         glib::clone!(
             #[strong]
             sender,
-            move || {
-                let _ = crate::APP_SENDER.set(sender);
-            }
+            move || signals_from_enviroment(sender)
         )();
-
-        glib::idle_add_local_once({
-            move || {
-                if let Some(path) = crate::OPEN_FILE.lock().unwrap().take() {
-                    sender.input(AppMsg::OpenResponse(path, true));
-                }
-            }
-        });
 
         ComponentParts { model, widgets }
     }

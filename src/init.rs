@@ -169,3 +169,22 @@ pub fn ui_signals_handler(
         }
     )();
 }
+
+pub fn signals_from_enviroment(sender: ComponentSender<AppModel>) {
+    // App handles track/folder from file manager or from args
+    glib::clone!(
+        #[strong]
+        sender,
+        move || {
+            let _ = crate::APP_SENDER.set(sender);
+        }
+    )();
+
+    glib::idle_add_local_once({
+        move || {
+            if let Some(path) = crate::OPEN_FILE.lock().unwrap().take() {
+                sender.input(AppMsg::OpenResponse(path, true));
+            }
+        }
+    });
+}
