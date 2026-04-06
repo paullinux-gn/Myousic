@@ -34,7 +34,9 @@ fn main() {
     gtk_app.connect_open(|app, files, _hint| {
         let mut paths: Vec<PathBuf> = vec![];
         for file in files {
-            if let Some(path) = file.path() {
+            if let Some(path) = file.path()
+                && path.exists()
+            {
                 paths.push(path);
             }
         }

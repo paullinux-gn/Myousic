@@ -1040,7 +1040,11 @@ impl Component for AppModel {
                 let mut items_front = vec![];
                 let len = self.player_state.len();
                 let start_position = len - items_backend.len();
-
+                if items_backend.is_empty() {
+                    return sender.input(AppMsg::AdwToastBuild(
+                        "There are no tracks available".into(),
+                    ));
+                }
                 for (i, item) in items_backend.iter().enumerate() {
                     let position = start_position + i;
                     let track_item = glib::clone!(
