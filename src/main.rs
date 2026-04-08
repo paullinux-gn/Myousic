@@ -80,6 +80,12 @@ fn set_global_css() {
         margin: 6px;
     }
 
+    .floating-player {
+        background-color: alpha(@window_bg_color, 1.0);
+        border-radius: 16px 16px 0 0;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    }
+
     .song-details {
         padding-top: 4px;
         padding-bottom: 4px;
