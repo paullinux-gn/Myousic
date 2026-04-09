@@ -96,16 +96,16 @@ impl Component for PlaylistModel {
                         set_valign: gtk::Align::End,
                         set_halign: gtk::Align::Fill,
                         set_maximum_size: 700,
-                        add_controller = gtk::GestureClick {
-                            connect_released[sender] => move |_, _, _, _| {
-                                sender.output(AppMsg::ToggleSidebar).unwrap()
-                            }
-                        },
                         gtk::Revealer {
                             #[watch]
                             set_reveal_child: model.miniplayer_visible,
                             set_transition_type: gtk::RevealerTransitionType::SlideUp,
                             adw::ActionRow {
+                                add_controller = gtk::GestureClick {
+                                    connect_released[sender] => move |_, _, _, _| {
+                                        sender.output(AppMsg::ToggleSidebar).unwrap()
+                                    }
+                                },
                                 add_css_class: "floating-player",
                                 add_prefix = &gtk::Box {
                                     set_orientation: gtk::Orientation::Horizontal,
