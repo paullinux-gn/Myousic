@@ -699,8 +699,15 @@ impl Component for AppModel {
             }
             AppMsg::DragEnter => self.set_is_drag(true),
             AppMsg::DragLeave => self.set_is_drag(false),
-            AppMsg::ToggleSidebar => self.set_visible_sidebar(!self.visible_sidebar),
-            AppMsg::SetSidebarVisible(visible) => self.set_visible_sidebar(visible),
+            AppMsg::ToggleSidebar => {
+                self.set_visible_sidebar(!self.visible_sidebar);
+                self.playlist.emit(PlaylistMsg::ToggleMiniPlayer);
+            }
+            AppMsg::SetSidebarVisible(visible) => {
+                self.set_visible_sidebar(visible);
+                self.playlist
+                    .emit(PlaylistMsg::SetMiniPlayerVisibile(!visible));
+            }
             AppMsg::ClearPlaylist => {
                 widgets.main_stack.set_visible_child_name("initial_view");
                 sender.input(AppMsg::Clear);
@@ -737,10 +744,12 @@ impl Component for AppModel {
             AppMsg::Play => {
                 self.player_state.play();
                 self.set_play_pause("media-playback-pause-symbolic");
+                self.playlist.emit(PlaylistMsg::Play);
             }
             AppMsg::Pause => {
                 self.player_state.pause();
                 self.set_play_pause("media-playback-start-symbolic");
+                self.playlist.emit(PlaylistMsg::Pause);
             }
             AppMsg::Quit => {
                 let gtk_app = relm4::main_application();
@@ -820,13 +829,28 @@ impl Component for AppModel {
                         if let Some(texture) = cache.get_texture(uuid) {
                             widgets.cover.set_paintable(Some(&texture));
                             widgets.mini_cover.set_paintable(Some(&texture));
+                            self.playlist.emit(PlaylistMsg::UpdateMiniPlayer(
+                                track.title().to_string(),
+                                track.artist().to_string(),
+                                Some(texture),
+                            ));
                         } else {
                             widgets.cover.set_icon_name(Some("Vinyl"));
                             widgets.mini_cover.set_icon_name(Some("Vinyl"));
+                            self.playlist.emit(PlaylistMsg::UpdateMiniPlayer(
+                                track.title().to_string(),
+                                track.artist().to_string(),
+                                None,
+                            ));
                         }
                     } else {
                         widgets.cover.set_icon_name(Some("Vinyl"));
                         widgets.mini_cover.set_icon_name(Some("Vinyl"));
+                        self.playlist.emit(PlaylistMsg::UpdateMiniPlayer(
+                            track.title().to_string(),
+                            track.artist().to_string(),
+                            None,
+                        ));
                     }
 
                     self.set_duration(track.duration() as f64);
@@ -838,11 +862,13 @@ impl Component for AppModel {
             AppMsg::UpdateUiInitialTrack => {
                 sender.input(AppMsg::UpdateMusicBox);
                 self.set_play_pause("media-playback-start-symbolic");
+                self.playlist.emit(PlaylistMsg::Pause);
             }
             AppMsg::UpdateUiSimpleTrack => {
                 sender.input(AppMsg::UpdateMusicBox);
                 self.set_position(0.0);
                 self.set_play_pause("media-playback-pause-symbolic");
+                self.playlist.emit(PlaylistMsg::Play);
             }
             AppMsg::AdwToastBuild(message) => {
                 let toast = adw::Toast::builder().title(message).timeout(2).build();
