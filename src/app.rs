@@ -699,8 +699,14 @@ impl Component for AppModel {
             }
             AppMsg::DragEnter => self.set_is_drag(true),
             AppMsg::DragLeave => self.set_is_drag(false),
-            AppMsg::ToggleSidebar => self.set_visible_sidebar(!self.visible_sidebar),
-            AppMsg::SetSidebarVisible(visible) => self.set_visible_sidebar(visible),
+            AppMsg::ToggleSidebar => {
+                self.set_visible_sidebar(!self.visible_sidebar);
+                self.playlist.emit(PlaylistMsg::ToggleMiniPlayer);
+            }
+            AppMsg::SetSidebarVisible(visible) => {
+                self.set_visible_sidebar(visible);
+                self.playlist.emit(PlaylistMsg::SetMiniPlayerVisibile(!visible));   
+            }
             AppMsg::ClearPlaylist => {
                 widgets.main_stack.set_visible_child_name("initial_view");
                 sender.input(AppMsg::Clear);

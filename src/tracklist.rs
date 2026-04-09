@@ -29,6 +29,8 @@ pub enum PlaylistMsg {
     SearchChanged(String),
     ToggleSearch,
     UpdateMiniPlayer(String, String, Option<Texture>),
+    ToggleMiniPlayer,
+    SetMiniPlayerVisibile(bool),
     Play,
     Pause,
 }
@@ -94,7 +96,8 @@ impl Component for PlaylistModel {
                         set_halign: gtk::Align::Fill,
                         set_maximum_size: 700,
                         gtk::Revealer {
-                            set_reveal_child: true,
+                            #[watch]
+                            set_reveal_child: model.miniplayer_visible,
                             set_transition_type: gtk::RevealerTransitionType::SlideUp,
                             adw::ActionRow {
                                 add_css_class: "floating-player",
@@ -261,6 +264,12 @@ impl Component for PlaylistModel {
             }
             PlaylistMsg::ToggleSearch => {
                 self.set_visible_search(!self.visible_search);
+            }
+            PlaylistMsg::ToggleMiniPlayer => {
+                self.set_miniplayer_visible(!self.miniplayer_visible);
+            }
+            PlaylistMsg::SetMiniPlayerVisibile(visible) => {
+                self.set_miniplayer_visible(visible);
             }
             PlaylistMsg::UpdateMiniPlayer(title, artist, texture) => {
                 widgets.artist.set_label(&artist);
