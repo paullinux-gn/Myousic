@@ -96,6 +96,11 @@ impl Component for PlaylistModel {
                         set_valign: gtk::Align::End,
                         set_halign: gtk::Align::Fill,
                         set_maximum_size: 700,
+                        add_controller = gtk::GestureClick {
+                            connect_released[sender] => move |_, _, _, _| {
+                                sender.output(AppMsg::ToggleSidebar).unwrap()
+                            }
+                        },
                         gtk::Revealer {
                             #[watch]
                             set_reveal_child: model.miniplayer_visible,
