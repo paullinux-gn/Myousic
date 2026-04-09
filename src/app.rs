@@ -705,7 +705,8 @@ impl Component for AppModel {
             }
             AppMsg::SetSidebarVisible(visible) => {
                 self.set_visible_sidebar(visible);
-                self.playlist.emit(PlaylistMsg::SetMiniPlayerVisibile(!visible));   
+                self.playlist
+                    .emit(PlaylistMsg::SetMiniPlayerVisibile(!visible));
             }
             AppMsg::ClearPlaylist => {
                 widgets.main_stack.set_visible_child_name("initial_view");
