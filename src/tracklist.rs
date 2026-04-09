@@ -101,6 +101,7 @@ impl Component for PlaylistModel {
                             set_reveal_child: model.miniplayer_visible,
                             set_transition_type: gtk::RevealerTransitionType::SlideUp,
                             adw::ActionRow {
+                                set_height_request: 55,
                                 add_controller = gtk::GestureClick {
                                     connect_released[sender] => move |_, _, _, _| {
                                         sender.output(AppMsg::ToggleSidebar).unwrap()
