@@ -78,7 +78,8 @@ impl Component for PlaylistModel {
                 } -> {
                     set_name: "empty_playlist",
                 },
-                add_child = &gtk::Overlay {
+                add_child = &gtk::Box {
+                    set_orientation: gtk::Orientation::Vertical,
                     gtk::ScrolledWindow {
                         set_halign: gtk::Align::Fill,
                         set_vexpand: true,
@@ -91,7 +92,7 @@ impl Component for PlaylistModel {
                             set_single_click_activate: true,
                         }
                     },
-                    add_overlay = &adw::Clamp {
+                    adw::Clamp {
                         set_valign: gtk::Align::End,
                         set_halign: gtk::Align::Fill,
                         set_maximum_size: 700,
