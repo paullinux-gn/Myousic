@@ -898,7 +898,9 @@ impl Component for AppModel {
             AppMsg::NotifyTrackEnd => {
                 match self.repeat_stage {
                     RepeatStage::NotRepeat => {
-                        if self.player_state.current_track() == self.player_state.len() - 1 {
+                        if self.player_state.current_track() == self.player_state.len() - 1
+                            && !self.is_shuffle
+                        {
                             self.player_state.set_current_track(0);
                             self.player_state.stop_track();
                             self.set_play_pause("media-playback-start-symbolic");
@@ -908,7 +910,9 @@ impl Component for AppModel {
                     }
                     RepeatStage::RepeatTrack => return self.player_state.play_track(),
                     RepeatStage::RepeatPlaylist => {
-                        if self.player_state.current_track() == self.player_state.len() - 1 {
+                        if self.player_state.current_track() == self.player_state.len() - 1
+                            && !self.is_shuffle
+                        {
                             self.player_state.set_current_track(0);
                             self.player_state.play_track();
                             return sender.input(AppMsg::UpdateMusicBox);
