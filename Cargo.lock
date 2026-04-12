@@ -2112,6 +2112,7 @@ dependencies = [
  "gstreamer-play",
  "gtk4",
  "infer",
+ "itertools",
  "lofty",
  "log",
  "lru",

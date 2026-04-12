@@ -1,8 +1,11 @@
 use crate::backend::cover_cache::CoverCache;
+use itertools::Itertools;
 use lofty::{
     prelude::*,
+    probe::Probe,
     tag::{Tag, TagType},
 };
+use log::error;
 use lyrx::Lyrics;
 use std::{
     fs,
@@ -21,6 +24,23 @@ pub struct TrackInfo {
     cover_uuid: Option<String>,
     raw_lyrics: String,
     duration: u64,
+}
+
+impl Default for TrackInfo {
+    fn default() -> Self {
+        TrackInfo {
+            path: PathBuf::new(),
+            artist: Some("Invalid artist".to_string()),
+            title: "Invalid title".to_string(),
+            album: "Invalid album".to_string(),
+            lyrics: vec![],
+            raw_lyrics: String::new(),
+            duration: 0,
+            disc_number: None,
+            track_number: None,
+            cover_uuid: None,
+        }
+    }
 }
 impl TrackInfo {
     pub fn artist(&self) -> &str {
@@ -67,33 +87,27 @@ impl TrackInfo {
         self.cover_uuid.as_deref()
     }
 
+    // Reference: https://gitlab.gnome.org/World/amberol/-/blob/main/src/audio/song.rs#L89
     pub fn new(path: &PathBuf) -> Self {
-        let tagged_file = match lofty::read_from_path(path) {
-            Ok(f) => f,
-            Err(_) => {
-                return TrackInfo {
-                    path: path.to_path_buf(),
-                    artist: None,
-                    title: path
-                        .file_stem()
-                        .and_then(|s| s.to_str())
-                        .unwrap_or("Unknown")
-                        .to_string(),
-                    // Album always has a value
-                    album: path
-                        .parent()
-                        .unwrap()
-                        .file_name()
-                        .unwrap()
-                        .to_string_lossy()
-                        .to_string(),
-                    lyrics: vec![],
-                    raw_lyrics: String::new(),
-                    duration: 0,
-                    disc_number: None,
-                    track_number: None,
-                    cover_uuid: None,
-                };
+        let file_probe = match Probe::open(&path) {
+            Ok(p) => p,
+            Err(e) => {
+                error!("Error to open file {:?}: {}", path, e);
+                return TrackInfo::default();
+            }
+        };
+
+        let tagged_file = match file_probe.guess_file_type() {
+            Ok(t) => match t.read() {
+                Ok(f) => f,
+                Err(e) => {
+                    error!("Error to read parsed file {:?}: {}", path, e);
+                    return TrackInfo::default();
+                }
+            },
+            Err(e) => {
+                error!("Error to parse file type {:?}: {}", path, e);
+                return TrackInfo::default();
             }
         };
 
@@ -108,7 +122,7 @@ impl TrackInfo {
         let mut cover_uuid = None;
 
         if let Some(tag) = tagged_file.primary_tag() {
-            artist = tag.artist().map(|s| s.to_string());
+            artist = Some(tag.get_strings(ItemKey::TrackArtist).join(", "));
             title = tag.title().map(|s| s.to_string());
             album = tag.album().map(|s| s.to_string());
             raw_lyrics = Self::get_raw_lyrics(path, tag);
@@ -117,7 +131,7 @@ impl TrackInfo {
             cover_uuid = cover_cache.cover_art(path, tag);
         } else {
             for tag in tagged_file.tags() {
-                artist = tag.artist().map(|s| s.to_string());
+                artist = Some(tag.get_strings(ItemKey::TrackArtist).join(", "));
                 title = tag.title().map(|s| s.to_string());
                 album = tag.album().map(|s| s.to_string());
                 raw_lyrics = Self::get_raw_lyrics(path, tag);
@@ -130,7 +144,7 @@ impl TrackInfo {
         let return_title = title.unwrap_or_else(|| {
             path.file_stem()
                 .and_then(|s| s.to_str())
-                .unwrap_or("Unknown")
+                .unwrap_or("Invalid title")
                 .to_string()
         });
 
