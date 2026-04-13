@@ -470,17 +470,23 @@ impl Component for AppModel {
                                                     },
                                                     gtk::Button {
                                                         set_align: gtk::Align::Center,
-                                                        add_css_class: "circular",
-                                                        set_margin_end: 10,
+                                                        set_css_classes: &["circular", "flat"],
+                                                        set_icon_name: "media-skip-backward-symbolic",
+                                                        set_margin_end: 3,
+                                                        connect_clicked => AppMsg::TrackPrevious
+                                                    },
+                                                    gtk::Button {
+                                                        set_align: gtk::Align::Center,
+                                                        set_css_classes: &["circular", "flat"],
+                                                        set_margin_end: 3,
                                                         #[watch]
                                                         set_icon_name: model.play_pause,
                                                         connect_clicked => AppMsg::TrackPlayPause
                                                     },
                                                     gtk::Button {
                                                         set_align: gtk::Align::Center,
-                                                        add_css_class: "circular",
+                                                        set_css_classes: &["circular", "flat"],
                                                         set_icon_name: "media-skip-forward-symbolic",
-                                                        set_margin_end: 10,
                                                         connect_clicked => AppMsg::TrackNext
                                                     }
                                                 },
