@@ -92,82 +92,77 @@ impl Component for PlaylistModel {
                             set_single_click_activate: true,
                         }
                     },
-                    adw::Clamp {
-                        set_valign: gtk::Align::End,
-                        set_halign: gtk::Align::Fill,
-                        set_maximum_size: 700,
-                        gtk::Revealer {
-                            #[watch]
-                            set_reveal_child: model.miniplayer_visible,
-                            set_transition_type: gtk::RevealerTransitionType::SlideUp,
-                            adw::ActionRow {
-                                set_height_request: 55,
-                                add_controller = gtk::GestureClick {
-                                    connect_released[sender] => move |_, _, _, _| {
-                                        sender.output(AppMsg::ToggleSidebar).unwrap()
+                    gtk::Revealer {
+                        #[watch]
+                        set_reveal_child: model.miniplayer_visible,
+                        set_transition_type: gtk::RevealerTransitionType::SlideUp,
+                        adw::ActionRow {
+                            set_height_request: 55,
+                            add_controller = gtk::GestureClick {
+                                connect_released[sender] => move |_, _, _, _| {
+                                    sender.output(AppMsg::ToggleSidebar).unwrap()
+                                }
+                            },
+                            add_css_class: "floating-player",
+                            add_prefix = &gtk::Box {
+                                set_orientation: gtk::Orientation::Horizontal,
+                                set_halign: gtk::Align::Start,
+                                set_hexpand: true,
+                                set_valign: gtk::Align::Center,
+
+                                #[name(mini_cover)]
+                                gtk::Image {
+                                    add_css_class: "rounded-image",
+                                    set_overflow: gtk::Overflow::Hidden,
+                                    set_icon_name: Some("Vinyl"),
+                                    set_pixel_size: 40,
+                                    set_margin_end: 15,
+                                },
+                                gtk::Box {
+                                    set_orientation: gtk::Orientation::Vertical,
+                                    #[name(title)]
+                                    gtk::Label {
+                                        add_css_class: "large-title",
+                                        set_halign: gtk::Align::Start,
+                                        set_ellipsize: gtk::pango::EllipsizeMode::End,
+                                    },
+
+                                    #[name(artist)]
+                                    gtk::Label {
+                                        add_css_class: "small-title",
+                                        set_halign: gtk::Align::Start,
+                                        set_ellipsize: gtk::pango::EllipsizeMode::End,
+                                    },
+                                }
+                            },
+                            add_suffix = &gtk::Box {
+                                set_orientation: gtk::Orientation::Horizontal,
+                                gtk::Button {
+                                    set_align: gtk::Align::Center,
+                                    set_css_classes: &["circular", "flat"],
+                                    set_icon_name: "media-skip-backward-symbolic",
+                                    set_margin_end: 3,
+                                    connect_clicked[sender] => move |_| {
+                                        sender.output(AppMsg::TrackPrevious).unwrap()
                                     }
                                 },
-                                add_css_class: "floating-player",
-                                add_prefix = &gtk::Box {
-                                    set_orientation: gtk::Orientation::Horizontal,
-                                    set_halign: gtk::Align::Start,
-                                    set_hexpand: true,
-                                    set_valign: gtk::Align::Center,
-
-                                    #[name(mini_cover)]
-                                    gtk::Image {
-                                        add_css_class: "rounded-image",
-                                        set_overflow: gtk::Overflow::Hidden,
-                                        set_icon_name: Some("Vinyl"),
-                                        set_pixel_size: 40,
-                                        set_margin_end: 15,
-                                    },
-                                    gtk::Box {
-                                        set_orientation: gtk::Orientation::Vertical,
-                                        #[name(title)]
-                                        gtk::Label {
-                                            add_css_class: "large-title",
-                                            set_halign: gtk::Align::Start,
-                                            set_ellipsize: gtk::pango::EllipsizeMode::End,
-                                        },
-
-                                        #[name(artist)]
-                                        gtk::Label {
-                                            add_css_class: "small-title",
-                                            set_halign: gtk::Align::Start,
-                                            set_ellipsize: gtk::pango::EllipsizeMode::End,
-                                        },
+                                gtk::Button {
+                                    set_align: gtk::Align::Center,
+                                    set_css_classes: &["circular", "flat"],
+                                    set_margin_end: 3,
+                                    #[watch]
+                                    set_icon_name: model.play_pause_icon,
+                                    connect_clicked[sender] => move |_| {
+                                        sender.output(AppMsg::TrackPlayPause).unwrap()
                                     }
                                 },
-                                add_suffix = &gtk::Box {
-                                    set_orientation: gtk::Orientation::Horizontal,
-                                    gtk::Button {
-                                        set_align: gtk::Align::Center,
-                                        set_css_classes: &["circular", "flat"],
-                                        set_icon_name: "media-skip-backward-symbolic",
-                                        set_margin_end: 3,
-                                        connect_clicked[sender] => move |_| {
-                                            sender.output(AppMsg::TrackPrevious).unwrap()
-                                        }
-                                    },
-                                    gtk::Button {
-                                        set_align: gtk::Align::Center,
-                                        set_css_classes: &["circular", "flat"],
-                                        set_margin_end: 3,
-                                        #[watch]
-                                        set_icon_name: model.play_pause_icon,
-                                        connect_clicked[sender] => move |_| {
-                                            sender.output(AppMsg::TrackPlayPause).unwrap()
-                                        }
-                                    },
-                                    gtk::Button {
-                                        set_align: gtk::Align::Center,
-                                        set_css_classes: &["circular", "flat"],
-                                        set_icon_name: "media-skip-forward-symbolic",
-                                        set_margin_end: 3,
-                                        connect_clicked[sender] => move |_| {
-                                            sender.output(AppMsg::TrackNext).unwrap()
-                                        }
+                                gtk::Button {
+                                    set_align: gtk::Align::Center,
+                                    set_css_classes: &["circular", "flat"],
+                                    set_icon_name: "media-skip-forward-symbolic",
+                                    set_margin_end: 3,
+                                    connect_clicked[sender] => move |_| {
+                                        sender.output(AppMsg::TrackNext).unwrap()
                                     }
                                 }
                             }

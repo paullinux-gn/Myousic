@@ -521,20 +521,10 @@ impl Component for AppModel {
 
                         #[wrap(Some)]
                         set_content = &adw::ToolbarView {
+                            #[name(main_header)]
                             add_top_bar = &adw::HeaderBar {
                                 set_show_title: false,
                                 add_css_class: "menu",
-                                #[name(pack_start_main_header)]
-                                pack_start = &gtk::Box {
-                                    set_orientation: gtk::Orientation::Horizontal,
-                                    gtk::Button {
-                                        set_icon_name: "sidebar-show-symbolic",
-                                        add_css_class: "flat",
-                                        #[watch]
-                                        set_class_active: ("accent", !model.visible_sidebar),
-                                        connect_clicked => AppMsg::ToggleSidebar
-                                    },
-                                },
                                 pack_end = &gtk::Button {
                                     set_icon_name: "system-search-symbolic",
                                     add_css_class: "flat",
@@ -643,7 +633,7 @@ impl Component for AppModel {
         )();
         widgets.playlist_box.append(model.playlist.widget());
 
-        widgets.pack_start_main_header.append(model.menu.widget());
+        widgets.main_header.pack_start(model.menu.widget());
 
         glib::clone!(
             #[strong]
