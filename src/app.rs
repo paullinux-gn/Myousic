@@ -118,7 +118,7 @@ pub enum AppMsg {
     SetRepeatStage(RepeatStage),
     ChangeStackChild,
     StartLyricsScroll,
-    EndLyricsScroll
+    EndLyricsScroll,
 }
 
 #[derive(Debug)]
