@@ -1,3 +1,4 @@
+use gtk::gio;
 use gtk::glib;
 use relm4::prelude::*;
 use relm4::tokio;
@@ -44,8 +45,6 @@ pub async fn open_paths(
     sender: ComponentSender<AppModel>,
     sort: bool,
 ) -> Vec<Arc<TrackInfo>> {
-    let audio_extensions = ["mp3", "flac", "wav", "ogg", "m4a", "opus"];
-
     sender.input(AppMsg::Progress(0.0));
 
     let received_paths = tokio::task::spawn_blocking(move || {
@@ -58,10 +57,8 @@ pub async fn open_paths(
                     .filter(|e| e.file_type().is_file())
                     .map(|e| e.path().to_path_buf())
                     .filter(|p| {
-                        p.extension()
-                            .and_then(|ext| ext.to_str())
-                            .map(|ext| audio_extensions.contains(&ext.to_lowercase().as_str()))
-                            .unwrap_or(false)
+                        let (mime_type, _) = gio::content_type_guess(Some(p), None);
+                        mime_type.starts_with("audio") && !mime_type.ends_with("x-mpegurl")
                     })
                     .collect::<Vec<_>>()
             })
