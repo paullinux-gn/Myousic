@@ -9,8 +9,7 @@ use crate::app::{AppModel, AppMsg};
 use crate::drag_overlay::DragOverlayModel;
 use crate::menu::MenuModel;
 use crate::shortcuts::{
-    ChangeStackChildAction, FindAction, ShortcutsAction, ShortcutsView, ShortcutsViewActionGroup,
-    ToggleSidebarAction, UIActionGroup,
+    ChangeStackChildAction, CopyAction, FindAction, ShortcutsAction, ShortcutsView, ShortcutsViewActionGroup, ToggleSidebarAction, UIActionGroup
 };
 use crate::tracklist::PlaylistModel;
 
@@ -85,6 +84,14 @@ pub fn register_shortcuts(root: &adw::ApplicationWindow, sender: &ComponentSende
         }
     ));
 
+    let copy_action = RelmAction::<CopyAction>::new_stateless(glib::clone!(
+        #[strong]
+        sender,
+        move |_| {
+            sender.input(AppMsg::CopyLyricsLine);
+        }
+    ));
+
     let toggle_sidebar_action = RelmAction::<ToggleSidebarAction>::new_stateless(glib::clone!(
         #[strong]
         sender,
@@ -102,6 +109,7 @@ pub fn register_shortcuts(root: &adw::ApplicationWindow, sender: &ComponentSende
     ));
 
     application_ui_group.add_action(toggle_sidebar_action);
+    application_ui_group.add_action(copy_action);
     application_ui_group.add_action(find_action);
     application_ui_group.add_action(shortcuts_action);
     application_ui_group.register_for_widget(root);

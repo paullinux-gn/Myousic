@@ -11,6 +11,8 @@ relm4::new_stateless_action!(pub ChangeStackChildAction, UIActionGroup, "change_
 relm4::new_stateless_action!(pub ToggleSidebarAction, UIActionGroup, "toggle_sidebar");
 
 relm4::new_stateless_action!(pub FindAction, UIActionGroup, "find_action");
+relm4::new_stateless_action!(pub CopyAction, UIActionGroup, "copy_action");
+
 
 pub struct ShortcutsView;
 
@@ -52,6 +54,7 @@ impl SimpleComponent for ShortcutsView {
         app.set_accelerators_for_action::<FindAction>(&["<primary>F"]);
         app.set_accelerators_for_action::<ChangeStackChildAction>(&["<primary>Tab"]);
         app.set_accelerators_for_action::<ToggleSidebarAction>(&["F9"]);
+        app.set_accelerators_for_action::<CopyAction>(&["<primary>C"]);
 
         let model = Self {};
 

@@ -119,6 +119,7 @@ pub enum AppMsg {
     ChangeStackChild,
     StartLyricsScroll,
     EndLyricsScroll,
+    CopyLyricsLine,
 }
 
 #[derive(Debug)]
@@ -719,6 +720,12 @@ impl Component for AppModel {
             AppMsg::ToggleSearch => self.playlist.emit(PlaylistMsg::ToggleSearch),
             AppMsg::OpenRequest => self.open_dialog_folder.emit(OpenDialogMsg::Open),
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
+            AppMsg::CopyLyricsLine => {
+                let clipboard = gdk::Display::default()
+                    .unwrap()
+                    .clipboard();
+                clipboard.set_text("test");
+            }
             AppMsg::ShufflePlaylist => {
                 let shuffle = !self.is_shuffle;
                 sender.input(AppMsg::SetShufflePlaylist(shuffle));
