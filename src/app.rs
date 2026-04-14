@@ -59,6 +59,7 @@ pub struct AppModel {
     is_drag: bool,
     visible_sidebar: bool,
     current_lyrics: Vec<(Option<f64>, String)>,
+    current_lyrics_index: usize,
     is_scroll_lyrics: bool,
 }
 
@@ -665,6 +666,7 @@ impl Component for AppModel {
             is_drag: false,
             visible_sidebar: true,
             current_lyrics: vec![],
+            current_lyrics_index: 0,
             is_scroll_lyrics: false,
         };
         let lyrics_view = &model.lyrics.view;
@@ -721,10 +723,13 @@ impl Component for AppModel {
             AppMsg::OpenRequest => self.open_dialog_folder.emit(OpenDialogMsg::Open),
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
             AppMsg::CopyLyricsLine => {
-                let clipboard = gdk::Display::default()
-                    .unwrap()
-                    .clipboard();
-                clipboard.set_text("test");
+                if !self.current_lyrics.is_empty() {
+                    let clipboard = gdk::Display::default()
+                        .unwrap()
+                        .clipboard();
+                    clipboard.set_text(&self.current_lyrics[self.current_lyrics_index].1);
+                    sender.input(AppMsg::AdwToastBuild("Lyrics successfully copied".into()))
+                }
             }
             AppMsg::ShufflePlaylist => {
                 let shuffle = !self.is_shuffle;
@@ -1006,6 +1011,7 @@ impl Component for AppModel {
                     cell.borrow().accent();
                     if !self.is_scroll_lyrics {
                         lyrics_view.scroll_to(idx, ListScrollFlags::NONE, None);
+                        self.set_current_lyrics_index(idx as usize);
                     }
                 }
             }
