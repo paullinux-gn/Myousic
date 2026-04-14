@@ -59,6 +59,7 @@ pub struct AppModel {
     is_drag: bool,
     visible_sidebar: bool,
     current_lyrics: Vec<(Option<f64>, String)>,
+    is_scroll_lyrics: bool,
 }
 
 #[derive(Debug, PartialEq, Clone, Copy)]
@@ -116,6 +117,8 @@ pub enum AppMsg {
     ToggleSearch,
     SetRepeatStage(RepeatStage),
     ChangeStackChild,
+    StartLyricsScroll,
+    EndLyricsScroll
 }
 
 #[derive(Debug)]
@@ -501,6 +504,21 @@ impl Component for AppModel {
                                                         add_css_class: "transparent-list",
                                                         set_single_click_activate: true,
                                                     },
+                                                    add_controller = gtk::EventControllerLegacy {
+                                                        set_propagation_phase: gtk::PropagationPhase::Capture,
+                                                        connect_event[sender] => move |_, event| {
+                                                            match event.event_type() {
+                                                                gdk::EventType::ButtonPress => {
+                                                                    sender.input(AppMsg::StartLyricsScroll);
+                                                                },
+                                                                gdk::EventType::ButtonRelease => {
+                                                                    sender.input(AppMsg::EndLyricsScroll);
+                                                                },
+                                                                _ => {}
+                                                            }
+                                                            gtk::glib::Propagation::Proceed
+                                                        },
+                                                    }
                                                 }
                                             } -> {
                                                 set_name: "lyrics"
@@ -621,6 +639,7 @@ impl Component for AppModel {
             is_drag: false,
             visible_sidebar: true,
             current_lyrics: vec![],
+            is_scroll_lyrics: false,
         };
         let lyrics_view = &model.lyrics.view;
         let toast_overlay = model.toaster.overlay_widget();
@@ -670,6 +689,8 @@ impl Component for AppModel {
         self.reset();
         let mut rng = rand::rng();
         match message {
+            AppMsg::StartLyricsScroll => self.set_is_scroll_lyrics(true),
+            AppMsg::EndLyricsScroll => self.set_is_scroll_lyrics(false),
             AppMsg::ToggleSearch => self.playlist.emit(PlaylistMsg::ToggleSearch),
             AppMsg::OpenRequest => self.open_dialog_folder.emit(OpenDialogMsg::Open),
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
@@ -951,7 +972,9 @@ impl Component for AppModel {
                     self.lyrics.iter().for_each(|c| c.borrow().unaccent());
                     let cell = self.lyrics.get(idx).unwrap();
                     cell.borrow().accent();
-                    lyrics_view.scroll_to(idx, ListScrollFlags::NONE, None);
+                    if !self.is_scroll_lyrics {
+                        lyrics_view.scroll_to(idx, ListScrollFlags::NONE, None);
+                    }
                 }
             }
             AppMsg::OpenResponse(paths, sort) => {
