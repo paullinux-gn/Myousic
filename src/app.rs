@@ -549,6 +549,31 @@ impl Component for AppModel {
                             add_top_bar = &adw::HeaderBar {
                                 set_show_title: false,
                                 add_css_class: "menu",
+                                pack_start = &gtk::Box {
+                                    append = model.menu.widget(),
+                                    append = &gtk::Button {
+                                        set_margin_start: 3,
+                                        set_margin_end: 3,
+                                        set_align: gtk::Align::Center,
+                                        set_icon_name: "media-playlist-shuffle-symbolic",
+                                        add_css_class: "flat",
+                                        #[watch]
+                                        set_visible: !model.visible_sidebar,
+                                        #[watch]
+                                        set_class_active: ("accent", model.is_shuffle),
+                                        connect_clicked => AppMsg::ShufflePlaylist,
+                                    },
+                                    append = &gtk::Button {
+                                        set_margin_end: 16,
+                                        set_align: gtk::Align::Center,
+                                        #[watch]
+                                        set_visible: !model.visible_sidebar,
+                                        #[watch]
+                                        set_icon_name: &model.repeat_icon,
+                                        add_css_class: "flat",
+                                        connect_clicked => AppMsg::RepeatTrack,
+                                    },
+                                },
                                 pack_end = &gtk::Button {
                                     set_icon_name: "system-search-symbolic",
                                     add_css_class: "flat",
@@ -658,7 +683,7 @@ impl Component for AppModel {
         )();
         widgets.playlist_box.append(model.playlist.widget());
 
-        widgets.main_header.pack_start(model.menu.widget());
+        // widgets.main_header.pack_start(model.menu.widget());
 
         glib::clone!(
             #[strong]
