@@ -9,7 +9,8 @@ use crate::app::{AppModel, AppMsg};
 use crate::drag_overlay::DragOverlayModel;
 use crate::menu::MenuModel;
 use crate::shortcuts::{
-    ChangeStackChildAction, CopyAction, FindAction, ShortcutsAction, ShortcutsView, ShortcutsViewActionGroup, ToggleSidebarAction, UIActionGroup
+    ChangeStackChildAction, CopyAction, FindAction, ShortcutsAction, ShortcutsView,
+    ShortcutsViewActionGroup, ToggleSidebarAction, UIActionGroup,
 };
 use crate::tracklist::PlaylistModel;
 

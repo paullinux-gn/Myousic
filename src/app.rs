@@ -724,9 +724,7 @@ impl Component for AppModel {
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
             AppMsg::CopyLyricsLine => {
                 if !self.current_lyrics.is_empty() {
-                    let clipboard = gdk::Display::default()
-                        .unwrap()
-                        .clipboard();
+                    let clipboard = gdk::Display::default().unwrap().clipboard();
                     clipboard.set_text(&self.current_lyrics[self.current_lyrics_index].1);
                     sender.input(AppMsg::AdwToastBuild("Lyrics successfully copied".into()))
                 }

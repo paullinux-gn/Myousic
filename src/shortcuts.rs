@@ -13,7 +13,6 @@ relm4::new_stateless_action!(pub ToggleSidebarAction, UIActionGroup, "toggle_sid
 relm4::new_stateless_action!(pub FindAction, UIActionGroup, "find_action");
 relm4::new_stateless_action!(pub CopyAction, UIActionGroup, "copy_action");
 
-
 pub struct ShortcutsView;
 
 #[relm4::component(pub)]
