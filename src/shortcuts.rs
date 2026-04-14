@@ -40,6 +40,10 @@ impl SimpleComponent for ShortcutsView {
                 add = adw::ShortcutsItem::from_action("Switch tabs on sidebar", "ui_action_group.change_stack_child"),
                 add = adw::ShortcutsItem::from_action("Toggle sidebar", "ui_action_group.toggle_sidebar"),
             },
+
+            add = adw::ShortcutsSection::new(Some("Lyrics")) {
+                add = adw::ShortcutsItem::from_action("Copy line of lyrics", "ui_action_group.copy_action"),
+            },
         },
     }
 
