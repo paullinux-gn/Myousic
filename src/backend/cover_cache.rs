@@ -104,7 +104,11 @@ impl CoverCache {
             hasher.update(s);
         }
 
-        let uuid = format!("{:x}", hasher.finalize());
+        let hash = hasher.finalize();
+        let uuid = hash
+            .iter()
+            .map(|byte| format!("{:02x}", byte))
+            .collect::<String>();
 
         if self.disk_index.contains_key(&uuid) {
             return Some(uuid);
