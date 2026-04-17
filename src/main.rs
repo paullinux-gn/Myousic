@@ -51,7 +51,7 @@ fn main() {
     });
 
     gtk_app.connect_startup(|_app| {
-        set_global_css();
+        relm4::set_global_css(include_str!("./style.css"));
         initialize_custom_icons();
     });
 
@@ -65,8 +65,4 @@ fn initialize_custom_icons() {
     let display = gtk::gdk::Display::default().unwrap();
     let theme = gtk::IconTheme::for_display(&display);
     theme.add_resource_path("/page/codeberg/M23Snezhok/Vinyl/icons");
-}
-
-fn set_global_css() {
-    relm4::set_global_css(include_str!("./style.css"));
 }
