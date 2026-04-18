@@ -1,6 +1,8 @@
+use i18n_embed_fl::fl;
 use relm4::actions::AccelsPlus;
 use relm4::{ComponentParts, SimpleComponent, adw};
 
+use crate::I18N;
 use crate::app::AppMsg;
 
 relm4::new_action_group!(pub ShortcutsViewActionGroup, "shortcuts_view_action_group");
@@ -24,25 +26,25 @@ impl SimpleComponent for ShortcutsView {
     view! {
         #[name(dialog)]
         adw::ShortcutsDialog {
-            add = adw::ShortcutsSection::new(Some("General")) {
-                add = adw::ShortcutsItem::from_action("Open folder picker", "main_menu_action_group.open_request"),
-                add = adw::ShortcutsItem::from_action("Open file picker", "main_menu_action_group.open_song"),
-                add = adw::ShortcutsItem::from_action("Quit", "main_menu_action_group.quit"),
+            add = adw::ShortcutsSection::new(Some(&fl!(I18N, "general"))) {
+                add = adw::ShortcutsItem::from_action(&fl!(I18N, "open-folder-picker"), "main_menu_action_group.open_request"),
+                add = adw::ShortcutsItem::from_action(&fl!(I18N, "open-file-picker"), "main_menu_action_group.open_song"),
+                add = adw::ShortcutsItem::from_action(&fl!(I18N, "quit"), "main_menu_action_group.quit"),
             },
 
-            add = adw::ShortcutsSection::new(Some("Playlist")) {
-                add = adw::ShortcutsItem::from_action("Clear playlist", "main_menu_action_group.clear_playlist"),
-                add = adw::ShortcutsItem::from_action("Reload library", "main_menu_action_group.reload_library"),
-                add = adw::ShortcutsItem::from_action("Find songs", "ui_action_group.find_action"),
+            add = adw::ShortcutsSection::new(Some(&fl!(I18N, "playlist"))) {
+                add = adw::ShortcutsItem::from_action(&fl!(I18N, "clear-playlist"), "main_menu_action_group.clear_playlist"),
+                add = adw::ShortcutsItem::from_action(&fl!(I18N, "reload-library"), "main_menu_action_group.reload_library"),
+                add = adw::ShortcutsItem::from_action(&fl!(I18N, "find-songs"), "ui_action_group.find_action"),
             },
 
-            add = adw::ShortcutsSection::new(Some("UI")) {
-                add = adw::ShortcutsItem::from_action("Switch tabs on sidebar", "ui_action_group.change_stack_child"),
-                add = adw::ShortcutsItem::from_action("Toggle sidebar", "ui_action_group.toggle_sidebar"),
+            add = adw::ShortcutsSection::new(Some(&fl!(I18N, "ui"))) {
+                add = adw::ShortcutsItem::from_action(&fl!(I18N, "switch-tabs"), "ui_action_group.change_stack_child"),
+                add = adw::ShortcutsItem::from_action(&fl!(I18N, "toggle-sidebar"), "ui_action_group.toggle_sidebar"),
             },
 
-            add = adw::ShortcutsSection::new(Some("Lyrics")) {
-                add = adw::ShortcutsItem::from_action("Copy line of lyrics", "ui_action_group.copy_action"),
+            add = adw::ShortcutsSection::new(Some(&fl!(I18N, "lyrics"))) {
+                add = adw::ShortcutsItem::from_action(&fl!(I18N, "copy-line-lyrics"), "ui_action_group.copy_action"),
             },
         },
     }

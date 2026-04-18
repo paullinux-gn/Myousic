@@ -1,10 +1,12 @@
 use gtk::{glib, prelude::*};
+use i18n_embed_fl::fl;
 use relm4::ComponentSender;
 use relm4::actions::{RelmAction, RelmActionGroup};
 use relm4::adw::prelude::AdwDialogExt;
 use relm4::prelude::*;
 use relm4_components::open_dialog::*;
 
+use crate::I18N;
 use crate::app::{AppModel, AppMsg};
 use crate::drag_overlay::DragOverlayModel;
 use crate::menu::MenuModel;
@@ -52,8 +54,12 @@ pub fn init_dialogs(
             })
     };
 
-    open_dialog_song.widget().set_title("Select song");
-    open_dialog_folder.widget().set_title("Select folder");
+    open_dialog_song
+        .widget()
+        .set_title(&fl!(I18N, "select-song"));
+    open_dialog_folder
+        .widget()
+        .set_title(&fl!(I18N, "select-folder"));
 
     (open_dialog_folder, open_dialog_song)
 }
