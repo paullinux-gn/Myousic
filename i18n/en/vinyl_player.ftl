@@ -1,7 +1,6 @@
 title = Vinyl
 restore-playlist = Restore playlist
 open-folder = Open Folder
-add-song = Add Song
 initial-description = Select file or folder, or drag file or folder from your file manager here
 no-lyrics = No lyrics available
 drop-song-folder = Drop song or folder here

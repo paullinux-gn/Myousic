@@ -1,7 +1,6 @@
 title = Vinyl
 restore-playlist = Восстановить плейлист
 open-folder = Открыть папку
-add-song = Добавить трек
 initial-description = Выбрать файл или папку, или переместите файл или папку из вашего файлового менеджера сюда
 no-lyrics = Лирика недоступна
 drop-song-folder = Переместить трек или папку сюда
