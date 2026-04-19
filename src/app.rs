@@ -1,6 +1,7 @@
 use gtk::glib::GString;
 use gtk::prelude::WidgetExt;
 use gtk::{ListScrollFlags, prelude::*};
+use i18n_embed_fl::fl;
 use rand::prelude::*;
 use relm4::abstractions::Toaster;
 use relm4::adw::prelude::*;
@@ -17,6 +18,7 @@ use crate::backend::player_state::PlayerState;
 use crate::backend::track_info::TrackInfo;
 use crate::backend::utils::{open_paths, read_json, write_json};
 use crate::drag_overlay::DragOverlayModel;
+use crate::i18n::I18N;
 use crate::init::{
     init_controllers, init_dialogs, register_shortcuts, signals_from_enviroment, ui_signals_handler,
 };
@@ -170,24 +172,24 @@ impl Component for AppModel {
                                 set_margin_start: 12,
                                 set_margin_end: 12,
                                 set_title: "Vinyl",
-                                set_description: Some("Select file or folder, or drag file or folder from your file manager here."),
+                                set_description: Some(&fl!(I18N, "initial-description")),
                                 gtk::Box {
                                     set_orientation: gtk::Orientation::Vertical,
                                     set_halign: gtk::Align::Center,
                                     set_homogeneous: true,
                                     set_spacing: 12,
                                     gtk::Button {
-                                        set_label: "Restore playlist",
+                                        set_label: &fl!(I18N, "restore-playlist"),
                                         set_css_classes: &["pill", "suggested-action"],
                                         connect_clicked => AppMsg::RestorePlaylist,
                                     },
                                     gtk::Button {
-                                        set_label: "Open Folder",
+                                        set_label: &fl!(I18N, "open-folder"),
                                         add_css_class: "pill",
                                         connect_clicked => AppMsg::OpenRequest,
                                     },
                                     gtk::Button {
-                                        set_label: "Add Song",
+                                        set_label: &fl!(I18N, "add-song"),
                                         add_css_class: "pill",
                                         connect_clicked => AppMsg::OpenSong,
                                     }
@@ -227,7 +229,7 @@ impl Component for AppModel {
                                     set_vexpand: true,
                                     set_enable_transitions: true,
                                     set_transition_duration: 100,
-                                    add_titled_with_icon[Some("Player"), "Player", "audio-x-generic-symbolic"] = &gtk::Box {
+                                    add_titled_with_icon[Some("Player"), &fl!(I18N, "player"), "audio-x-generic-symbolic"] = &gtk::Box {
                                         set_orientation: gtk::Orientation::Vertical,
                                         set_valign: gtk::Align::Center,
                                         set_halign: gtk::Align::Fill,
@@ -431,7 +433,7 @@ impl Component for AppModel {
                                             },
                                         }
                                     },
-                                    add_titled_with_icon[Some("Lyrics"), "Lyrics", "lyrics-symbolic"] = &gtk::Overlay {
+                                    add_titled_with_icon[Some("Lyrics"), &fl!(I18N, "lyrics"), "lyrics-symbolic"] = &gtk::Overlay {
                                         #[name(lyrics_stack)]
                                         gtk::Stack {
                                             set_transition_type: gtk::StackTransitionType::Crossfade,
@@ -532,7 +534,7 @@ impl Component for AppModel {
                                                 adw::StatusPage {
                                                     set_margin_start: 12,
                                                     set_margin_end: 12,
-                                                    set_title: "No lyrics available",
+                                                    set_title: &fl!(I18N, "no-lyrics"),
                                                     set_icon_name: Some("system-search-symbolic"),
                                                 }
                                             } -> {
@@ -610,7 +612,7 @@ impl Component for AppModel {
                         set_icon_name: Some("attachment-symbolic"),
                         set_margin_start: 12,
                         set_margin_end: 12,
-                        set_title: "Drop song or folder here",
+                        set_title: &fl!(I18N, "drop-song-folder"),
                         set_width_request: 300,
                         set_hexpand: true,
                     }
@@ -728,7 +730,9 @@ impl Component for AppModel {
                 {
                     let clipboard = gdk::Display::default().unwrap().clipboard();
                     clipboard.set_text(&self.current_lyrics[self.current_lyrics_index].1);
-                    sender.input(AppMsg::AdwToastBuild("Lyrics successfully copied".into()))
+                    sender.input(AppMsg::AdwToastBuild(
+                        fl!(I18N, "successfully-lyrics-copied").into(),
+                    ))
                 }
             }
             AppMsg::ShufflePlaylist => {
@@ -910,7 +914,9 @@ impl Component for AppModel {
                     self.set_duration(track.duration() as f64);
                     self.set_current_lyrics(clone_lyrics);
                 } else {
-                    sender.input(AppMsg::AdwToastBuild("Error to update music box".into()))
+                    sender.input(AppMsg::AdwToastBuild(
+                        fl!(I18N, "error-update-music-box").into(),
+                    ))
                 }
             }
             AppMsg::UpdateUiInitialTrack => {
@@ -932,7 +938,7 @@ impl Component for AppModel {
                 let toast = adw::Toast::builder()
                     .title(message)
                     .timeout(4)
-                    .button_label("Play")
+                    .button_label(fl!(I18N, "play"))
                     .build();
                 let index = self.player_state.len() - 1;
                 glib::clone!(
@@ -997,7 +1003,9 @@ impl Component for AppModel {
             }
             AppMsg::SeekPositonLyrics(value) => {
                 if value > self.duration as i64 {
-                    sender.input(AppMsg::AdwToastBuild("Position not found".into()))
+                    sender.input(AppMsg::AdwToastBuild(
+                        fl!(I18N, "position-not-found").into(),
+                    ))
                 } else {
                     self.set_position(value as f64);
                     self.player_state.seek_position(self.position);
@@ -1107,7 +1115,7 @@ impl Component for AppModel {
                         sender.input(AppMsg::RestorePlaylist);
                     } else {
                         sender.input(AppMsg::AdwToastBuild(
-                            "Playlist for restore not found".into(),
+                            fl!(I18N, "playlist-restore-not-found").into(),
                         ));
                     }
                 } else {

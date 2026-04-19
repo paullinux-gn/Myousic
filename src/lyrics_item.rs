@@ -1,9 +1,11 @@
 use crate::AppModel;
+use crate::I18N;
 use crate::app::AppMsg;
 
 use gtk::glib;
 use gtk::glib::SignalHandlerId;
 use gtk::prelude::*;
+use i18n_embed_fl::fl;
 use relm4::{prelude::*, typed_view::list::RelmListItem};
 
 #[derive(Debug)]
@@ -115,7 +117,9 @@ impl RelmListItem for LyricsItem {
                 if let Some(position) = position {
                     sender.input(AppMsg::SeekPositonLyrics(position))
                 } else {
-                    sender.input(AppMsg::AdwToastBuild("Positon not found".into()))
+                    sender.input(AppMsg::AdwToastBuild(
+                        fl!(I18N, "position-not-found").into(),
+                    ))
                 }
             }
         ));

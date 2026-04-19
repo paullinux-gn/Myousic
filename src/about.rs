@@ -1,5 +1,8 @@
+use i18n_embed_fl::fl;
 use relm4::gtk::License;
 use relm4::{ComponentParts, SimpleComponent, adw};
+
+use crate::i18n::I18N;
 
 pub struct About;
 
@@ -12,7 +15,7 @@ impl SimpleComponent for About {
     view! {
         #[name(dialog)]
         adw::AboutDialog {
-            set_application_name: "Vinyl",
+            set_application_name: &fl!(I18N, "title"),
             set_application_icon: "Vinyl",
             set_developer_name: "Mikhail Kostin",
             set_version: env!("CARGO_PKG_VERSION"),

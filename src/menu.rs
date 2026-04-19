@@ -1,7 +1,9 @@
 use gtk::{glib, prelude::*};
+use i18n_embed_fl::fl;
 use relm4::actions::*;
 use relm4::prelude::*;
 
+use crate::I18N;
 use crate::app::AppMsg;
 use crate::shortcuts::ShortcutsAction;
 
@@ -34,16 +36,16 @@ impl SimpleComponent for MenuModel {
     menu! {
         main_menu: {
             custom: "main_menu",
-            "Add Folder" => ActionOpenRequest,
-            "Add Song" => ActionOpenSong,
-            "Clear" => ActionClearPlaylist,
-            "Reload library" => ActionReloadLibrary,
+            &fl!(I18N, "add-folder") => ActionOpenRequest,
+            &fl!(I18N, "add-song") => ActionOpenSong,
+            &fl!(I18N, "clear") => ActionClearPlaylist,
+            &fl!(I18N, "reload-library") => ActionReloadLibrary,
             section! {
-                "About" => ActionAbout,
-                "Keyboard Shortcuts" => ShortcutsAction
+                &fl!(I18N, "about") => ActionAbout,
+                &fl!(I18N, "keyboard-shortcuts") => ShortcutsAction
             },
             section! {
-                "Quit" => ActionQuit
+                &fl!(I18N, "quit") => ActionQuit
             }
         }
     }
