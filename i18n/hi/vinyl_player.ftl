@@ -12,3 +12,4 @@ play = चलाएं
 tracks-listed-here = आपके गाने यहाँ दिखाई देंगे
 search-tracks = गाने खोजें
 no-tracks-available = कोई गाना उपलब्ध नहीं है
+added-track = गाना जोड़ दिया गया है
