@@ -1,0 +1,14 @@
+restore-playlist = प्लेलिस्ट पुनर्स्थापित करें
+open-folder = फ़ोल्डर खोलें
+initial-description = फ़ाइल या फ़ोल्डर चुनें, या फ़ाइल मैनेजर से फ़ाइल या फ़ोल्डर यहाँ खींचें और छोड़ें
+title = वाइनिल
+no-lyrics = बोल उपलब्ध नहीं हैं
+drop-song-folder = गाना या फ़ोल्डर यहाँ छोड़ें
+successfully-lyrics-copied = बोल कॉपी हो गए
+error-update-music-box = म्यूज़िक बॉक्स अपडेट करने में समस्या आई
+position-not-found = स्थान नहीं मिला
+playlist-restore-not-found = प्लेलिस्ट पुनर्स्थापित करने के लिए नहीं मिली
+play = चलाएं
+tracks-listed-here = आपके गाने यहाँ दिखाई देंगे
+search-tracks = गाने खोजें
+no-tracks-available = कोई गाना उपलब्ध नहीं है
