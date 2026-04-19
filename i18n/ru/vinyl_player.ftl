@@ -13,10 +13,11 @@ tracks-listed-here = Ваши треки будут показаны здесь
 search-tracks = Искать треки
 no-tracks-available = Нет доступных треков
 added-track = Добавлен трек
-added-tracks = { $count ->
-    [few] Добавлено { $count } трека
-   *[other] Добавлено { $count } треков
-}
+added-tracks =
+    { $count ->
+        [few] Добавлено { $count } трека
+       *[other] Добавлено { $count } треков
+    }
 add-folder = Добавить папку
 add-song = Добавить трек
 clear = Очистить
