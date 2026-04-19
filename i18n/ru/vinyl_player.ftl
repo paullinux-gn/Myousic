@@ -1,19 +1,15 @@
 title = Vinyl
-
 restore-playlist = Восстановить плейлист
 open-folder = Открыть папку
 add-song = Добавить трек
 initial-description = Выбрать файл или папку, или переместите файл или папку из вашего файлового менеджера сюда
 no-lyrics = Лирика недоступна
-
 drop-song-folder = Переместить трек или папку сюда
 successfully-lyrics-copied = Лирика успешно скопирована
 error-update-music-box = Ошибка обновления боковой панели
 position-not-found = Позиция не найдена
 playlist-restore-not-found = Плейлист для восстановления не найден
-
 play = Воспроизвести
-
 tracks-listed-here = Ваши треки будут показаны здесь
 search-tracks = Искать треки
 no-tracks-available = Нет доступных треков
@@ -22,7 +18,6 @@ added-tracks = { $count ->
     [few] Добавлено { $count } трека
    *[other] Добавлено { $count } треков
 }
-
 add-folder = Добавить папку
 add-song = Добавить трек
 clear = Очистить
