@@ -54,27 +54,48 @@
 
   <screenshots>
     <screenshot type="default">
-      <image>https://codeberg.org/M23Snezhok/Vinyl/raw/tag/v1.2.1/images/preview1.png</image>
-      <caption>Vinyl is playing Mass Destruction -Reload-</caption>
+      <image>https://codeberg.org/M23Snezhok/Vinyl/raw/tag/v1.3.0/images/preview1.png</image>
+      <caption>Vinyl is playing Alpha Zulu</caption>
     </screenshot>
 
     <screenshot>
-      <image>https://codeberg.org/M23Snezhok/Vinyl/raw/tag/v1.2.1/images/preview2.png</image>
+      <image>https://codeberg.org/M23Snezhok/Vinyl/raw/tag/v1.3.0/images/preview2.png</image>
       <caption>Vinyl shows lyrics for the currently playing track</caption>
     </screenshot>
 
     <screenshot>
-      <image>https://codeberg.org/M23Snezhok/Vinyl/raw/tag/v1.2.1/images/preview3.png</image>
+      <image>https://codeberg.org/M23Snezhok/Vinyl/raw/tag/v1.3.0/images/preview3.png</image>
       <caption>Resizable window Vinyl</caption>
     </screenshot>
 
     <screenshot>
-      <image>https://codeberg.org/M23Snezhok/Vinyl/raw/tag/v1.2.1/images/preview4.png</image>
+      <image>https://codeberg.org/M23Snezhok/Vinyl/raw/tag/v1.3.0/images/preview4.png</image>
       <caption>Resizable window Vinyl with lyrics</caption>
+    </screenshot>
+
+    <screenshot>
+      <image>https://codeberg.org/M23Snezhok/Vinyl/raw/tag/v1.3.0/images/preview5.png</image>
+      <caption>Resizable window Vinyl with playlist</caption>
     </screenshot>
   </screenshots>
 
   <releases>
+  <release version="1.3.0" date="2026-04-22">
+    <url type="details">https://codeberg.org/M23Snezhok/Vinyl/releases/tag/v1.3.0</url>
+    <description>
+      <p>Localization, mini-player, little bugfix and more!</p>
+        <ul>
+          <li>Introduced a mini-player for the resized window</li>
+          <li>Streamlined the UI by removing the "toggle sidebar" button</li>
+          <li>Improved metadata parsing with lofty-rs 0.24.0</li>
+          <li>Resolved a bug where playback stopped on the final shuffled track</li>
+          <li>Fixed application crashes caused by invalid paths or non-audio file drops</li>
+          <li>Implemented adaptive media controls in the headerbar for resized windows</li>
+          <li>Integrated localization support using fluent-rs</li>
+          <li>Speak Russian, Ukrainian, Hindi and Estonian with Vinyl</li>
+        </ul>
+    </description>
+  </release>
   <release version="1.2.2" date="2026-04-03">
     <url type="details">https://codeberg.org/M23Snezhok/Vinyl/releases/tag/v1.2.2</url>
     <description>
