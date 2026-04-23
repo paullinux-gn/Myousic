@@ -85,6 +85,7 @@
     <description>
       <p>Localization, mini-player, little bugfix and more!</p>
         <ul>
+          <li>Updated app icon</li>
           <li>Introduced a mini-player for the resized window</li>
           <li>Streamlined the UI by removing the "toggle sidebar" button</li>
           <li>Improved metadata parsing with lofty-rs 0.24.0</li>
