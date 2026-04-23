@@ -80,7 +80,7 @@
   </screenshots>
 
   <releases>
-  <release version="1.3.0" date="2026-04-22">
+  <release version="1.3.0" date="2026-04-23">
     <url type="details">https://codeberg.org/M23Snezhok/Vinyl/releases/tag/v1.3.0</url>
     <description>
       <p>Localization, mini-player, little bugfix and more!</p>
