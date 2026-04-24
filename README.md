@@ -15,17 +15,17 @@
 [![Downloads][downloads-shield]][downloads-url]
 [![Version][version-shield]][version-url]
 
-[license-shield]: https://img.shields.io/badge/license-gpl3%20or%20later-brightgreen?style=for-the-badge&color=813D9C&logo=codeberg&logoColor=white
+[license-shield]: https://img.shields.io/badge/license-gpl3%20or%20later-brightgreen?style=for-the-badge&color=F2E6C1&logo=codeberg&logoColor=white
 [license-url]: https://codeberg.org/M23Snezhok/Vinyl/src/branch/main/LICENSE
-[stars-shield]: https://img.shields.io/gitea/stars/M23Snezhok/Vinyl?gitea_url=https%3A%2F%2Fcodeberg.org&style=for-the-badge&color=813D9C&logo=codeberg&logoColor=white
+[stars-shield]: https://img.shields.io/gitea/stars/M23Snezhok/Vinyl?gitea_url=https%3A%2F%2Fcodeberg.org&style=for-the-badge&color=F2E6C1&logo=codeberg&logoColor=white
 [stars-url]: https://codeberg.org/M23Snezhok/Vinyl/stars
-[forks-shield]: https://img.shields.io/gitea/forks/M23Snezhok/Vinyl?gitea_url=https%3A%2F%2Fcodeberg.org&style=for-the-badge&color=813D9C&logo=codeberg&logoColor=white
+[forks-shield]: https://img.shields.io/gitea/forks/M23Snezhok/Vinyl?gitea_url=https%3A%2F%2Fcodeberg.org&style=for-the-badge&color=F2E6C1&logo=codeberg&logoColor=white
 [forks-url]: https://codeberg.org/M23Snezhok/Vinyl/forks
-[issues-shield]: https://img.shields.io/gitea/issues/open/M23Snezhok/Vinyl?gitea_url=https%3A%2F%2Fcodeberg.org&style=for-the-badge&color=813D9C&logo=codeberg&logoColor=white
+[issues-shield]: https://img.shields.io/gitea/issues/open/M23Snezhok/Vinyl?gitea_url=https%3A%2F%2Fcodeberg.org&style=for-the-badge&color=F2E6C1&logo=codeberg&logoColor=white
 [issues-url]: https://codeberg.org/M23Snezhok/Vinyl/issues
-[downloads-shield]: https://img.shields.io/flathub/downloads/page.codeberg.M23Snezhok.Vinyl?style=for-the-badge&color=813D9C&logo=flathub
+[downloads-shield]: https://img.shields.io/flathub/downloads/page.codeberg.M23Snezhok.Vinyl?style=for-the-badge&color=F2E6C1&logo=flathub
 [downloads-url]: https://flathub.org/apps/page.codeberg.M23Snezhok.Vinyl
-[version-shield]: https://img.shields.io/flathub/v/page.codeberg.M23Snezhok.Vinyl?style=for-the-badge&color=813D9C&logo=flathub&logoColor=white
+[version-shield]: https://img.shields.io/flathub/v/page.codeberg.M23Snezhok.Vinyl?style=for-the-badge&color=F2E6C1&logo=flathub&logoColor=white
 [version-url]: https://flathub.org/apps/page.codeberg.M23Snezhok.Vinyl
 
 Simple adwaita music player, developed on [relm4](https://relm4.org/) and [gst-rs](https://gitlab.freedesktop.org/gstreamer/gstreamer-rs)
