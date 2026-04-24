@@ -143,6 +143,7 @@ impl Component for AppModel {
         adw::ApplicationWindow {
             set_default_size: (750, 620),
             set_size_request: (400, 620),
+            set_title: Some("Vinyl"),
             add_breakpoint = adw::Breakpoint::new(
                 adw::BreakpointCondition::new_length(
                     adw::BreakpointConditionLengthType::MaxWidth,
@@ -788,6 +789,7 @@ impl Component for AppModel {
                 widgets.title.set_label("Title");
                 widgets.artist.set_label("Artist");
                 widgets.album.set_label("Album");
+                widgets.main_window.set_title(Some("Vinyl"));
                 self.set_duration(100.0);
                 widgets.cover.set_icon_name(Some("Vinyl"));
                 if !self.vec_for_restore.is_empty() {
@@ -853,11 +855,17 @@ impl Component for AppModel {
                     self.playlist.emit(PlaylistMsg::AccentTrack(
                         self.player_state.current_track() as u32
                     ));
-                    widgets.title.set_label(track.title());
-                    widgets.artist.set_label(track.artist());
+                    let title = track.title();
+                    let artist = track.artist();
+                    widgets.title.set_label(title);
+                    widgets.artist.set_label(artist);
                     widgets.album.set_label(track.album());
                     widgets.title_label.set_label(track.title());
                     widgets.artist_label.set_label(track.artist());
+                    // Set window title as title and artist of current track
+                    widgets.main_window.set_title(Some(
+                        &(title.to_string() + " - " + artist + " - " + "Vinyl"),
+                    ));
                     self.lyrics.clear();
                     let lyrics = track.lyrics();
                     let clone_lyrics = lyrics.clone();
