@@ -51,7 +51,9 @@ impl PlayerState {
 
     pub fn clear(&mut self) {
         self.player.stop();
+        self.player = Play::default();
         // We need save current_track for restore playlist
+        self.mpris.clear();
         let current_track = self.playlist.current_track;
         self.playlist = Playlist::new(Vec::new(), current_track);
     }

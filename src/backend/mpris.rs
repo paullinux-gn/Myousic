@@ -126,6 +126,27 @@ impl MprisController {
         ));
     }
 
+    pub fn clear(&self) {
+        let mut metadata = Metadata::new();
+        metadata.set_artist(None::<Vec<String>>);
+        metadata.set_title(None::<String>);
+        metadata.set_album(None::<String>);
+        metadata.set_length(None::<Time>);
+        metadata.set_art_url(None::<String>);
+
+        glib::spawn_future_local(glib::clone!(
+            #[weak(rename_to = mpris)]
+            self.mpris,
+            async move {
+                if let Some(mpris) = mpris.get()
+                    && let Err(err) = mpris.set_metadata(metadata).await
+                {
+                    error!("Unable to set MPRIS metadata: {err:?}");
+                }
+            }
+        ));
+    }
+
     pub fn set_track(&self, track: &TrackInfo) {
         self.track.replace(Some(track.clone()));
         self.update_metadata();
