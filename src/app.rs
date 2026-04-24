@@ -169,7 +169,7 @@ impl Component for AppModel {
                             set_vexpand: true,
                             set_valign: gtk::Align::Fill,
                             adw::StatusPage {
-                                set_icon_name: Some("Vinyl"),
+                                set_icon_name: Some(&fl!(I18N, "title")),
                                 set_margin_start: 12,
                                 set_margin_end: 12,
                                 set_title: "Vinyl",
@@ -789,7 +789,7 @@ impl Component for AppModel {
                 widgets.title.set_label("Title");
                 widgets.artist.set_label("Artist");
                 widgets.album.set_label("Album");
-                widgets.main_window.set_title(Some("Vinyl"));
+                widgets.main_window.set_title(Some(&fl!(I18N, "title")));
                 self.set_duration(100.0);
                 widgets.cover.set_icon_name(Some("Vinyl"));
                 if !self.vec_for_restore.is_empty() {
@@ -864,7 +864,7 @@ impl Component for AppModel {
                     widgets.artist_label.set_label(track.artist());
                     // Set window title as title and artist of current track
                     widgets.main_window.set_title(Some(
-                        &(title.to_string() + " - " + artist + " - " + "Vinyl"),
+                        &(title.to_string() + " - " + artist + " - " + &fl!(I18N, "title")),
                     ));
                     self.lyrics.clear();
                     let lyrics = track.lyrics();
