@@ -37,7 +37,3 @@ select-song = Select song
 select-folder = Select folder
 error-play-track = Error to play track
 error-set-track = Error to set track
-track = Track
-album = Album
-off = Off
-replaygain = ReplayGain
