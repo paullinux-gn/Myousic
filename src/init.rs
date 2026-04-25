@@ -155,6 +155,7 @@ pub fn ui_signals_handler(
     sender: ComponentSender<AppModel>,
     split_view: adw::OverlaySplitView,
     colapsed_button: gtk::Button,
+    volume_popover: gtk::Popover,
 ) {
     glib::clone!(
         #[strong]
@@ -169,6 +170,14 @@ pub fn ui_signals_handler(
             });
         }
     )();
+
+    volume_popover.connect_closed(glib::clone!(
+        #[strong]
+        sender,
+        move |_| {
+            sender.input(AppMsg::SetVolumeAccentActive(false));
+        }
+    ));
 
     glib::clone!(
         #[weak]
