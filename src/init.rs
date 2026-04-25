@@ -157,19 +157,13 @@ pub fn ui_signals_handler(
     colapsed_button: gtk::Button,
     volume_popover: gtk::Popover,
 ) {
-    glib::clone!(
+    split_view.connect_show_sidebar_notify(glib::clone!(
         #[strong]
         sender,
-        #[weak(rename_to=split_view)]
-        split_view,
-        move || {
-            split_view.connect_show_sidebar_notify({
-                move |sv| {
-                    sender.input(AppMsg::SetSidebarVisible(sv.shows_sidebar()));
-                }
-            });
+        move |sv| {
+            sender.input(AppMsg::SetSidebarVisible(sv.shows_sidebar()));
         }
-    )();
+    ));
 
     volume_popover.connect_closed(glib::clone!(
         #[strong]
@@ -179,19 +173,13 @@ pub fn ui_signals_handler(
         }
     ));
 
-    glib::clone!(
+    split_view.connect_collapsed_notify(glib::clone!(
         #[weak]
         colapsed_button,
-        #[weak]
-        split_view,
-        move || {
-            split_view.connect_collapsed_notify({
-                move |sv| {
-                    colapsed_button.set_visible(sv.is_collapsed());
-                }
-            });
+        move |sv| {
+            colapsed_button.set_visible(sv.is_collapsed());
         }
-    )();
+    ));
 }
 
 pub fn signals_from_enviroment(sender: ComponentSender<AppModel>) {
