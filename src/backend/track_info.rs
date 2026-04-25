@@ -89,7 +89,7 @@ impl TrackInfo {
 
     // Reference: https://gitlab.gnome.org/World/amberol/-/blob/main/src/audio/song.rs#L89
     pub fn new(path: &PathBuf) -> Self {
-        let file_probe = match Probe::open(&path) {
+        let file_probe = match Probe::open(path) {
             Ok(p) => p,
             Err(e) => {
                 error!("Error to open file {:?}: {}", path, e);
