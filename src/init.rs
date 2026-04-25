@@ -172,9 +172,9 @@ pub fn ui_signals_handler(
     )();
 
     volume_popover.connect_closed(glib::clone!(
-    #[strong]
-    sender,
-    move |_| {
+        #[strong]
+        sender,
+        move |_| {
             sender.input(AppMsg::SetVolumeAccentActive(false));
         }
     ));

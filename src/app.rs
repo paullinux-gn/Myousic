@@ -123,7 +123,7 @@ pub enum AppMsg {
     StartLyricsScroll,
     EndLyricsScroll,
     CopyLyricsLine,
-    SetVolumeAccentActive(bool)
+    SetVolumeAccentActive(bool),
 }
 
 #[derive(Debug)]
@@ -395,6 +395,7 @@ impl Component for AppModel {
                                                                         sender.input(AppMsg::ChangeVolumeScale(value));
                                                                         gtk::glib::Propagation::Stop
                                                                     },
+                                                                    // FIXME: If ButtonRelease happens outside the widget, EndChangeVolume is not send
                                                                     add_controller = gtk::EventControllerLegacy {
                                                                         set_propagation_phase: gtk::PropagationPhase::Capture,
                                                                         connect_event[sender] => move |_, event| {
