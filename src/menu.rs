@@ -44,10 +44,10 @@ impl SimpleComponent for MenuModel {
             &fl!(I18N, "clear") => ActionClearPlaylist,
             &fl!(I18N, "reload-library") => ActionReloadLibrary,
             section! {
-                "ReplayGain" {
-                    "Track" => SetReplayGainMode(0_u8),
-                    "Album" => SetReplayGainMode(1_u8),
-                    "Off" => SetReplayGainMode(2_u8),
+                &fl!(I18N, "replaygain") {
+                    &fl!(I18N, "track") => SetReplayGainMode(0_u8),
+                    &fl!(I18N, "album")  => SetReplayGainMode(1_u8),
+                    &fl!(I18N, "off")  => SetReplayGainMode(2_u8),
                 }
             },
             section! {
