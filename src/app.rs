@@ -123,6 +123,7 @@ pub enum AppMsg {
     StartLyricsScroll,
     EndLyricsScroll,
     CopyLyricsLine,
+    SetVolumeAccentActive(bool)
 }
 
 #[derive(Debug)]
@@ -382,6 +383,7 @@ impl Component for AppModel {
                                                             set_class_active: ("accent", model.getting_volume),
                                                             add_css_class: "flat",
                                                             #[wrap(Some)]
+                                                            #[name(volume_popover)]
                                                             set_popover = &gtk::Popover {
                                                                 set_size_request: (150, 50),
                                                                 gtk::Scale {
@@ -698,7 +700,9 @@ impl Component for AppModel {
             widgets.split_view,
             #[weak(rename_to=collapsed_button)]
             widgets.colapsed_button,
-            move || ui_signals_handler(sender, split_view, collapsed_button)
+            #[weak(rename_to=volume_popover)]
+            widgets.volume_popover,
+            move || ui_signals_handler(sender, split_view, collapsed_button, volume_popover)
         )();
 
         glib::clone!(
@@ -725,6 +729,7 @@ impl Component for AppModel {
             AppMsg::ToggleSearch => self.playlist.emit(PlaylistMsg::ToggleSearch),
             AppMsg::OpenRequest => self.open_dialog_folder.emit(OpenDialogMsg::Open),
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
+            AppMsg::SetVolumeAccentActive(visible) => self.set_getting_volume(visible),
             AppMsg::CopyLyricsLine => {
                 if !self.current_lyrics.is_empty()
                     && self.current_lyrics[self.current_lyrics_index].0.is_some()
