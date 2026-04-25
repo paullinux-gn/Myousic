@@ -6,10 +6,11 @@ pub struct GstReplayGain {
     rg_volume: gst::Element,
 }
 
+#[derive(Debug)]
 pub enum ReplayGainMode {
-    Album,
+    Off,
     Track,
-    Off
+    Album,
 }
 
 impl GstReplayGain {

@@ -15,6 +15,7 @@ use std::sync::Arc;
 use crate::about::About;
 use crate::backend::cover_cache::CoverCache;
 use crate::backend::player_state::PlayerState;
+use crate::backend::replaygain::ReplayGainMode;
 use crate::backend::track_info::TrackInfo;
 use crate::backend::utils::{open_paths, read_json, write_json};
 use crate::drag_overlay::DragOverlayModel;
@@ -123,6 +124,7 @@ pub enum AppMsg {
     StartLyricsScroll,
     EndLyricsScroll,
     CopyLyricsLine,
+    SetReplayGainMode(ReplayGainMode),
 }
 
 #[derive(Debug)]
@@ -727,6 +729,7 @@ impl Component for AppModel {
             AppMsg::ToggleSearch => self.playlist.emit(PlaylistMsg::ToggleSearch),
             AppMsg::OpenRequest => self.open_dialog_folder.emit(OpenDialogMsg::Open),
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
+            AppMsg::SetReplayGainMode(mode) => self.player_state.set_replaygain(mode),
             AppMsg::CopyLyricsLine => {
                 if !self.current_lyrics.is_empty()
                     && self.current_lyrics[self.current_lyrics_index].0.is_some()
