@@ -691,8 +691,6 @@ impl Component for AppModel {
         )();
         widgets.playlist_box.append(model.playlist.widget());
 
-        // widgets.main_header.pack_start(model.menu.widget());
-
         glib::clone!(
             #[strong]
             sender,
