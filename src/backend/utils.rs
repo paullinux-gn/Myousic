@@ -1,5 +1,6 @@
 use gtk::gio;
 use gtk::glib;
+use log::error;
 use relm4::prelude::*;
 use relm4::tokio;
 use std::fs;
@@ -47,6 +48,10 @@ pub async fn open_paths(
 ) -> Vec<Arc<TrackInfo>> {
     sender.input(AppMsg::Progress(0.0));
 
+    if let Err(e) = sender.input_sender().send(AppMsg::Progress(0.0)) {
+        error!("Failed to send Progress: {:?}", e);
+    }
+
     let received_paths = tokio::task::spawn_blocking(move || {
         paths
             .into_iter()
@@ -74,7 +79,9 @@ pub async fn open_paths(
         let info = Arc::new(TrackInfo::new(&path));
         items_backend.push(info);
         let progress = (process + 1) as f64 / total as f64;
-        sender.input(AppMsg::Progress(progress));
+        if let Err(e) = sender.input_sender().send(AppMsg::Progress(progress)) {
+            error!("Failed to send Progress: {:?}", e);
+        }
     }
 
     // Sort tracks by tags
@@ -86,10 +93,14 @@ pub async fn open_paths(
                 .then(a.track_number().cmp(&b.track_number()))
                 .then(a.path().cmp(b.path()))
         });
-        sender.input(AppMsg::ProgressFinished);
+        if let Err(e) = sender.input_sender().send(AppMsg::ProgressFinished) {
+            error!("Failed to send ProgressFinished: {:?}", e);
+        }
         return items_backend;
     }
-    sender.input(AppMsg::ProgressFinished);
+    if let Err(e) = sender.input_sender().send(AppMsg::ProgressFinished) {
+        error!("Failed to send ProgressFinished: {:?}", e);
+    }
 
     items_backend
 }
