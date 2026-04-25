@@ -37,3 +37,7 @@ select-song = Обрати композицію
 select-folder = Обрати теку
 error-play-track = Помилка відтворення композиції
 error-set-track = Помилка встановлення треку
+replaygain = Підсилення відтворення
+album = Альбом
+off = Вимкнено
+track = Композиція
