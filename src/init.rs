@@ -175,7 +175,7 @@ pub fn ui_signals_handler(
         #[strong]
         sender,
         move |_| {
-            sender.input(AppMsg::SetVolumeAccentActive(false));
+            sender.input(AppMsg::EndChangeVolume);
         }
     ));
 

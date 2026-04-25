@@ -123,7 +123,6 @@ pub enum AppMsg {
     StartLyricsScroll,
     EndLyricsScroll,
     CopyLyricsLine,
-    SetVolumeAccentActive(bool),
 }
 
 #[derive(Debug)]
@@ -730,7 +729,6 @@ impl Component for AppModel {
             AppMsg::ToggleSearch => self.playlist.emit(PlaylistMsg::ToggleSearch),
             AppMsg::OpenRequest => self.open_dialog_folder.emit(OpenDialogMsg::Open),
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
-            AppMsg::SetVolumeAccentActive(visible) => self.set_getting_volume(visible),
             AppMsg::CopyLyricsLine => {
                 if !self.current_lyrics.is_empty()
                     && self.current_lyrics[self.current_lyrics_index].0.is_some()
