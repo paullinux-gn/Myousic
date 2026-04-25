@@ -41,3 +41,7 @@ select-song = Выбрать трек
 select-folder = Выбрать папку
 error-play-track = Ошибка воспроизведения треков
 error-set-track = Ошибка при установке трека
+replaygain = Выравнивание громкости
+album = Альбом
+off = Отключить
+track = Трек
