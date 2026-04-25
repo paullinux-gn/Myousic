@@ -41,12 +41,19 @@ impl SimpleComponent for MenuModel {
             &fl!(I18N, "clear") => ActionClearPlaylist,
             &fl!(I18N, "reload-library") => ActionReloadLibrary,
             section! {
+                "ReplayGain" {
+                    "Track" => SetReplayGainTrack,
+                    "Album" => SetReplayGainAlbum,
+                    "Off" => SetReplayGainOff
+                }
+            },
+            section! {
                 &fl!(I18N, "about") => ActionAbout,
                 &fl!(I18N, "keyboard-shortcuts") => ShortcutsAction
             },
             section! {
                 &fl!(I18N, "quit") => ActionQuit
-            }
+            },
         }
     }
 
@@ -161,6 +168,14 @@ impl SimpleComponent for MenuModel {
 }
 
 relm4::new_action_group!(pub MainMenuActionGroup, "main_menu_action_group");
+
+relm4::new_action_group!(pub GstReplayGainActionGroup, "rp_action_group");
+
+relm4::new_stateless_action!(SetReplayGainTrack, GstReplayGainActionGroup, "rp_track");
+relm4::new_stateless_action!(SetReplayGainAlbum, GstReplayGainActionGroup, "rp_album");
+
+relm4::new_stateless_action!(SetReplayGainOff, GstReplayGainActionGroup, "rp_off");
+
 
 relm4::new_stateless_action!(ActionOpenRequest, MainMenuActionGroup, "open_request");
 relm4::new_stateless_action!(ActionOpenSong, MainMenuActionGroup, "open_song");
