@@ -5,17 +5,20 @@ use relm4::prelude::*;
 
 use crate::I18N;
 use crate::app::AppMsg;
+use crate::backend::replaygain::ReplayGainMode;
 use crate::shortcuts::ShortcutsAction;
 
 #[derive(Debug)]
 pub struct MenuModel {
     action_clear_playlist: RelmAction<ActionClearPlaylist>,
     action_reload_library: RelmAction<ActionReloadLibrary>,
+    actions_rp: RelmAction<SetReplayGainMode>,
 }
 
 #[derive(Debug)]
 pub enum MenuMsg {
     SetActionsEnabled(bool),
+    SetRpActionEnabled(bool),
 }
 
 #[relm4::component(pub)]
@@ -41,12 +44,19 @@ impl SimpleComponent for MenuModel {
             &fl!(I18N, "clear") => ActionClearPlaylist,
             &fl!(I18N, "reload-library") => ActionReloadLibrary,
             section! {
+                &fl!(I18N, "replaygain") {
+                    &fl!(I18N, "track") => SetReplayGainMode(0_u8),
+                    &fl!(I18N, "album")  => SetReplayGainMode(1_u8),
+                    &fl!(I18N, "off")  => SetReplayGainMode(2_u8),
+                }
+            },
+            section! {
                 &fl!(I18N, "about") => ActionAbout,
                 &fl!(I18N, "keyboard-shortcuts") => ShortcutsAction
             },
             section! {
                 &fl!(I18N, "quit") => ActionQuit
-            }
+            },
         }
     }
 
@@ -61,6 +71,26 @@ impl SimpleComponent for MenuModel {
         app.set_accelerators_for_action::<ActionClearPlaylist>(&["<primary>L"]);
         app.set_accelerators_for_action::<ActionQuit>(&["<primary>Q"]);
         app.set_accelerators_for_action::<ActionReloadLibrary>(&["<primary>R"]);
+
+        // We can't use ReplayGainMode directly, because glib requires to implement a bunch of useless traits
+        let actions_rp: RelmAction<SetReplayGainMode> = RelmAction::new_stateful_with_target_value(
+            &0u8,
+            glib::clone!(
+                #[strong]
+                sender,
+                move |_, state: &mut u8, value: u8| {
+                    *state = value;
+
+                    let mode = match value {
+                        1 => ReplayGainMode::Track,
+                        2 => ReplayGainMode::Album,
+                        _ => ReplayGainMode::Off,
+                    };
+
+                    sender.output(AppMsg::SetReplayGainMode(mode)).unwrap();
+                }
+            ),
+        );
 
         let action_reload_library: RelmAction<ActionReloadLibrary> = {
             RelmAction::new_stateless(glib::clone!(
@@ -138,11 +168,17 @@ impl SimpleComponent for MenuModel {
             action_reload_library,
             move || action_reload_library
         ))());
+        actions_group.add_action((glib::clone!(
+            #[strong]
+            actions_rp,
+            move || actions_rp
+        ))());
         actions_group.register_for_widget(&window);
 
         let model = MenuModel {
             action_clear_playlist,
             action_reload_library,
+            actions_rp,
         };
 
         let widgets = view_output!();
@@ -156,11 +192,16 @@ impl SimpleComponent for MenuModel {
                 self.action_clear_playlist.set_enabled(enabled);
                 self.action_reload_library.set_enabled(enabled)
             }
+            MenuMsg::SetRpActionEnabled(enabled) => {
+                self.actions_rp.set_enabled(enabled);
+            }
         }
     }
 }
 
 relm4::new_action_group!(pub MainMenuActionGroup, "main_menu_action_group");
+
+relm4::new_stateful_action!(SetReplayGainMode, MainMenuActionGroup, "replaygain", u8, u8);
 
 relm4::new_stateless_action!(ActionOpenRequest, MainMenuActionGroup, "open_request");
 relm4::new_stateless_action!(ActionOpenSong, MainMenuActionGroup, "open_song");

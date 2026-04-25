@@ -3,6 +3,8 @@ use crate::app::AppMsg;
 use crate::app::RepeatStage;
 use crate::backend::mpris::MprisController;
 use crate::backend::playlist::Playlist;
+use crate::backend::replaygain::GstReplayGain;
+use crate::backend::replaygain::ReplayGainMode;
 use crate::backend::track_info::TrackInfo;
 use gst::glib;
 use gst::prelude::*;
@@ -20,6 +22,7 @@ pub struct PlayerState {
     player: gst_play::Play,
     sender: ComponentSender<AppModel>,
     mpris: MprisController,
+    replaygain: Option<GstReplayGain>,
 }
 
 impl PlayerState {
@@ -37,6 +40,7 @@ impl PlayerState {
             playlist: Playlist::new(playlist, 0),
             player,
             mpris: MprisController::new(&sender),
+            replaygain: GstReplayGain::new().ok(),
             sender,
         };
 
@@ -223,5 +227,15 @@ impl PlayerState {
 
     pub fn extend(&mut self, vec: Vec<Arc<TrackInfo>>) {
         self.playlist.main_list.extend(vec)
+    }
+
+    pub fn set_replaygain(&self, mode: ReplayGainMode) {
+        if let Some(ref r) = self.replaygain {
+            r.set_mode(self.player.pipeline(), mode);
+        }
+    }
+
+    pub fn replaygain_available(&self) -> bool {
+        self.replaygain.is_some()
     }
 }
