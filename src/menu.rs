@@ -12,11 +12,13 @@ use crate::shortcuts::ShortcutsAction;
 pub struct MenuModel {
     action_clear_playlist: RelmAction<ActionClearPlaylist>,
     action_reload_library: RelmAction<ActionReloadLibrary>,
+    actions_rp: RelmAction<SetReplayGainMode>,
 }
 
 #[derive(Debug)]
 pub enum MenuMsg {
     SetActionsEnabled(bool),
+    SetRpActionEnabled(bool),
 }
 
 #[relm4::component(pub)]
@@ -71,7 +73,7 @@ impl SimpleComponent for MenuModel {
         app.set_accelerators_for_action::<ActionReloadLibrary>(&["<primary>R"]);
 
         // We can't use ReplayGainMode directly, because glib requires to implement a bunch of useless traits
-        let rp_action: RelmAction<SetReplayGainMode> = RelmAction::new_stateful_with_target_value(
+        let actions_rp: RelmAction<SetReplayGainMode> = RelmAction::new_stateful_with_target_value(
             &0u8,
             glib::clone!(
                 #[strong]
@@ -159,7 +161,6 @@ impl SimpleComponent for MenuModel {
             action_clear_playlist,
             move || action_clear_playlist
         ))());
-        actions_group.add_action(rp_action);
         actions_group.add_action(action_quit);
         actions_group.add_action(about_action);
         actions_group.add_action((glib::clone!(
@@ -167,11 +168,17 @@ impl SimpleComponent for MenuModel {
             action_reload_library,
             move || action_reload_library
         ))());
+        actions_group.add_action((glib::clone!(
+            #[strong]
+            actions_rp,
+            move || actions_rp
+        ))());
         actions_group.register_for_widget(&window);
 
         let model = MenuModel {
             action_clear_playlist,
             action_reload_library,
+            actions_rp,
         };
 
         let widgets = view_output!();
@@ -184,6 +191,9 @@ impl SimpleComponent for MenuModel {
             MenuMsg::SetActionsEnabled(enabled) => {
                 self.action_clear_playlist.set_enabled(enabled);
                 self.action_reload_library.set_enabled(enabled)
+            }
+            MenuMsg::SetRpActionEnabled(enabled) => {
+                self.actions_rp.set_enabled(enabled);
             }
         }
     }

@@ -824,13 +824,17 @@ impl Component for AppModel {
                 widgets.main_stack.set_visible_child_name("main_view");
                 widgets.progress_bar.set_visible(true);
                 widgets.progress_bar.set_fraction(process);
-                self.menu.emit(MenuMsg::SetActionsEnabled(false))
+                self.menu.emit(MenuMsg::SetActionsEnabled(false));
+                self.menu.emit(MenuMsg::SetRpActionEnabled(false));
             }
             AppMsg::ProgressFinished => {
                 widgets.progress_bar.set_visible(false);
                 self.playlist
                     .emit(PlaylistMsg::ChangeStackChild("full_playlist".to_string()));
-                self.menu.emit(MenuMsg::SetActionsEnabled(true))
+                self.menu.emit(MenuMsg::SetActionsEnabled(true));
+                self.menu.emit(MenuMsg::SetRpActionEnabled(
+                    self.player_state.replaygain_available(),
+                ));
             }
             AppMsg::TrackNext => {
                 if self.is_shuffle {
