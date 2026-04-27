@@ -37,3 +37,7 @@ ui = Kasutajaliides
 lyrics = Laulusõnad
 player = Meediaesitaja
 error-update-music-box = Viga muusikaesitaja uuendamisel
+replaygain = Esitusvaljuse tundlikkus
+album = Album
+off = Pole kasutusel
+track = Lugu
