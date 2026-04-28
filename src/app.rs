@@ -232,7 +232,7 @@ impl Component for AppModel {
                                     set_vexpand: true,
                                     set_enable_transitions: true,
                                     set_transition_duration: 100,
-                                    add_titled_with_icon[Some("Player"), &fl!(I18N, "player"), "audio-x-generic-symbolic"] = &gtk::Box {
+                                    add_titled_with_icon[Some("Player"), &fl!(I18N, "player"), "audio-generic-symbolic"] = &gtk::Box {
                                         set_orientation: gtk::Orientation::Vertical,
                                         set_valign: gtk::Align::Center,
                                         set_halign: gtk::Align::Fill,
@@ -353,7 +353,7 @@ impl Component for AppModel {
                                                             set_margin_end: 12,
                                                             set_align: gtk::Align::Center,
                                                             add_css_class: "circular",
-                                                            set_icon_name: "media-skip-backward-symbolic",
+                                                            set_icon_name: "skip-backward-symbolic",
                                                             connect_clicked => AppMsg::TrackPrevious
                                                         },
                                                         gtk::Button {
@@ -367,7 +367,7 @@ impl Component for AppModel {
                                                             set_margin_start: 12,
                                                             set_align: gtk::Align::Center,
                                                             add_css_class: "circular",
-                                                            set_icon_name: "media-skip-forward-symbolic",
+                                                            set_icon_name: "skip-forward-symbolic",
                                                             connect_clicked => AppMsg::TrackNext
                                                         },
                                                     },
@@ -419,7 +419,7 @@ impl Component for AppModel {
                                                             set_margin_start: 3,
                                                             set_margin_end: 3,
                                                             set_align: gtk::Align::Center,
-                                                            set_icon_name: "media-playlist-shuffle-symbolic",
+                                                            set_icon_name: "playlist-shuffle-symbolic",
                                                             add_css_class: "flat",
                                                             #[watch]
                                                             set_class_active: ("accent", model.is_shuffle),
@@ -483,7 +483,7 @@ impl Component for AppModel {
                                                     gtk::Button {
                                                         set_align: gtk::Align::Center,
                                                         set_css_classes: &["circular", "flat"],
-                                                        set_icon_name: "media-skip-backward-symbolic",
+                                                        set_icon_name: "skip-backward-symbolic",
                                                         set_margin_end: 3,
                                                         connect_clicked => AppMsg::TrackPrevious
                                                     },
@@ -498,7 +498,7 @@ impl Component for AppModel {
                                                     gtk::Button {
                                                         set_align: gtk::Align::Center,
                                                         set_css_classes: &["circular", "flat"],
-                                                        set_icon_name: "media-skip-forward-symbolic",
+                                                        set_icon_name: "skip-forward-symbolic",
                                                         connect_clicked => AppMsg::TrackNext
                                                     }
                                                 },
@@ -540,7 +540,7 @@ impl Component for AppModel {
                                                     set_margin_start: 12,
                                                     set_margin_end: 12,
                                                     set_title: &fl!(I18N, "no-lyrics"),
-                                                    set_icon_name: Some("system-search-symbolic"),
+                                                    set_icon_name: Some("search-symbolic"),
                                                 }
                                             } -> {
                                                 set_name: "empty_lyrics"
@@ -564,7 +564,7 @@ impl Component for AppModel {
                                         set_margin_start: 3,
                                         set_margin_end: 3,
                                         set_align: gtk::Align::Center,
-                                        set_icon_name: "media-playlist-shuffle-symbolic",
+                                        set_icon_name: "playlist-shuffle-symbolic",
                                         add_css_class: "flat",
                                         #[watch]
                                         set_visible: !model.visible_sidebar,
@@ -584,7 +584,7 @@ impl Component for AppModel {
                                     },
                                 },
                                 pack_end = &gtk::Button {
-                                    set_icon_name: "system-search-symbolic",
+                                    set_icon_name: "search-symbolic",
                                     add_css_class: "flat",
                                     connect_clicked => AppMsg::ToggleSearch
                                 },
@@ -660,16 +660,16 @@ impl Component for AppModel {
             tracker: 0,
             playlist,
             menu,
-            play_pause: "media-playback-start-symbolic",
+            play_pause: "playback-start-symbolic",
             position: 0.0,
             duration: 100.0,
             getting_position: false,
             getting_volume: false,
             repeat_stage: RepeatStage::NotRepeat,
-            repeat_icon: "media-playlist-consecutive-symbolic",
+            repeat_icon: "playlist-consecutive-symbolic",
             is_shuffle: false,
             volume_value: 1.0,
-            volume_icon: "audio-volume-high-symbolic",
+            volume_icon: "volume-high-symbolic",
             is_drag: false,
             visible_sidebar: true,
             current_lyrics: vec![],
@@ -758,7 +758,7 @@ impl Component for AppModel {
             }
             AppMsg::Stop => {
                 self.player_state.stop();
-                self.set_play_pause("media-playback-start-symbolic");
+                self.set_play_pause("playback-start-symbolic");
                 self.set_position(0.0);
             }
             AppMsg::DragEnter => self.set_is_drag(true),
@@ -808,12 +808,12 @@ impl Component for AppModel {
             }
             AppMsg::Play => {
                 self.player_state.play();
-                self.set_play_pause("media-playback-pause-symbolic");
+                self.set_play_pause("playback-pause-symbolic");
                 self.playlist.emit(PlaylistMsg::Play);
             }
             AppMsg::Pause => {
                 self.player_state.pause();
-                self.set_play_pause("media-playback-start-symbolic");
+                self.set_play_pause("playback-start-symbolic");
                 self.playlist.emit(PlaylistMsg::Pause);
             }
             AppMsg::Quit => {
@@ -938,13 +938,13 @@ impl Component for AppModel {
             }
             AppMsg::UpdateUiInitialTrack => {
                 sender.input(AppMsg::UpdateMusicBox);
-                self.set_play_pause("media-playback-start-symbolic");
+                self.set_play_pause("playback-start-symbolic");
                 self.playlist.emit(PlaylistMsg::Pause);
             }
             AppMsg::UpdateUiSimpleTrack => {
                 sender.input(AppMsg::UpdateMusicBox);
                 self.set_position(0.0);
-                self.set_play_pause("media-playback-pause-symbolic");
+                self.set_play_pause("playback-pause-symbolic");
                 self.playlist.emit(PlaylistMsg::Play);
             }
             AppMsg::AdwToastBuild(message) => {
@@ -980,7 +980,7 @@ impl Component for AppModel {
                         {
                             self.player_state.set_current_track(0);
                             self.player_state.stop_track();
-                            self.set_play_pause("media-playback-start-symbolic");
+                            self.set_play_pause("playback-start-symbolic");
                             self.set_position(0.0);
                             return sender.input(AppMsg::UpdateUiInitialTrack);
                         }
@@ -1088,9 +1088,9 @@ impl Component for AppModel {
                 self.player_state.set_mpris_repeat_stage(stage);
                 self.set_repeat_stage(stage);
                 self.set_repeat_icon(match self.repeat_stage {
-                    RepeatStage::RepeatTrack => "media-playlist-repeat-song-symbolic",
-                    RepeatStage::RepeatPlaylist => "media-playlist-repeat-symbolic",
-                    RepeatStage::NotRepeat => "media-playlist-consecutive-symbolic",
+                    RepeatStage::RepeatTrack => "playlist-repeat-song-symbolic",
+                    RepeatStage::RepeatPlaylist => "playlist-repeat-symbolic",
+                    RepeatStage::NotRepeat => "playlist-consecutive-symbolic",
                 });
             }
             AppMsg::ChangeVolume(value) => {
@@ -1112,13 +1112,13 @@ impl Component for AppModel {
             }
             AppMsg::ChangeVolumeIcon => {
                 if self.volume_value >= 0.8 {
-                    self.set_volume_icon("audio-volume-high-symbolic");
+                    self.set_volume_icon("volume-high-symbolic");
                 } else if self.volume_value >= 0.5 && self.volume_value < 0.8 {
-                    self.set_volume_icon("audio-volume-medium-symbolic");
+                    self.set_volume_icon("volume-medium-symbolic");
                 } else if self.volume_value > 0.0 && self.volume_value < 0.5 {
-                    self.set_volume_icon("audio-volume-low-symbolic");
+                    self.set_volume_icon("volume-low-symbolic");
                 } else {
-                    self.set_volume_icon("audio-volume-muted-symbolic");
+                    self.set_volume_icon("volume-muted-symbolic");
                 }
             }
             AppMsg::RestorePlaylist => {

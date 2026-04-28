@@ -11,4 +11,60 @@
     <gresource prefix="page/codeberg/M23Snezhok/Vinyl/icons/scalable/actions/">
         <file preprocess="xml-stripblanks" alias="attachment-symbolic.svg">hicolor/scalable/actions/attachment-symbolic.svg</file>
     </gresource>
+
+    <gresource prefix="page/codeberg/M23Snezhok/Vinyl/icons/scalable/actions/">
+        <file preprocess="xml-stripblanks" alias="audio-generic-symbolic.svg">hicolor/scalable/actions/audio-generic-symbolic.svg</file>
+    </gresource>
+
+    <gresource prefix="page/codeberg/M23Snezhok/Vinyl/icons/scalable/actions/">
+        <file preprocess="xml-stripblanks" alias="skip-backward-symbolic.svg">hicolor/scalable/actions/skip-backward-symbolic.svg</file>
+    </gresource>
+
+    <gresource prefix="page/codeberg/M23Snezhok/Vinyl/icons/scalable/actions/">
+        <file preprocess="xml-stripblanks" alias="skip-forward-symbolic.svg">hicolor/scalable/actions/skip-forward-symbolic.svg</file>
+    </gresource>
+
+    <gresource prefix="page/codeberg/M23Snezhok/Vinyl/icons/scalable/actions/">
+        <file preprocess="xml-stripblanks" alias="search-symbolic.svg">hicolor/scalable/actions/search-symbolic.svg</file>
+    </gresource>
+
+    <gresource prefix="page/codeberg/M23Snezhok/Vinyl/icons/scalable/actions/">
+        <file preprocess="xml-stripblanks" alias="playlist-shuffle-symbolic.svg">hicolor/scalable/actions/playlist-shuffle-symbolic.svg</file>
+    </gresource>
+
+    <gresource prefix="page/codeberg/M23Snezhok/Vinyl/icons/scalable/actions/">
+        <file preprocess="xml-stripblanks" alias="playlist-consecutive-symbolic.svg">hicolor/scalable/actions/playlist-consecutive-symbolic.svg</file>
+    </gresource>
+
+    <gresource prefix="page/codeberg/M23Snezhok/Vinyl/icons/scalable/actions/">
+        <file preprocess="xml-stripblanks" alias="playback-start-symbolic.svg">hicolor/scalable/actions/playback-start-symbolic.svg</file>
+    </gresource>
+
+    <gresource prefix="page/codeberg/M23Snezhok/Vinyl/icons/scalable/actions/">
+        <file preprocess="xml-stripblanks" alias="playback-pause-symbolic.svg">hicolor/scalable/actions/playback-pause-symbolic.svg</file>
+    </gresource>
+
+    <gresource prefix="page/codeberg/M23Snezhok/Vinyl/icons/scalable/actions/">
+        <file preprocess="xml-stripblanks" alias="playlist-repeat-song-symbolic.svg">hicolor/scalable/actions/playlist-repeat-song-symbolic.svg</file>
+    </gresource>
+
+    <gresource prefix="page/codeberg/M23Snezhok/Vinyl/icons/scalable/actions/">
+        <file preprocess="xml-stripblanks" alias="playlist-repeat-symbolic.svg">hicolor/scalable/actions/playlist-repeat-symbolic.svg</file>
+    </gresource>
+
+    <gresource prefix="page/codeberg/M23Snezhok/Vinyl/icons/scalable/actions/">
+        <file preprocess="xml-stripblanks" alias="volume-high-symbolic.svg">hicolor/scalable/actions/volume-high-symbolic.svg</file>
+    </gresource>
+
+    <gresource prefix="page/codeberg/M23Snezhok/Vinyl/icons/scalable/actions/">
+        <file preprocess="xml-stripblanks" alias="volume-medium-symbolic.svg">hicolor/scalable/actions/volume-medium-symbolic.svg</file>
+    </gresource>
+
+    <gresource prefix="page/codeberg/M23Snezhok/Vinyl/icons/scalable/actions/">
+        <file preprocess="xml-stripblanks" alias="volume-low-symbolic.svg">hicolor/scalable/actions/volume-low-symbolic.svg</file>
+    </gresource>
+
+    <gresource prefix="page/codeberg/M23Snezhok/Vinyl/icons/scalable/actions/">
+        <file preprocess="xml-stripblanks" alias="volume-muted-symbolic.svg">hicolor/scalable/actions/volume-muted-symbolic.svg</file>
+    </gresource>
 </gresources>
