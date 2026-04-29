@@ -1122,6 +1122,7 @@ impl Component for AppModel {
                 }
             }
             AppMsg::RestorePlaylist => {
+                self.player_state.signal_handler();
                 if self.vec_for_restore.is_empty() {
                     let (vec, current_track, position) = read_json();
                     if let Some(vec) = vec {

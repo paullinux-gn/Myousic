@@ -131,7 +131,8 @@ impl PlayerState {
         self.sender.input(AppMsg::UpdateUiSimpleTrack);
         self.play_track();
     }
-    fn signal_handler(&self) {
+
+    pub fn signal_handler(&self) {
         let bus = self.player.message_bus();
         bus.set_sync_handler(glib::clone!(
             #[strong(rename_to=sender)]
