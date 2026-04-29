@@ -139,7 +139,7 @@ impl CoverCache {
         }
 
         if let Some(path) = path {
-            let ext_cover_basename = ["Cover", "cover", "Folder", "folder"];
+            let ext_cover_basename = ["Cover", "cover", "Folder", "folder", "front", "Front"];
             let ext_cover_ext = ["jpg", "png"];
 
             let ext_covers = ext_cover_basename
