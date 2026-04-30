@@ -757,9 +757,11 @@ impl Component for AppModel {
                 }
             }
             AppMsg::Stop => {
-                self.player_state.stop();
-                self.set_play_pause("playback-start-symbolic");
-                self.set_position(0.0);
+                if self.player_state.len() != 0 {
+                    self.player_state.stop();
+                    self.set_play_pause("playback-start-symbolic");
+                    self.set_position(0.0);
+                }
             }
             AppMsg::DragEnter => self.set_is_drag(true),
             AppMsg::DragLeave => self.set_is_drag(false),
@@ -807,14 +809,18 @@ impl Component for AppModel {
                 }
             }
             AppMsg::Play => {
-                self.player_state.play();
-                self.set_play_pause("playback-pause-symbolic");
-                self.playlist.emit(PlaylistMsg::Play);
+                if self.player_state.len() != 0 {
+                    self.player_state.play();
+                    self.set_play_pause("playback-pause-symbolic");
+                    self.playlist.emit(PlaylistMsg::Play);
+                }
             }
             AppMsg::Pause => {
-                self.player_state.pause();
-                self.set_play_pause("playback-start-symbolic");
-                self.playlist.emit(PlaylistMsg::Pause);
+                if self.player_state.len() != 0 {
+                    self.player_state.pause();
+                    self.set_play_pause("playback-start-symbolic");
+                    self.playlist.emit(PlaylistMsg::Pause);
+                }
             }
             AppMsg::Quit => {
                 let gtk_app = relm4::main_application();
@@ -1122,7 +1128,6 @@ impl Component for AppModel {
                 }
             }
             AppMsg::RestorePlaylist => {
-                self.player_state.signal_handler();
                 if self.vec_for_restore.is_empty() {
                     let (vec, current_track, position) = read_json();
                     if let Some(vec) = vec {

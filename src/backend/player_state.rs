@@ -55,7 +55,6 @@ impl PlayerState {
 
     pub fn clear(&mut self) {
         self.player.stop();
-        self.player = Play::default();
         // We need save current_track for restore playlist
         self.mpris.clear();
         let current_track = self.playlist.current_track;
@@ -132,7 +131,7 @@ impl PlayerState {
         self.play_track();
     }
 
-    pub fn signal_handler(&self) {
+    fn signal_handler(&self) {
         let bus = self.player.message_bus();
         bus.set_sync_handler(glib::clone!(
             #[strong(rename_to=sender)]
