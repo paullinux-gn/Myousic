@@ -8,3 +8,75 @@ steps:
     commands:
       - rustup component add rustfmt
       - cargo fmt --all -- --check
+  clippy:
+    when:
+      event: [push, pull_request, tag]
+    image: fedora:44
+    commands:
+      - dnf -y update --refresh
+      - >-
+        dnf -y install
+        gtk4-devel
+        libadwaita-devel
+        graphene-devel
+        cargo
+        cargo-clippy
+        gstreamer1-devel
+        gstreamer1-plugins-base-tools
+        gstreamer1-plugins-base-devel
+        gstreamer1-plugins-good
+        gstreamer1-plugins-good-extras
+        gstreamer1-plugins-ugly-free
+        gstreamer1-plugins-bad-free
+        gstreamer1-plugins-bad-free-devel
+        gstreamer1-plugins-bad-free-extras
+      - cargo clippy -j 4 --all-targets --all-features -- -D warnings
+  check:
+    when:
+      event: [push, pull_request, tag]
+    image: fedora:44
+    commands:
+      - dnf -y update --refresh
+      - >-
+        dnf -y install
+        gtk4-devel
+        libadwaita-devel
+        graphene-devel
+        cargo
+        gstreamer1-devel
+        gstreamer1-plugins-base-tools
+        gstreamer1-plugins-base-devel
+        gstreamer1-plugins-good
+        gstreamer1-plugins-good-extras
+        gstreamer1-plugins-ugly-free
+        gstreamer1-plugins-bad-free
+        gstreamer1-plugins-bad-free-devel
+        gstreamer1-plugins-bad-free-extras
+      - cargo check --all-targets --all-features -j 4
+
+  release:
+    when:
+      event: tag
+    image: fedora:44
+    commands:
+      - dnf -y update --refresh
+      - >-
+        dnf -y install
+        gtk4-devel
+        libadwaita-devel
+        graphene-devel
+        cargo
+        gstreamer1-devel
+        gstreamer1-plugins-base-tools
+        gstreamer1-plugins-base-devel
+        gstreamer1-plugins-good
+        gstreamer1-plugins-good-extras
+        gstreamer1-plugins-ugly-free
+        gstreamer1-plugins-bad-free
+        gstreamer1-plugins-bad-free-devel
+        gstreamer1-plugins-bad-free-extras
+      - cargo build --release -j 4
+    depends_on:
+        - fmt
+        - clippy
+        - check
