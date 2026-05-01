@@ -141,17 +141,34 @@ impl CoverCache {
         if let Some(path) = path {
             let ext_cover_basename = ["Cover", "cover", "Folder", "folder", "front", "Front"];
             let ext_cover_ext = ["jpg", "png"];
+            let ext_dir_basename = ["Artwork", "Covers", "artwork", "covers"];
             let ext_covers: Vec<String> = ext_cover_basename
                 .iter()
                 .flat_map(|&b| ext_cover_ext.iter().map(move |&e| format!("{}.{}", b, e)))
                 .collect();
-            for name in ext_covers {
+            for name in &ext_covers {
                 let mut cover_file = PathBuf::from(path);
                 cover_file.push(name);
 
                 let file = gio::File::for_path(&cover_file);
                 if let Ok(res) = file.load_bytes(None::<&gio::Cancellable>) {
                     return Some(res.0);
+                }
+            }
+            for dir in ext_dir_basename {
+                let mut dir_path = PathBuf::from(path);
+                dir_path.push(dir);
+
+                if dir_path.is_dir() {
+                    for name in &ext_covers {
+                        let mut cover_file = dir_path.clone();
+                        cover_file.push(name);
+
+                        let file = gio::File::for_path(&cover_file);
+                        if let Ok(res) = file.load_bytes(None::<&gio::Cancellable>) {
+                            return Some(res.0);
+                        }
+                    }
                 }
             }
         }
