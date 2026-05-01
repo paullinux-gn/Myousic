@@ -13,7 +13,7 @@ steps:
       event: [push, pull_request, tag]
     image: fedora:44
     commands:
-      - dnf -y update
+      - dnf -y update --refresh
       - >-
         dnf -y install
         gtk4-devel
@@ -35,7 +35,7 @@ steps:
       event: [push, pull_request, tag]
     image: fedora:44
     commands:
-      - dnf -y update
+      - dnf -y update --refresh
       - >-
         dnf -y install
         gtk4-devel
@@ -58,7 +58,7 @@ steps:
       event: tag
     image: fedora:44
     commands:
-      - dnf -y update
+      - dnf -y update --refresh
       - >-
         dnf -y install
         gtk4-devel
@@ -75,7 +75,7 @@ steps:
         gstreamer1-plugins-bad-free-devel
         gstreamer1-plugins-bad-free-extras
       - cargo build --release -j 4
-    depends on:
+    depends_on:
         - fmt
         - clippy
         - check
