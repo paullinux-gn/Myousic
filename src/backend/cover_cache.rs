@@ -141,19 +141,10 @@ impl CoverCache {
         if let Some(path) = path {
             let ext_cover_basename = ["Cover", "cover", "Folder", "folder", "front", "Front"];
             let ext_cover_ext = ["jpg", "png"];
-
-            let ext_covers = ext_cover_basename
+            let ext_covers: Vec<String> = ext_cover_basename
                 .iter()
-                .map(|&b| {
-                    ext_cover_ext
-                        .iter()
-                        .map(move |&e| format!("{}.{}", &b, &e))
-                        .collect::<Vec<_>>()
-                })
-                .fold(vec![], |mut v, mut dat| {
-                    v.append(&mut dat);
-                    v
-                });
+                .flat_map(|&b| ext_cover_ext.iter().map(move |&e| format!("{}.{}", b, e)))
+                .collect();
             for name in ext_covers {
                 let mut cover_file = PathBuf::from(path);
                 cover_file.push(name);
