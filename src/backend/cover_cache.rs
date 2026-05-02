@@ -67,7 +67,7 @@ impl CoverCache {
         self.disk_index.get(uuid)
     }
 
-    pub fn cover_art(&mut self, path: &Path, tag: &Tag) -> Option<String> {
+    pub fn cover_art(&mut self, path: &Path, tag: &Tag, detail_scan: bool) -> Option<String> {
         let mut album = None;
         let mut album_artist = None;
         let mut track_artist = None;
@@ -90,7 +90,7 @@ impl CoverCache {
 
         let mut hasher = Sha256::new();
 
-        if let Some(album) = album {
+        if let Some(album) = album && !detail_scan {
             hasher.update(&album);
             if let Some(artist) = album_artist.or(track_artist) {
                 hasher.update(&artist);

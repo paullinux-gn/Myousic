@@ -64,6 +64,7 @@ pub struct AppModel {
     current_lyrics: Vec<(Option<f64>, String)>,
     current_lyrics_index: usize,
     is_scroll_lyrics: bool,
+    more_detail_tag_scan: bool,
 }
 
 #[derive(Debug, PartialEq, Clone, Copy)]
@@ -125,6 +126,7 @@ pub enum AppMsg {
     EndLyricsScroll,
     CopyLyricsLine,
     SetReplayGainMode(ReplayGainMode),
+    SetDetailScan(bool),
 }
 
 #[derive(Debug)]
@@ -168,33 +170,51 @@ impl Component for AppModel {
                         },
                         adw::Clamp {
                             set_maximum_size: 450,
-                            set_vexpand: true,
+                            set_vexpand: false,
                             set_valign: gtk::Align::Fill,
                             adw::StatusPage {
-                                set_icon_name: Some(&fl!(I18N, "title")),
                                 set_margin_start: 12,
                                 set_margin_end: 12,
+                                set_icon_name: Some(&fl!(I18N, "title")),
                                 set_title: "Vinyl",
                                 set_description: Some(&fl!(I18N, "initial-description")),
                                 gtk::Box {
                                     set_orientation: gtk::Orientation::Vertical,
                                     set_halign: gtk::Align::Center,
-                                    set_homogeneous: true,
                                     set_spacing: 12,
-                                    gtk::Button {
-                                        set_label: &fl!(I18N, "restore-playlist"),
-                                        set_css_classes: &["pill", "suggested-action"],
-                                        connect_clicked => AppMsg::RestorePlaylist,
+                                    gtk::Box {
+                                        set_homogeneous: true,
+                                        set_orientation: gtk::Orientation::Vertical,
+                                        set_halign: gtk::Align::Center,
+                                        set_spacing: 12,
+                                        gtk::Button {
+                                            set_label: &fl!(I18N, "restore-playlist"),
+                                            set_css_classes: &["pill", "suggested-action"],
+                                            connect_clicked => AppMsg::RestorePlaylist,
+                                        },
+                                        gtk::Button {
+                                            set_label: &fl!(I18N, "open-folder"),
+                                            add_css_class: "pill",
+                                            connect_clicked => AppMsg::OpenRequest,
+                                        },
+                                        gtk::Button {
+                                            set_label: &fl!(I18N, "add-song"),
+                                            add_css_class: "pill",
+                                            connect_clicked => AppMsg::OpenSong,
+                                        },
                                     },
-                                    gtk::Button {
-                                        set_label: &fl!(I18N, "open-folder"),
-                                        add_css_class: "pill",
-                                        connect_clicked => AppMsg::OpenRequest,
-                                    },
-                                    gtk::Button {
-                                        set_label: &fl!(I18N, "add-song"),
-                                        add_css_class: "pill",
-                                        connect_clicked => AppMsg::OpenSong,
+                                    gtk::Box {
+                                        set_margin_top: 5,
+                                        set_orientation: gtk::Orientation::Horizontal,
+                                        set_spacing: 5,
+                                        gtk::CheckButton {
+                                            connect_active_notify[sender] => move |btn| {
+                                                sender.input(AppMsg::SetDetailScan(btn.is_active()));
+                                            }
+                                        },
+                                        gtk::Label {
+                                            set_label: "More detail metadata scan"
+                                        }
                                     }
                                 }
                             }
@@ -675,6 +695,7 @@ impl Component for AppModel {
             current_lyrics: vec![],
             current_lyrics_index: 0,
             is_scroll_lyrics: false,
+            more_detail_tag_scan: false,
         };
         let lyrics_view = &model.lyrics.view;
         let toast_overlay = model.toaster.overlay_widget();
@@ -730,6 +751,7 @@ impl Component for AppModel {
             AppMsg::OpenRequest => self.open_dialog_folder.emit(OpenDialogMsg::Open),
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
             AppMsg::SetReplayGainMode(mode) => self.player_state.set_replaygain(mode),
+            AppMsg::SetDetailScan(active) => self.set_more_detail_tag_scan(active),
             AppMsg::CopyLyricsLine => {
                 if !self.current_lyrics.is_empty()
                     && self.current_lyrics[self.current_lyrics_index].0.is_some()
@@ -1056,8 +1078,11 @@ impl Component for AppModel {
                 sender.oneshot_command(glib::clone!(
                     #[strong]
                     sender,
+                    #[strong(rename_to=more_detail_tag_scan)]
+                    self.more_detail_tag_scan,
                     async move {
-                        let items_backend = open_paths(paths, sender, sort).await;
+                        let items_backend =
+                            open_paths(paths, sender, sort, more_detail_tag_scan).await;
                         CommandMsg::AddFiles(items_backend)
                     }
                 ));
@@ -1147,8 +1172,12 @@ impl Component for AppModel {
                         sender,
                         #[strong(rename_to=vec_for_restore)]
                         self.vec_for_restore,
+                        #[strong(rename_to=more_detail_tag_scan)]
+                        self.more_detail_tag_scan,
                         async move {
-                            let items_backend = open_paths(vec_for_restore, sender, false).await;
+                            let items_backend =
+                                open_paths(vec_for_restore, sender, false, more_detail_tag_scan)
+                                    .await;
                             CommandMsg::RestoreFiles(items_backend)
                         }
                     ));

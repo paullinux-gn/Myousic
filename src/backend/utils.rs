@@ -45,6 +45,7 @@ pub async fn open_paths(
     paths: Vec<PathBuf>,
     sender: ComponentSender<AppModel>,
     sort: bool,
+    detail_scan: bool,
 ) -> Vec<Arc<TrackInfo>> {
     sender.input(AppMsg::Progress(0.0));
 
@@ -76,7 +77,7 @@ pub async fn open_paths(
     let mut items_backend = Vec::new();
 
     for (process, path) in received_paths.into_iter().enumerate() {
-        let info = Arc::new(TrackInfo::new(&path));
+        let info = Arc::new(TrackInfo::new(&path, detail_scan));
         items_backend.push(info);
         let progress = (process + 1) as f64 / total as f64;
         if let Err(e) = sender.input_sender().send(AppMsg::Progress(progress)) {

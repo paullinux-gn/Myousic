@@ -20,7 +20,7 @@ use std::{
 
 use crate::{app::AppMsg, i18n::I18N};
 
-pub static APP_ID: &str = "page.codeberg.M23Snezhok.Vinyl";
+pub static APP_ID: &str = "page.codeberg.M23Snezhok.Vinyl.test";
 pub static OPEN_FILE: Mutex<Option<Vec<PathBuf>>> = Mutex::new(None);
 pub static APP_SENDER: OnceLock<ComponentSender<AppModel>> = OnceLock::new();
 
