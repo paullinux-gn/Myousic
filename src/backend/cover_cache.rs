@@ -68,35 +68,40 @@ impl CoverCache {
     }
 
     pub fn cover_art(&mut self, path: &Path, tag: &Tag, detail_scan: bool) -> Option<String> {
-        let mut album = None;
-        let mut album_artist = None;
-        let mut track_artist = None;
-
-        fn get_text(value: &ItemValue) -> Option<String> {
-            match value {
-                ItemValue::Text(s) => Some(s.to_string()),
-                _ => None,
-            }
-        }
-
-        for item in tag.items() {
-            match item.key() {
-                lofty::prelude::ItemKey::AlbumTitle => album = get_text(item.value()),
-                lofty::prelude::ItemKey::AlbumArtist => album_artist = get_text(item.value()),
-                lofty::prelude::ItemKey::TrackArtist => track_artist = get_text(item.value()),
-                _ => (),
-            }
-        }
-
         let mut hasher = Sha256::new();
 
-        if let Some(album) = album && !detail_scan {
-            hasher.update(&album);
-            if let Some(artist) = album_artist.or(track_artist) {
-                hasher.update(&artist);
+        if !detail_scan {
+            let mut album = None;
+            let mut album_artist = None;
+            let mut track_artist = None;
+
+            fn get_text(value: &ItemValue) -> Option<String> {
+                match value {
+                    ItemValue::Text(s) => Some(s.to_string()),
+                    _ => None,
+                }
             }
-            if let Some(parent) = path.parent() {
-                let s = parent.to_str().unwrap();
+
+            for item in tag.items() {
+                match item.key() {
+                    lofty::prelude::ItemKey::AlbumTitle => album = get_text(item.value()),
+                    lofty::prelude::ItemKey::AlbumArtist => album_artist = get_text(item.value()),
+                    lofty::prelude::ItemKey::TrackArtist => track_artist = get_text(item.value()),
+                    _ => (),
+                }
+            }
+
+            if let Some(album) = album {
+                hasher.update(&album);
+                if let Some(artist) = album_artist.or(track_artist) {
+                    hasher.update(&artist);
+                }
+                if let Some(parent) = path.parent() {
+                    let s = parent.to_str().unwrap();
+                    hasher.update(s);
+                }
+            } else {
+                let s = path.to_str().unwrap();
                 hasher.update(s);
             }
         } else {
