@@ -88,7 +88,7 @@ impl TrackInfo {
     }
 
     // Reference: https://gitlab.gnome.org/World/amberol/-/blob/main/src/audio/song.rs#L89
-    pub fn new(path: &PathBuf) -> Self {
+    pub fn new(path: &PathBuf, detail_scan: bool) -> Self {
         let file_probe = match Probe::open(path) {
             Ok(p) => p,
             Err(e) => {
@@ -128,7 +128,7 @@ impl TrackInfo {
             raw_lyrics = Self::get_raw_lyrics(path, tag);
             track_number = tag.track();
             disc_number = tag.disk();
-            cover_uuid = cover_cache.cover_art(path, tag);
+            cover_uuid = cover_cache.cover_art(path, tag, detail_scan);
         } else {
             for tag in tagged_file.tags() {
                 artist = Some(tag.get_strings(ItemKey::TrackArtist).join(", "));
@@ -137,7 +137,7 @@ impl TrackInfo {
                 raw_lyrics = Self::get_raw_lyrics(path, tag);
                 track_number = tag.track();
                 disc_number = tag.disk();
-                cover_uuid = cover_cache.cover_art(path, tag);
+                cover_uuid = cover_cache.cover_art(path, tag, detail_scan);
             }
         }
 
