@@ -23,6 +23,7 @@ impl SimpleComponent for About {
             set_issue_url: "https://codeberg.org/M23Snezhok/Vinyl/issues",
 
             set_developers: &["Mikhail Kostin <m23snezhok@protonmail.com>"],
+            set_artists: &["Oleksii Tishchenko <grinka@tuta.io>", "Jakub Steiner", "gnoman"],
 
             set_copyright: "@ 2026 Mikhail Kostin",
             set_license_type: License::Gpl30,
