@@ -1,6 +1,9 @@
 use crate::backend::cover_cache::CoverCache;
 use itertools::Itertools;
 use lofty::{
+    config::ParseOptions,
+    id3::v2::{Frame, FrameFlags, FrameId, SynchronizedTextFrame},
+    mpeg::MpegFile,
     prelude::*,
     probe::Probe,
     tag::{Tag, TagType},
@@ -8,7 +11,7 @@ use lofty::{
 use log::error;
 use lyrx::Lyrics;
 use std::{
-    fs,
+    fs::{self, OpenOptions},
     path::{Path, PathBuf},
 };
 
@@ -198,10 +201,45 @@ impl TrackInfo {
                 None
             }
         }
-        // We can't support sync lyrics from ID3v2
-        // See more here: https://github.com/Serial-ATA/lofty-rs/discussions/632
         if tag.tag_type() == TagType::Id3v2 {
             if lyrics.is_none() {
+                let mut file = OpenOptions::new()
+                    .read(true)
+                    .write(false)
+                    .open(path)
+                    .unwrap();
+                let mp3_file = MpegFile::read_from(&mut file, ParseOptions::new()).unwrap();
+                if let Some(id3v2) = mp3_file.id3v2() {
+                    if let Some(frame) = id3v2.get(&FrameId::new("SYLT").unwrap()) {
+                        match frame {
+                            Frame::Binary(binary_frame) => {
+                                let data = &binary_frame.data;
+                                let sylt_frame =
+                                    SynchronizedTextFrame::parse(&data, FrameFlags::default())
+                                        .unwrap();
+                                    
+                                let result = sylt_frame
+                                    .content
+                                    .into_iter()
+                                    .map(|(timestamp, text)| {
+                                        let total_seconds = timestamp as f64 / 1000.0;
+                                        let minutes = (total_seconds / 60.0).floor();
+                                        let seconds = total_seconds % 60.0;
+
+                                        format!(
+                                            "[{:02}:{:05.2}]{}\n",
+                                            minutes as u32, seconds, text
+                                        )
+                                    })
+                                    .collect::<String>();
+                                return Some(result);
+                            }
+                            _ => {
+                                return tag.get_string(ItemKey::UnsyncLyrics).map(|s| s.to_string());
+                            }
+                        }
+                    }
+                }
                 lyrics = tag.get_string(ItemKey::UnsyncLyrics).map(|s| s.to_string())
             }
             lyrics
