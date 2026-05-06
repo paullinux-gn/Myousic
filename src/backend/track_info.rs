@@ -213,6 +213,17 @@ impl TrackInfo {
             }
         }
 
+        fn get_unsync_lyrics(tag: &Tag) -> Vec<(Option<f64>, String)> {
+            let raw_lyrics = tag.get_string(ItemKey::UnsyncLyrics).map(|s| s.to_string());
+            if let Some(raw_lyrics) = raw_lyrics
+                && !raw_lyrics.is_empty()
+            {
+                return TrackInfo::get_lyrics(raw_lyrics);
+            } else {
+                return vec![];
+            }
+        }
+
         if lyrics.is_none() {
             let mut file = OpenOptions::new()
                 .read(true)
@@ -239,28 +250,13 @@ impl TrackInfo {
                             return result;
                         }
                         _ => {
-                            let raw_lyrics =
-                                tag.get_string(ItemKey::UnsyncLyrics).map(|s| s.to_string());
-                            if let Some(raw_lyrics) = raw_lyrics
-                                && !raw_lyrics.is_empty()
-                            {
-                                return Self::get_lyrics(raw_lyrics);
-                            } else {
-                                return vec![];
-                            }
+                            return get_unsync_lyrics(tag);
                         }
                     }
                 }
             }
         }
-        let raw_lyrics = tag.get_string(ItemKey::UnsyncLyrics).map(|s| s.to_string());
-        if let Some(raw_lyrics) = raw_lyrics
-            && !raw_lyrics.is_empty()
-        {
-            return Self::get_lyrics(raw_lyrics);
-        } else {
-            return vec![];
-        }
+        return get_unsync_lyrics(tag);
     }
 
     fn get_raw_lyrics(path: &Path, tag: &Tag) -> Option<String> {
