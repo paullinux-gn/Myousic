@@ -1,16 +1,11 @@
-use crate::backend::cover_cache::CoverCache;
+use crate::backend::{
+    cover_cache::CoverCache,
+    lyrics::{get_id3v2_lyrics, get_lyrics, get_raw_lyrics},
+};
 use itertools::Itertools;
-use lofty::{
-    prelude::*,
-    probe::Probe,
-    tag::{Tag, TagType},
-};
+use lofty::{prelude::*, probe::Probe, tag::TagType};
 use log::error;
-use lyrx::Lyrics;
-use std::{
-    fs,
-    path::{Path, PathBuf},
-};
+use std::path::PathBuf;
 
 #[derive(Debug, Clone)]
 pub struct TrackInfo {
@@ -120,12 +115,17 @@ impl TrackInfo {
         let mut track_number = None;
         let mut disc_number = None;
         let mut cover_uuid = None;
+        let mut lyrics: Vec<(Option<f64>, String)> = vec![];
 
         if let Some(tag) = tagged_file.primary_tag() {
             artist = Some(tag.get_strings(ItemKey::TrackArtist).join(", "));
             title = tag.title().map(|s| s.to_string());
             album = tag.album().map(|s| s.to_string());
-            raw_lyrics = Self::get_raw_lyrics(path, tag);
+            if tag.tag_type() == TagType::Id3v2 {
+                lyrics = get_id3v2_lyrics(path, tag)
+            } else {
+                raw_lyrics = get_raw_lyrics(path, tag);
+            }
             track_number = tag.track();
             disc_number = tag.disk();
             cover_uuid = cover_cache.cover_art(path, tag, detail_scan);
@@ -134,7 +134,11 @@ impl TrackInfo {
                 artist = Some(tag.get_strings(ItemKey::TrackArtist).join(", "));
                 title = tag.title().map(|s| s.to_string());
                 album = tag.album().map(|s| s.to_string());
-                raw_lyrics = Self::get_raw_lyrics(path, tag);
+                if tag.tag_type() == TagType::Id3v2 {
+                    lyrics = get_id3v2_lyrics(path, tag)
+                } else {
+                    raw_lyrics = get_raw_lyrics(path, tag);
+                }
                 track_number = tag.track();
                 disc_number = tag.disk();
                 cover_uuid = cover_cache.cover_art(path, tag, detail_scan);
@@ -157,13 +161,15 @@ impl TrackInfo {
                 .to_string()
         });
 
-        let lyrics: Vec<(Option<f64>, String)>;
         let mut return_raw_lyrics = String::new();
-        if let Some(raw_lyrics) = raw_lyrics {
-            lyrics = Self::get_lyrics(raw_lyrics.to_string());
-            return_raw_lyrics = raw_lyrics;
-        } else {
-            lyrics = vec![]
+
+        if lyrics.is_empty() {
+            if let Some(raw_lyrics) = raw_lyrics {
+                lyrics = get_lyrics(raw_lyrics.to_string());
+                return_raw_lyrics = raw_lyrics;
+            } else {
+                lyrics = vec![]
+            }
         }
 
         let properties = lofty::prelude::AudioFile::properties(&tagged_file);
@@ -181,43 +187,5 @@ impl TrackInfo {
             track_number,
             cover_uuid,
         }
-    }
-
-    fn get_raw_lyrics(path: &Path, tag: &Tag) -> Option<String> {
-        let mut lyrics: Option<String>;
-        lyrics = lyrics_in_folder(path);
-
-        fn lyrics_in_folder(path: &Path) -> Option<String> {
-            let lrc_path = path.with_extension("lrc");
-            let txt_path = path.with_extension("txt");
-            if lrc_path.exists() {
-                fs::read_to_string(&lrc_path).ok()
-            } else if txt_path.exists() {
-                fs::read_to_string(&txt_path).ok()
-            } else {
-                None
-            }
-        }
-        // We can't support sync lyrics from ID3v2
-        // See more here: https://github.com/Serial-ATA/lofty-rs/discussions/632
-        if tag.tag_type() == TagType::Id3v2 {
-            if lyrics.is_none() {
-                lyrics = tag.get_string(ItemKey::UnsyncLyrics).map(|s| s.to_string())
-            }
-            lyrics
-        } else {
-            if lyrics.is_none() {
-                lyrics = tag.get_string(ItemKey::Lyrics).map(|s| s.to_string())
-            }
-            lyrics
-        }
-    }
-
-    fn get_lyrics(raw: String) -> Vec<(Option<f64>, String)> {
-        let lyrics = Lyrics::from_str(&raw).ok();
-        if let Some(lyrics) = lyrics {
-            return lyrics.to_vec();
-        }
-        vec![]
     }
 }
