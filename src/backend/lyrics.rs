@@ -63,7 +63,7 @@ pub fn get_id3v2_lyrics(path: &Path, tag: &Tag) -> Vec<(Option<f64>, String)> {
                     }
 
                     if let Some(sylt_frame) = sylt_frame {
-                        let result: Vec<(Option<f64>, String)> = sylt_frame
+                        let return_lyrics: Vec<(Option<f64>, String)> = sylt_frame
                             .content
                             .into_iter()
                             .map(|(timestamp, text)| {
@@ -71,7 +71,7 @@ pub fn get_id3v2_lyrics(path: &Path, tag: &Tag) -> Vec<(Option<f64>, String)> {
                                 (Some(seconds), text.trim().to_string())
                             })
                             .collect();
-                        return result;
+                        return return_lyrics;
                     } else {
                         return get_unsync_lyrics(tag);
                     }
