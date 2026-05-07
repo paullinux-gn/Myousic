@@ -210,17 +210,16 @@ impl TrackInfo {
     }
 
     fn get_id3v2_lyrics(path: &Path, tag: &Tag) -> Vec<(Option<f64>, String)> {
-        let lyrics: Option<String>;
-        lyrics = Self::lyrics_in_folder(path);
+        let lyrics: Option<String> = Self::lyrics_in_folder(path);
 
         fn get_unsync_lyrics(tag: &Tag) -> Vec<(Option<f64>, String)> {
             let raw_lyrics = tag.get_string(ItemKey::UnsyncLyrics).map(|s| s.to_string());
             if let Some(raw_lyrics) = raw_lyrics
                 && !raw_lyrics.is_empty()
             {
-                return TrackInfo::get_lyrics(raw_lyrics);
+                TrackInfo::get_lyrics(raw_lyrics)
             } else {
-                return vec![];
+                vec![]
             }
         }
 
@@ -233,42 +232,42 @@ impl TrackInfo {
                 .open(path)
                 .unwrap();
             let mp3_file = MpegFile::read_from(&mut file, ParseOptions::new()).unwrap();
-            if let Some(id3v2) = mp3_file.id3v2() {
-                if let Some(frame) = id3v2.get(&FrameId::new("SYLT").unwrap()) {
-                    match frame {
-                        Frame::Binary(binary_frame) => {
-                            let data = &binary_frame.data;
-                            let mut sylt_frame: Option<SynchronizedTextFrame> = None;
+            if let Some(id3v2) = mp3_file.id3v2()
+                && let Some(frame) = id3v2.get(&FrameId::new("SYLT").unwrap())
+            {
+                match frame {
+                    Frame::Binary(binary_frame) => {
+                        let data = &binary_frame.data;
+                        let mut sylt_frame: Option<SynchronizedTextFrame> = None;
 
-                            match SynchronizedTextFrame::parse(&data, FrameFlags::default()) {
-                                Ok(synchronized_text_frame) => {
-                                    sylt_frame = Some(synchronized_text_frame)
-                                }
-                                Err(e) => error!("Failed to parse SynchronizedTextFrame {:?}", e),
+                        match SynchronizedTextFrame::parse(data, FrameFlags::default()) {
+                            Ok(synchronized_text_frame) => {
+                                sylt_frame = Some(synchronized_text_frame)
                             }
-
-                            if let Some(sylt_frame) = sylt_frame {
-                                let result: Vec<(Option<f64>, String)> = sylt_frame
-                                    .content
-                                    .into_iter()
-                                    .map(|(timestamp, text)| {
-                                        let seconds = timestamp as f64 / 1000.0;
-                                        (Some(seconds), text.trim().to_string())
-                                    })
-                                    .collect();
-                                return result;
-                            } else {
-                                return get_unsync_lyrics(tag);
-                            }
+                            Err(e) => error!("Failed to parse SynchronizedTextFrame {:?}", e),
                         }
-                        _ => {
+
+                        if let Some(sylt_frame) = sylt_frame {
+                            let result: Vec<(Option<f64>, String)> = sylt_frame
+                                .content
+                                .into_iter()
+                                .map(|(timestamp, text)| {
+                                    let seconds = timestamp as f64 / 1000.0;
+                                    (Some(seconds), text.trim().to_string())
+                                })
+                                .collect();
+                            return result;
+                        } else {
                             return get_unsync_lyrics(tag);
                         }
+                    }
+                    _ => {
+                        return get_unsync_lyrics(tag);
                     }
                 }
             }
         }
-        return get_unsync_lyrics(tag);
+        get_unsync_lyrics(tag)
     }
 
     fn get_raw_lyrics(path: &Path, tag: &Tag) -> Option<String> {
