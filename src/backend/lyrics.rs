@@ -40,7 +40,11 @@ pub fn get_id3v2_lyrics(path: &Path, tag: &Tag) -> Vec<(Option<f64>, String)> {
         }
     }
 
-    if lyrics.is_none() {
+    if let Some(lyrics) = lyrics
+        && !lyrics.is_empty()
+    {
+        return get_lyrics(lyrics);
+    } else {
         // Use unwrap(); here because if lofty opened the file with Probe
         // It will open with OpenOptions and MpegFile::read_from without problems
         let mut file = OpenOptions::new()
