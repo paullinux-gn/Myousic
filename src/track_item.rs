@@ -188,7 +188,8 @@ impl RelmGridItem for TrackItem {
 
     fn unbind(&mut self, widgets: &mut Self::Widgets, _root: &mut Self::Root) {
         if let Some(id) = self.signal_handler.take() {
-            widgets.image.set_paintable(gtk::gdk::Paintable::NONE);
+            widgets.image.set_icon_name(Some("Vinyl"));
+            widgets.image.set_pixel_size(40);
             widgets.button.disconnect(id)
         }
     }
