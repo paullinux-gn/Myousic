@@ -197,21 +197,21 @@ impl TrackInfo {
         }
     }
 
+    fn lyrics_in_folder(path: &Path) -> Option<String> {
+        let lrc_path = path.with_extension("lrc");
+        let txt_path = path.with_extension("txt");
+        if lrc_path.exists() {
+            fs::read_to_string(&lrc_path).ok()
+        } else if txt_path.exists() {
+            fs::read_to_string(&txt_path).ok()
+        } else {
+            None
+        }
+    }
+
     fn get_id3v2_lyrics(path: &Path, tag: &Tag) -> Vec<(Option<f64>, String)> {
         let lyrics: Option<String>;
-        lyrics = lyrics_in_folder(path);
-
-        fn lyrics_in_folder(path: &Path) -> Option<String> {
-            let lrc_path = path.with_extension("lrc");
-            let txt_path = path.with_extension("txt");
-            if lrc_path.exists() {
-                fs::read_to_string(&lrc_path).ok()
-            } else if txt_path.exists() {
-                fs::read_to_string(&txt_path).ok()
-            } else {
-                None
-            }
-        }
+        lyrics = Self::lyrics_in_folder(path);
 
         fn get_unsync_lyrics(tag: &Tag) -> Vec<(Option<f64>, String)> {
             let raw_lyrics = tag.get_string(ItemKey::UnsyncLyrics).map(|s| s.to_string());
@@ -261,19 +261,8 @@ impl TrackInfo {
 
     fn get_raw_lyrics(path: &Path, tag: &Tag) -> Option<String> {
         let mut lyrics: Option<String>;
-        lyrics = lyrics_in_folder(path);
+        lyrics = Self::lyrics_in_folder(path);
 
-        fn lyrics_in_folder(path: &Path) -> Option<String> {
-            let lrc_path = path.with_extension("lrc");
-            let txt_path = path.with_extension("txt");
-            if lrc_path.exists() {
-                fs::read_to_string(&lrc_path).ok()
-            } else if txt_path.exists() {
-                fs::read_to_string(&txt_path).ok()
-            } else {
-                None
-            }
-        }
         if lyrics.is_none() {
             lyrics = tag.get_string(ItemKey::Lyrics).map(|s| s.to_string())
         }
