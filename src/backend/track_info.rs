@@ -225,6 +225,8 @@ impl TrackInfo {
         }
 
         if lyrics.is_none() {
+            // Use unwrap(); here because if lofty opened the file with Probe
+            // It will open with OpenOptions and MpegFile::read_from without problems
             let mut file = OpenOptions::new()
                 .read(true)
                 .write(false)
@@ -236,18 +238,28 @@ impl TrackInfo {
                     match frame {
                         Frame::Binary(binary_frame) => {
                             let data = &binary_frame.data;
-                            let sylt_frame =
-                                SynchronizedTextFrame::parse(&data, FrameFlags::default()).unwrap();
+                            let mut sylt_frame: Option<SynchronizedTextFrame> = None;
 
-                            let result: Vec<(Option<f64>, String)> = sylt_frame
-                                .content
-                                .into_iter()
-                                .map(|(timestamp, text)| {
-                                    let seconds = timestamp as f64 / 1000.0;
-                                    (Some(seconds), text.trim().to_string())
-                                })
-                                .collect();
-                            return result;
+                            match SynchronizedTextFrame::parse(&data, FrameFlags::default()) {
+                                Ok(synchronized_text_frame) => {
+                                    sylt_frame = Some(synchronized_text_frame)
+                                }
+                                Err(e) => error!("Failed to parse SynchronizedTextFrame {:?}", e),
+                            }
+
+                            if let Some(sylt_frame) = sylt_frame {
+                                let result: Vec<(Option<f64>, String)> = sylt_frame
+                                    .content
+                                    .into_iter()
+                                    .map(|(timestamp, text)| {
+                                        let seconds = timestamp as f64 / 1000.0;
+                                        (Some(seconds), text.trim().to_string())
+                                    })
+                                    .collect();
+                                return result;
+                            } else {
+                                return get_unsync_lyrics(tag);
+                            }
                         }
                         _ => {
                             return get_unsync_lyrics(tag);
