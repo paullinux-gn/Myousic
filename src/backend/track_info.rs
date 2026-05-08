@@ -4,7 +4,7 @@
 
 use crate::backend::{
     cover_cache::CoverCache,
-    lyrics::{get_id3v2_lyrics, get_lyrics, get_raw_lyrics},
+    lyrics::{get_id3v2_lyrics, get_lyrics, get_raw_lyrics, strip_timecodes},
 };
 use itertools::Itertools;
 use lofty::{prelude::*, probe::Probe, tag::TagType};
@@ -170,7 +170,7 @@ impl TrackInfo {
         if lyrics.is_empty() {
             if let Some(raw_lyrics) = raw_lyrics {
                 lyrics = get_lyrics(raw_lyrics.to_string());
-                return_raw_lyrics = raw_lyrics;
+                return_raw_lyrics = strip_timecodes(&lyrics, &raw_lyrics);
             } else {
                 lyrics = vec![]
             }

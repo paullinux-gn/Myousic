@@ -107,3 +107,21 @@ pub fn get_lyrics(raw: String) -> Vec<(Option<f64>, String)> {
     }
     vec![]
 }
+
+pub fn strip_timecodes(lyrics: &[(Option<f64>, String)], raw: &str) -> String {
+    if lyrics.is_empty() {
+        return raw.to_string();
+    }
+    let has_timecodes = lyrics.iter().any(|(ts, _)| ts.is_some());
+
+    if !has_timecodes {
+        return raw.to_string();
+    }
+
+    lyrics
+        .iter()
+        .map(|(_, text)| text.trim())
+        .filter(|line| !line.is_empty())
+        .collect::<Vec<_>>()
+        .join("\n")
+}
