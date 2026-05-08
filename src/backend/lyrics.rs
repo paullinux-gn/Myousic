@@ -3,18 +3,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use lofty::{
-    config::ParseOptions,
-    id3::v2::{Frame, FrameFlags, FrameId, SynchronizedTextFrame},
-    mpeg::MpegFile,
+    id3::v2::{Frame, FrameFlags, FrameId, Id3v2Tag, SynchronizedTextFrame},
     prelude::*,
+    probe::Probe,
     tag::Tag,
 };
 use log::error;
 use lyrx::Lyrics;
-use std::{
-    fs::{self, OpenOptions},
-    path::Path,
-};
+use std::{fs, path::Path};
 
 // Try to find lyrics in the same folder with song
 fn lyrics_in_folder(path: &Path) -> Option<String> {
@@ -49,17 +45,17 @@ pub fn get_id3v2_lyrics(path: &Path, tag: &Tag) -> Vec<(Option<f64>, String)> {
     {
         return get_lyrics(lyrics);
     } else {
-        // Use unwrap(); here because if lofty opened the file with Probe
-        // It will open with OpenOptions and MpegFile::read_from without problems
-        let mut file = OpenOptions::new()
-            .read(true)
-            .write(false)
-            .open(path)
-            .unwrap();
-        let mp3_file = MpegFile::read_from(&mut file, ParseOptions::new()).unwrap();
-        if let Some(id3v2) = mp3_file.id3v2()
-            && let Some(frame) = id3v2.get(&FrameId::new("SYLT").unwrap())
-        {
+        // Here no need to parse an MpegFile manually. Probe just more reliable.
+        // See: https://github.com/tranxuanthang/lrcget/issues/339
+        // Use unwrap(); because the file was read successfully earlier
+        let file_probe = Probe::open(path).unwrap();
+        let mut file = file_probe.guess_file_type().unwrap().read().unwrap();
+        // If primary tag is None, return unsync lyrics
+        let Some(primary_tag) = file.remove(file.primary_tag_type()) else {
+            return get_unsync_lyrics(tag);
+        };
+        let id3v2: Id3v2Tag = primary_tag.into();
+        if let Some(frame) = id3v2.get(&FrameId::new("SYLT").unwrap()) {
             match frame {
                 Frame::Binary(binary_frame) => {
                     let data = &binary_frame.data;
