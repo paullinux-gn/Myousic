@@ -26,7 +26,7 @@ impl SimpleComponent for About {
             set_artists: &["Oleksii Tishchenko <grinka@tuta.io>", "Jakub Steiner", "gnoman"],
 
             set_copyright: "© 2026 Mikhail Kostin",
-            set_license_type: License::Gpl30,
+            set_license_type: License::Gpl30Only,
         }
     }
 
