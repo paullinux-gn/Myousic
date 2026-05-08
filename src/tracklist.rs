@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Mikhail Kostin
+//
+// SPDX-License-Identifier: GPL-3.0-only
+
 use gtk::gdk::Texture;
 use gtk::{ListScrollFlags, prelude::*};
 use i18n_embed_fl::fl;

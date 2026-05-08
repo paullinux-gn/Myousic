@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Mikhail Kostin
+//
+// SPDX-License-Identifier: GPL-3.0-only
+
 use gtk::gio;
 use gtk::glib;
 use log::error;

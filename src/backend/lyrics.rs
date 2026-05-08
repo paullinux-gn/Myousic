@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Mikhail Kostin
+//
+// SPDX-License-Identifier: GPL-3.0-only
+
 use lofty::{
     config::ParseOptions,
     id3::v2::{Frame, FrameFlags, FrameId, SynchronizedTextFrame},

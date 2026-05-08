@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Mikhail Kostin
+//
+// SPDX-License-Identifier: GPL-3.0-only
+
 use crate::backend::{
     cover_cache::CoverCache,
     lyrics::{get_id3v2_lyrics, get_lyrics, get_raw_lyrics},
