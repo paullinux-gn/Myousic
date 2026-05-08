@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Mikhail Kostin
 //
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: GPL-3.0-or-later
 
 use glib_build_tools::compile_resources;
 

@@ -15,7 +15,7 @@
 [![Downloads][downloads-shield]][downloads-url]
 [![Version][version-shield]][version-url]
 
-[license-shield]: https://img.shields.io/badge/license-gpl3%20only-brightgreen?style=for-the-badge&color=F2E6C1&logo=codeberg&logoColor=white
+[license-shield]: https://img.shields.io/badge/license-gpl3%20or%20later-brightgreen?style=for-the-badge&color=F2E6C1&logo=codeberg&logoColor=white
 [license-url]: https://codeberg.org/M23Snezhok/Vinyl/src/branch/main/LICENSE
 [stars-shield]: https://img.shields.io/gitea/stars/M23Snezhok/Vinyl?gitea_url=https%3A%2F%2Fcodeberg.org&style=for-the-badge&color=F2E6C1&logo=codeberg&logoColor=white
 [stars-url]: https://codeberg.org/M23Snezhok/Vinyl/stars

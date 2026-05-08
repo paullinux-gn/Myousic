@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Mikhail Kostin
 //
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: GPL-3.0-or-later
 
 use gtk::{gdk::Texture, gio, glib, prelude::*};
 use lofty::tag::{ItemValue, Tag};

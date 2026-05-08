@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Mikhail Kostin
 //
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: GPL-3.0-or-later
 
 use i18n_embed_fl::fl;
 use relm4::gtk::License;
@@ -30,7 +30,7 @@ impl SimpleComponent for About {
             set_artists: &["Oleksii Tishchenko <grinka@tuta.io>", "Jakub Steiner", "gnoman"],
 
             set_copyright: "© 2026 Mikhail Kostin",
-            set_license_type: License::Gpl30Only,
+            set_license_type: License::Gpl30,
         }
     }
 
