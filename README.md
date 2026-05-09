@@ -113,8 +113,8 @@ flatpak run page.codeberg.M23Snezhok.Vinyl
 ```
 
 ## License
-Licensed under
-* GNU General Public License, Version 3 ([LISENCE-GPL3.0](https://codeberg.org/M23Snezhok/Vinyl/src/branch/main/LICENSE) or https://opensource.org/license/gpl-3-0)
+Licensed under 
+* GNU General Public License, Version 3 or later ([LISENCE-GPL3.0](https://codeberg.org/M23Snezhok/Vinyl/src/branch/main/LICENSE) or https://opensource.org/license/gpl-3-0)
 
 **Feedback and contributions are highly appreciated!**
 
