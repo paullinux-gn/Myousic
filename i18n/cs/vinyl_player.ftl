@@ -1,0 +1,10 @@
+title = Vinyl
+restore-playlist = Obnovit seznam skladeb
+open-folder = Otevřít složku
+initial-description = Vyberte soubor nebo složku, případně je sem přetáhněte ze správce souborů
+no-lyrics = Text není k dispozici
+drop-song-folder = Přetáhněte sem skladbu nebo složku
+successfully-lyrics-copied = Text písně byl úspěšně zkopírován
+error-update-music-box = Chyba při aktualizaci hudebního přehrávače
+position-not-found = Položka nebyla nalezena
+play = Přehrát
