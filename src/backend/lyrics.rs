@@ -91,11 +91,14 @@ pub fn get_id3v2_lyrics(path: &Path, tag: &Tag) -> Vec<(Option<f64>, String)> {
 
 // Try to find lyrics in the general tags
 pub fn get_raw_lyrics(path: &Path, tag: &Tag) -> Option<String> {
-    let mut lyrics: Option<String>;
-    lyrics = lyrics_in_folder(path);
+    let lyrics = lyrics_in_folder(path);
 
     if lyrics.is_none() {
-        lyrics = tag.get_string(ItemKey::Lyrics).map(|s| s.to_string())
+        if let Some(lyrics) = tag.get_string(ItemKey::Lyrics).map(|s| s.to_string()) {
+            return Some(lyrics);
+        } else {
+            return tag.get_string(ItemKey::UnsyncLyrics).map(|s| s.to_string());
+        }
     }
     lyrics
 }
