@@ -57,8 +57,9 @@
 
 .overlay-layer {
     opacity: 0;
-    background-color: alpha(@accent_bg_color, 0.95);
-    transition: opacity 300ms ease-in-out;
+    backdrop-filter: blur(11px);
+    background-color: alpha(@accent_bg_color, 0.50);
+    transition: opacity 200ms ease-in-out;
 }
 
 .overlay-layer.visible {
