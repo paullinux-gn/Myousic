@@ -268,6 +268,11 @@ impl Component for PlaylistModel {
                             .raw_lyrics()
                             .to_lowercase()
                             .contains(&query.to_lowercase())
+                        || item
+                            .info()
+                            .audio_extension()
+                            .to_lowercase()
+                            .contains(&query.to_lowercase())
                 });
             }
             PlaylistMsg::ToggleSearch => {
