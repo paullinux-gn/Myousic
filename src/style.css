@@ -24,6 +24,11 @@
     padding-bottom: 4px;
 }
 
+.searchbar,
+.searchbar > revealer > box {
+    background: @theme_bg_color;
+}
+
 .song-title {
     font-size: 12pt;
     font-weight: 40;

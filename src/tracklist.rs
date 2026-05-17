@@ -53,6 +53,7 @@ impl Component for PlaylistModel {
             set_orientation: gtk::Orientation::Vertical,
             #[name(search_bar)]
             gtk::SearchBar {
+                add_css_class: "searchbar",
                 #[watch]
                 set_search_mode: model.visible_search,
                 #[wrap(Some)]
