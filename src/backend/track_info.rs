@@ -25,12 +25,16 @@ pub struct TrackInfo {
     duration: u64,
 }
 
-impl Default for TrackInfo {
-    fn default() -> Self {
+impl TrackInfo {
+    fn default(path: &PathBuf) -> Self {
         TrackInfo {
-            path: PathBuf::new(),
+            path: path.to_owned(),
             artist: Some("Invalid artist".to_string()),
-            title: "Invalid title".to_string(),
+            title: path
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .unwrap_or("Invalid title")
+                .to_string(),
             album: "Invalid album".to_string(),
             lyrics: vec![],
             raw_lyrics: String::new(),
@@ -40,8 +44,7 @@ impl Default for TrackInfo {
             cover_uuid: None,
         }
     }
-}
-impl TrackInfo {
+
     pub fn artist(&self) -> &str {
         if let Some(artist) = &self.artist {
             artist.as_ref()
@@ -92,7 +95,7 @@ impl TrackInfo {
             Ok(p) => p,
             Err(e) => {
                 error!("Error to open file {:?}: {}", path, e);
-                return TrackInfo::default();
+                return TrackInfo::default(path);
             }
         };
 
@@ -101,12 +104,12 @@ impl TrackInfo {
                 Ok(f) => f,
                 Err(e) => {
                     error!("Error to read parsed file {:?}: {}", path, e);
-                    return TrackInfo::default();
+                    return TrackInfo::default(path);
                 }
             },
             Err(e) => {
                 error!("Error to parse file type {:?}: {}", path, e);
-                return TrackInfo::default();
+                return TrackInfo::default(path);
             }
         };
 
