@@ -17,6 +17,7 @@ pub struct TrackInfo {
     artist: Option<String>,
     album: String,
     title: String,
+    audio_extension: Option<String>,
     lyrics: Vec<(Option<f64>, String)>,
     disc_number: Option<u32>,
     track_number: Option<u32>,
@@ -35,6 +36,10 @@ impl TrackInfo {
                 .and_then(|s| s.to_str())
                 .unwrap_or("Invalid title")
                 .to_string(),
+            audio_extension: path
+                .extension()
+                .and_then(|s| s.to_str())
+                .map(|s| s.to_string()),
             album: "Invalid album".to_string(),
             lyrics: vec![],
             raw_lyrics: String::new(),
@@ -42,6 +47,14 @@ impl TrackInfo {
             disc_number: None,
             track_number: None,
             cover_uuid: None,
+        }
+    }
+
+    pub fn audio_extension(&self) -> &str {
+        if let Some(extension) = &self.audio_extension {
+            extension.as_ref()
+        } else {
+            "<none>"
         }
     }
 
@@ -168,6 +181,11 @@ impl TrackInfo {
                 .to_string()
         });
 
+        let audio_extension = path
+            .extension()
+            .and_then(|s| s.to_str())
+            .map(|s| s.to_string());
+
         let mut return_raw_lyrics = String::new();
 
         if lyrics.is_empty() {
@@ -188,6 +206,7 @@ impl TrackInfo {
             artist,
             album: return_album,
             lyrics,
+            audio_extension,
             raw_lyrics: return_raw_lyrics,
             duration,
             disc_number,
