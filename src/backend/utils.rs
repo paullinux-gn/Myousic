@@ -68,7 +68,9 @@ pub async fn open_paths(
                     .map(|e| e.path().to_path_buf())
                     .filter(|p| {
                         let (mime_type, _) = gio::content_type_guess(Some(p), None);
-                        mime_type.starts_with("audio") && !mime_type.ends_with("x-mpegurl")
+                        mime_type.starts_with("audio")
+                            && !mime_type.ends_with("x-mpegurl")
+                            && !mime_type.contains("midi")
                     })
                     .collect::<Vec<_>>()
             })
