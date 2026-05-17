@@ -54,7 +54,7 @@ impl TrackInfo {
         if let Some(extension) = &self.audio_extension {
             extension.as_ref()
         } else {
-            "0"
+            "<none>"
         }
     }
 
