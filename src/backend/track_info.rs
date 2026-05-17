@@ -59,7 +59,9 @@ impl TrackInfo {
     }
 
     pub fn artist(&self) -> &str {
-        if let Some(artist) = &self.artist {
+        if let Some(artist) = &self.artist
+            && !artist.is_empty()
+        {
             artist.as_ref()
         } else {
             "Unknown Artist"
