@@ -9,13 +9,19 @@ use relm4::{ComponentParts, SimpleComponent, adw};
 use crate::I18N;
 use crate::app::AppMsg;
 
+relm4::new_action_group!(pub PlaybackActionGroup, "playback_action_group");
+relm4::new_stateless_action!(pub PlayPauseAction, PlaybackActionGroup, "play_pause");
+relm4::new_stateless_action!(pub PreviousSongAction, PlaybackActionGroup, "previous_song");
+relm4::new_stateless_action!(pub NextSongAction, PlaybackActionGroup, "next_song");
+relm4::new_stateless_action!(pub VolumeUpAction, PlaybackActionGroup, "volume_up");
+relm4::new_stateless_action!(pub VolumeDownAction, PlaybackActionGroup, "volume_down");
+
 relm4::new_action_group!(pub ShortcutsViewActionGroup, "shortcuts_view_action_group");
 relm4::new_stateless_action!(pub ShortcutsAction, ShortcutsViewActionGroup, "shortcuts");
 
 relm4::new_action_group!(pub UIActionGroup, "ui_action_group");
 relm4::new_stateless_action!(pub ChangeStackChildAction, UIActionGroup, "change_stack_child");
 relm4::new_stateless_action!(pub ToggleSidebarAction, UIActionGroup, "toggle_sidebar");
-
 relm4::new_stateless_action!(pub FindAction, UIActionGroup, "find_action");
 relm4::new_stateless_action!(pub CopyAction, UIActionGroup, "copy_action");
 
@@ -50,6 +56,14 @@ impl SimpleComponent for ShortcutsView {
             add = adw::ShortcutsSection::new(Some(&fl!(I18N, "lyrics"))) {
                 add = adw::ShortcutsItem::from_action(&fl!(I18N, "copy-line-lyrics"), "ui_action_group.copy_action"),
             },
+
+            add = adw::ShortcutsSection::new(Some("Playback")) {
+                add = adw::ShortcutsItem::from_action("Toggle Play Pause", "playback_action_group.play_pause"),
+                add = adw::ShortcutsItem::from_action("Previous Song", "playback_action_group.previous_song"),
+                add = adw::ShortcutsItem::from_action("Next Song", "playback_action_group.next_song"),
+                add = adw::ShortcutsItem::from_action("Volume Up", "playback_action_group.volume_up"),
+                add = adw::ShortcutsItem::from_action("Volume Down", "playback_action_group.volume_down"),
+            },
         },
     }
 
@@ -63,7 +77,11 @@ impl SimpleComponent for ShortcutsView {
         app.set_accelerators_for_action::<FindAction>(&["<primary>F"]);
         app.set_accelerators_for_action::<ChangeStackChildAction>(&["<primary>Tab"]);
         app.set_accelerators_for_action::<ToggleSidebarAction>(&["F9"]);
-        app.set_accelerators_for_action::<CopyAction>(&["<primary>C"]);
+        app.set_accelerators_for_action::<PlayPauseAction>(&["<primary>P"]);
+        app.set_accelerators_for_action::<PreviousSongAction>(&["<primary>B"]);
+        app.set_accelerators_for_action::<NextSongAction>(&["<primary>N"]);
+        app.set_accelerators_for_action::<VolumeUpAction>(&["<primary>Up"]);
+        app.set_accelerators_for_action::<VolumeDownAction>(&["<primary>Down"]);
 
         let model = Self {};
 

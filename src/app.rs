@@ -100,6 +100,8 @@ pub enum AppMsg {
     GetPosition(f64),
     SeekPositonLyrics(i64),
     RepeatTrack,
+    VolumeUp,
+    VolumeDown,
     ChangeVolume(f64),
     ChangeVolumeScale(f64),
     StartChangeVolume,
@@ -756,6 +758,18 @@ impl Component for AppModel {
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
             AppMsg::SetReplayGainMode(mode) => self.player_state.set_replaygain(mode),
             AppMsg::SetDetailScan(active) => self.set_more_detail_tag_scan(active),
+            AppMsg::VolumeUp => {
+                let new_volume = (self.volume_value + 0.1).clamp(0.0, 1.0);
+                if (new_volume - self.volume_value).abs() > f64::EPSILON {
+                    sender.input(AppMsg::ChangeVolumeScale(new_volume));
+                }
+            },
+            AppMsg::VolumeDown => {
+                let new_volume = (self.volume_value - 0.1).clamp(0.0, 1.0);
+                if (new_volume - self.volume_value).abs() > f64::EPSILON {
+                    sender.input(AppMsg::ChangeVolumeScale(new_volume));
+                }
+            },
             AppMsg::CopyLyricsLine => {
                 if !self.current_lyrics.is_empty()
                     && self.current_lyrics[self.current_lyrics_index].0.is_some()
