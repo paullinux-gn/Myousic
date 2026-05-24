@@ -15,7 +15,7 @@ use crate::app::{AppModel, AppMsg};
 use crate::drag_overlay::DragOverlayModel;
 use crate::menu::MenuModel;
 use crate::shortcuts::{
-    ChangeStackChildAction, CopyAction, FindAction, NextSongAction, PlayPauseAction, PlaybackActionGroup, PreviousSongAction, ShortcutsAction, ShortcutsView, ShortcutsViewActionGroup, ToggleSidebarAction, UIActionGroup, VolumeDownAction, VolumeUpAction
+    ChangeStackChildAction, CopyAction, FindAction, NextSongAction, PlayPauseAction, PlaybackActionGroup, PositionBackwardAction, PositionForwardAction, PreviousSongAction, ShortcutsAction, ShortcutsView, ShortcutsViewActionGroup, ToggleSidebarAction, UIActionGroup, VolumeDownAction, VolumeUpAction
 };
 use crate::tracklist::PlaylistModel;
 
@@ -166,12 +166,29 @@ pub fn register_shortcuts(root: &adw::ApplicationWindow, sender: &ComponentSende
         }
     ));
 
+    let positon_forward_action = RelmAction::<PositionForwardAction>::new_stateless(glib::clone!(
+        #[strong]
+        sender,
+        move |_| {
+            sender.input(AppMsg::PositionForward);
+        }
+    ));
+
+    let positon_backward_action = RelmAction::<PositionBackwardAction>::new_stateless(glib::clone!(
+        #[strong]
+        sender,
+        move |_| {
+            sender.input(AppMsg::PositionBackward);
+        }
+    ));
 
     application_playback_group.add_action(toggle_play_pause_action);
     application_playback_group.add_action(previous_song_action);
     application_playback_group.add_action(toggle_sidebar_action);
     application_playback_group.add_action(volume_up_action);
     application_playback_group.add_action(volume_down_action);
+    application_playback_group.add_action(positon_forward_action);
+    application_playback_group.add_action(positon_backward_action);
     application_playback_group.register_for_widget(root);
 }
 

@@ -99,6 +99,8 @@ pub enum AppMsg {
     EndGetPosition(f64),
     GetPosition(f64),
     SeekPositonLyrics(i64),
+    PositionForward,
+    PositionBackward,
     RepeatTrack,
     VolumeUp,
     VolumeDown,
@@ -768,6 +770,18 @@ impl Component for AppModel {
                 let new_volume = (self.volume_value - 0.1).clamp(0.0, 1.0);
                 if (new_volume - self.volume_value).abs() > f64::EPSILON {
                     sender.input(AppMsg::ChangeVolumeScale(new_volume));
+                }
+            },
+            AppMsg::PositionForward => {
+                let new_positon = self.position + 10.0;
+                if (new_positon - self.position).abs() < self.duration.abs() {
+                    sender.input(AppMsg::EndGetPosition(new_positon));
+                }
+            },
+            AppMsg::PositionBackward => {
+                let new_positon = self.position - 10.0;
+                if (new_positon - self.position).abs() < self.duration.abs() {
+                    sender.input(AppMsg::EndGetPosition(new_positon));
                 }
             },
             AppMsg::CopyLyricsLine => {
