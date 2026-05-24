@@ -784,9 +784,7 @@ impl Component for AppModel {
                     return sender.input(AppMsg::TrackPrevious);
                 }
                 let new_positon = self.position - 10.0;
-                if (new_positon - self.position).abs() < self.duration.abs() {
-                    sender.input(AppMsg::EndGetPosition(new_positon));
-                }
+                sender.input(AppMsg::EndGetPosition(new_positon));
             },
             AppMsg::CopyLyricsLine => {
                 if !self.current_lyrics.is_empty()
