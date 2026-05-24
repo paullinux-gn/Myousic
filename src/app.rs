@@ -774,9 +774,7 @@ impl Component for AppModel {
             },
             AppMsg::PositionForward => {
                 let new_positon = self.position + 10.0;
-                if (new_positon - self.position).abs() < self.duration.abs() {
-                    sender.input(AppMsg::EndGetPosition(new_positon));
-                }
+                sender.input(AppMsg::EndGetPosition(new_positon));
             },
             AppMsg::PositionBackward => {
                 // if position less than 10s, switch on previous track
