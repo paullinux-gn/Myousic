@@ -15,8 +15,11 @@ use crate::app::{AppModel, AppMsg};
 use crate::drag_overlay::DragOverlayModel;
 use crate::menu::MenuModel;
 use crate::shortcuts::{
-    ChangeStackChildAction, CopyAction, FindAction, ShortcutsAction, ShortcutsView,
-    ShortcutsViewActionGroup, ToggleSidebarAction, UIActionGroup,
+    ChangeStackChildAction, CopyAction, FindAction, FullMuteVolumeAction, NextSongAction,
+    OpenPrimaryMenuAction, PlayPauseAction, PlaybackActionGroup, PositionBackwardAction,
+    PositionForwardAction, PreviousSongAction, ShortcutsAction, ShortcutsView,
+    ShortcutsViewActionGroup, ShuffleAction, ToggleSidebarAction, UIActionGroup, VolumeDownAction,
+    VolumeUpAction,
 };
 use crate::tracklist::PlaylistModel;
 
@@ -119,11 +122,106 @@ pub fn register_shortcuts(root: &adw::ApplicationWindow, sender: &ComponentSende
         }
     ));
 
+    let toggle_primary_menu = RelmAction::<OpenPrimaryMenuAction>::new_stateless(glib::clone!(
+        #[strong]
+        sender,
+        move |_| {
+            sender.input(AppMsg::OpenPrimaryMenu);
+        }
+    ));
+
     application_ui_group.add_action(toggle_sidebar_action);
+    application_ui_group.add_action(toggle_primary_menu);
     application_ui_group.add_action(copy_action);
     application_ui_group.add_action(find_action);
     application_ui_group.add_action(shortcuts_action);
     application_ui_group.register_for_widget(root);
+
+    let mut application_playback_group = RelmActionGroup::<PlaybackActionGroup>::new();
+
+    let toggle_play_pause_action = RelmAction::<PlayPauseAction>::new_stateless(glib::clone!(
+        #[strong]
+        sender,
+        move |_| {
+            sender.input(AppMsg::TrackPlayPause);
+        }
+    ));
+
+    let previous_song_action = RelmAction::<PreviousSongAction>::new_stateless(glib::clone!(
+        #[strong]
+        sender,
+        move |_| {
+            sender.input(AppMsg::TrackPrevious);
+        }
+    ));
+
+    let toggle_sidebar_action = RelmAction::<NextSongAction>::new_stateless(glib::clone!(
+        #[strong]
+        sender,
+        move |_| {
+            sender.input(AppMsg::TrackNext);
+        }
+    ));
+
+    let volume_up_action = RelmAction::<VolumeUpAction>::new_stateless(glib::clone!(
+        #[strong]
+        sender,
+        move |_| {
+            sender.input(AppMsg::VolumeUp);
+        }
+    ));
+
+    let volume_down_action = RelmAction::<VolumeDownAction>::new_stateless(glib::clone!(
+        #[strong]
+        sender,
+        move |_| {
+            sender.input(AppMsg::VolumeDown);
+        }
+    ));
+
+    let mute_volume_action = RelmAction::<FullMuteVolumeAction>::new_stateless(glib::clone!(
+        #[strong]
+        sender,
+        move |_| {
+            sender.input(AppMsg::ChangeVolumeScale(0.0));
+        }
+    ));
+
+    let positon_forward_action = RelmAction::<PositionForwardAction>::new_stateless(glib::clone!(
+        #[strong]
+        sender,
+        move |_| {
+            sender.input(AppMsg::PositionForward);
+        }
+    ));
+
+    let positon_backward_action =
+        RelmAction::<PositionBackwardAction>::new_stateless(glib::clone!(
+            #[strong]
+            sender,
+            move |_| {
+                sender.input(AppMsg::PositionBackward);
+            }
+        ));
+
+    let toggle_shuffle = RelmAction::<ShuffleAction>::new_stateless(glib::clone!(
+        #[strong]
+        sender,
+        move |_| {
+            sender.input(AppMsg::ShufflePlaylist);
+        }
+    ));
+
+    application_playback_group.add_action(toggle_shuffle);
+    application_playback_group.add_action(toggle_play_pause_action);
+    application_playback_group.add_action(previous_song_action);
+    application_playback_group.add_action(toggle_sidebar_action);
+    application_playback_group.add_action(volume_up_action);
+    application_playback_group.add_action(volume_down_action);
+    application_playback_group.add_action(positon_forward_action);
+    application_playback_group.add_action(positon_backward_action);
+    application_playback_group.add_action(mute_volume_action);
+    application_playback_group.register_for_widget(root);
 }
 
 pub fn init_controllers(

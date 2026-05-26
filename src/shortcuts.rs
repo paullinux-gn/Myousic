@@ -9,13 +9,24 @@ use relm4::{ComponentParts, SimpleComponent, adw};
 use crate::I18N;
 use crate::app::AppMsg;
 
+relm4::new_action_group!(pub PlaybackActionGroup, "playback_action_group");
+relm4::new_stateless_action!(pub PlayPauseAction, PlaybackActionGroup, "play_pause");
+relm4::new_stateless_action!(pub PreviousSongAction, PlaybackActionGroup, "previous_song");
+relm4::new_stateless_action!(pub NextSongAction, PlaybackActionGroup, "next_song");
+relm4::new_stateless_action!(pub VolumeUpAction, PlaybackActionGroup, "volume_up");
+relm4::new_stateless_action!(pub VolumeDownAction, PlaybackActionGroup, "volume_down");
+relm4::new_stateless_action!(pub FullMuteVolumeAction, PlaybackActionGroup, "volume_mute");
+relm4::new_stateless_action!(pub PositionForwardAction, PlaybackActionGroup, "position_forward");
+relm4::new_stateless_action!(pub PositionBackwardAction, PlaybackActionGroup, "position_backward");
+relm4::new_stateless_action!(pub ShuffleAction, PlaybackActionGroup, "shuffle");
+
 relm4::new_action_group!(pub ShortcutsViewActionGroup, "shortcuts_view_action_group");
 relm4::new_stateless_action!(pub ShortcutsAction, ShortcutsViewActionGroup, "shortcuts");
 
 relm4::new_action_group!(pub UIActionGroup, "ui_action_group");
+relm4::new_stateless_action!(pub OpenPrimaryMenuAction, UIActionGroup, "open_primary_menu");
 relm4::new_stateless_action!(pub ChangeStackChildAction, UIActionGroup, "change_stack_child");
 relm4::new_stateless_action!(pub ToggleSidebarAction, UIActionGroup, "toggle_sidebar");
-
 relm4::new_stateless_action!(pub FindAction, UIActionGroup, "find_action");
 relm4::new_stateless_action!(pub CopyAction, UIActionGroup, "copy_action");
 
@@ -45,10 +56,23 @@ impl SimpleComponent for ShortcutsView {
             add = adw::ShortcutsSection::new(Some(&fl!(I18N, "ui"))) {
                 add = adw::ShortcutsItem::from_action(&fl!(I18N, "switch-tabs"), "ui_action_group.change_stack_child"),
                 add = adw::ShortcutsItem::from_action(&fl!(I18N, "toggle-sidebar"), "ui_action_group.toggle_sidebar"),
+                add = adw::ShortcutsItem::from_action("Open primary menu", "ui_action_group.open_primary_menu"),
             },
 
             add = adw::ShortcutsSection::new(Some(&fl!(I18N, "lyrics"))) {
                 add = adw::ShortcutsItem::from_action(&fl!(I18N, "copy-line-lyrics"), "ui_action_group.copy_action"),
+            },
+
+            add = adw::ShortcutsSection::new(Some("Playback")) {
+                add = adw::ShortcutsItem::from_action("Play / Pause", "playback_action_group.play_pause"),
+                add = adw::ShortcutsItem::from_action("Previous Track", "playback_action_group.previous_song"),
+                add = adw::ShortcutsItem::from_action("Next Track", "playback_action_group.next_song"),
+                add = adw::ShortcutsItem::from_action("Toggle shuffle", "playback_action_group.shuffle"),
+                add = adw::ShortcutsItem::from_action("Increase volume", "playback_action_group.volume_up"),
+                add = adw::ShortcutsItem::from_action("Decrease volume", "playback_action_group.volume_down"),
+                add = adw::ShortcutsItem::from_action("Mute sound", "playback_action_group.volume_mute"),
+                add = adw::ShortcutsItem::from_action("Seek forward in the current song", "playback_action_group.position_forward"),
+                add = adw::ShortcutsItem::from_action("Seek backwards in the current song", "playback_action_group.position_backward"),
             },
         },
     }
@@ -63,7 +87,17 @@ impl SimpleComponent for ShortcutsView {
         app.set_accelerators_for_action::<FindAction>(&["<primary>F"]);
         app.set_accelerators_for_action::<ChangeStackChildAction>(&["<primary>Tab"]);
         app.set_accelerators_for_action::<ToggleSidebarAction>(&["F9"]);
+        app.set_accelerators_for_action::<PlayPauseAction>(&["<primary>P"]);
+        app.set_accelerators_for_action::<PreviousSongAction>(&["<primary>B"]);
+        app.set_accelerators_for_action::<NextSongAction>(&["<primary>N"]);
+        app.set_accelerators_for_action::<VolumeUpAction>(&["<primary>Up"]);
+        app.set_accelerators_for_action::<VolumeDownAction>(&["<primary>Down"]);
         app.set_accelerators_for_action::<CopyAction>(&["<primary>C"]);
+        app.set_accelerators_for_action::<PositionForwardAction>(&["<primary>Right"]);
+        app.set_accelerators_for_action::<PositionBackwardAction>(&["<primary>Left"]);
+        app.set_accelerators_for_action::<FullMuteVolumeAction>(&["<primary>M"]);
+        app.set_accelerators_for_action::<ShuffleAction>(&["<primary>H"]);
+        app.set_accelerators_for_action::<OpenPrimaryMenuAction>(&["F10"]);
 
         let model = Self {};
 

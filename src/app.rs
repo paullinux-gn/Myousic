@@ -99,7 +99,11 @@ pub enum AppMsg {
     EndGetPosition(f64),
     GetPosition(f64),
     SeekPositonLyrics(i64),
+    PositionForward,
+    PositionBackward,
     RepeatTrack,
+    VolumeUp,
+    VolumeDown,
     ChangeVolume(f64),
     ChangeVolumeScale(f64),
     StartChangeVolume,
@@ -131,6 +135,7 @@ pub enum AppMsg {
     CopyLyricsLine,
     SetReplayGainMode(ReplayGainMode),
     SetDetailScan(bool),
+    OpenPrimaryMenu,
 }
 
 #[derive(Debug)]
@@ -756,6 +761,31 @@ impl Component for AppModel {
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
             AppMsg::SetReplayGainMode(mode) => self.player_state.set_replaygain(mode),
             AppMsg::SetDetailScan(active) => self.set_more_detail_tag_scan(active),
+            AppMsg::OpenPrimaryMenu => self.menu.emit(MenuMsg::OpenPrimaryMenu),
+            AppMsg::VolumeUp => {
+                let new_volume = (self.volume_value + 0.1).clamp(0.0, 1.0);
+                if (new_volume - self.volume_value).abs() > f64::EPSILON {
+                    sender.input(AppMsg::ChangeVolumeScale(new_volume));
+                }
+            }
+            AppMsg::VolumeDown => {
+                let new_volume = (self.volume_value - 0.1).clamp(0.0, 1.0);
+                if (new_volume - self.volume_value).abs() > f64::EPSILON {
+                    sender.input(AppMsg::ChangeVolumeScale(new_volume));
+                }
+            }
+            AppMsg::PositionForward => {
+                let new_positon = self.position + 10.0;
+                sender.input(AppMsg::EndGetPosition(new_positon));
+            }
+            AppMsg::PositionBackward => {
+                // if position less than 10s, switch on previous track
+                if self.position.abs() < 10.0 {
+                    return sender.input(AppMsg::TrackPrevious);
+                }
+                let new_positon = self.position - 10.0;
+                sender.input(AppMsg::EndGetPosition(new_positon));
+            }
             AppMsg::CopyLyricsLine => {
                 if !self.current_lyrics.is_empty()
                     && self.current_lyrics[self.current_lyrics_index].0.is_some()
