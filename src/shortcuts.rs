@@ -18,6 +18,7 @@ relm4::new_stateless_action!(pub VolumeDownAction, PlaybackActionGroup, "volume_
 relm4::new_stateless_action!(pub FullMuteVolumeAction, PlaybackActionGroup, "volume_mute");
 relm4::new_stateless_action!(pub PositionForwardAction, PlaybackActionGroup, "position_forward");
 relm4::new_stateless_action!(pub PositionBackwardAction, PlaybackActionGroup, "position_backward");
+relm4::new_stateless_action!(pub ShuffleAction, PlaybackActionGroup, "shuffle");
 
 relm4::new_action_group!(pub ShortcutsViewActionGroup, "shortcuts_view_action_group");
 relm4::new_stateless_action!(pub ShortcutsAction, ShortcutsViewActionGroup, "shortcuts");
@@ -63,6 +64,7 @@ impl SimpleComponent for ShortcutsView {
             add = adw::ShortcutsSection::new(Some("Playback")) {
                 add = adw::ShortcutsItem::from_action("Toggle Play Pause", "playback_action_group.play_pause"),
                 add = adw::ShortcutsItem::from_action("Previous Song", "playback_action_group.previous_song"),
+                add = adw::ShortcutsItem::from_action("Toggle Shuffle", "playback_action_group.shuffle"),
                 add = adw::ShortcutsItem::from_action("Next Song", "playback_action_group.next_song"),
                 add = adw::ShortcutsItem::from_action("Volume Up", "playback_action_group.volume_up"),
                 add = adw::ShortcutsItem::from_action("Volume Down", "playback_action_group.volume_down"),
@@ -92,6 +94,7 @@ impl SimpleComponent for ShortcutsView {
         app.set_accelerators_for_action::<PositionForwardAction>(&["<primary>Right"]);
         app.set_accelerators_for_action::<PositionBackwardAction>(&["<primary>Left"]);
         app.set_accelerators_for_action::<FullMuteVolumeAction>(&["<primary>M"]);
+        app.set_accelerators_for_action::<ShuffleAction>(&["<primary>H"]);
 
         let model = Self {};
 

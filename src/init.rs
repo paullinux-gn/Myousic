@@ -15,7 +15,7 @@ use crate::app::{AppModel, AppMsg};
 use crate::drag_overlay::DragOverlayModel;
 use crate::menu::MenuModel;
 use crate::shortcuts::{
-    ChangeStackChildAction, CopyAction, FindAction, FullMuteVolumeAction, NextSongAction, PlayPauseAction, PlaybackActionGroup, PositionBackwardAction, PositionForwardAction, PreviousSongAction, ShortcutsAction, ShortcutsView, ShortcutsViewActionGroup, ToggleSidebarAction, UIActionGroup, VolumeDownAction, VolumeUpAction
+    ChangeStackChildAction, CopyAction, FindAction, FullMuteVolumeAction, NextSongAction, PlayPauseAction, PlaybackActionGroup, PositionBackwardAction, PositionForwardAction, PreviousSongAction, ShortcutsAction, ShortcutsView, ShortcutsViewActionGroup, ShuffleAction, ToggleSidebarAction, UIActionGroup, VolumeDownAction, VolumeUpAction
 };
 use crate::tracklist::PlaylistModel;
 
@@ -190,6 +190,15 @@ pub fn register_shortcuts(root: &adw::ApplicationWindow, sender: &ComponentSende
         }
     ));
 
+    let toggle_shuffle = RelmAction::<ShuffleAction>::new_stateless(glib::clone!(
+        #[strong]
+        sender,
+        move |_| {
+            sender.input(AppMsg::ShufflePlaylist);
+        }
+    ));
+
+    application_playback_group.add_action(toggle_shuffle);
     application_playback_group.add_action(toggle_play_pause_action);
     application_playback_group.add_action(previous_song_action);
     application_playback_group.add_action(toggle_sidebar_action);
