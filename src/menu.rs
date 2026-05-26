@@ -193,11 +193,13 @@ impl Component for MenuModel {
         ComponentParts { model, widgets }
     }
 
-    fn update_with_view(&mut self,
+    fn update_with_view(
+        &mut self,
         widgets: &mut Self::Widgets,
         msg: Self::Input,
         sender: ComponentSender<Self>,
-        _root: &Self::Root,) {
+        _root: &Self::Root,
+    ) {
         match msg {
             MenuMsg::SetActionsEnabled(enabled) => {
                 self.action_clear_playlist.set_enabled(enabled);

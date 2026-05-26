@@ -15,7 +15,11 @@ use crate::app::{AppModel, AppMsg};
 use crate::drag_overlay::DragOverlayModel;
 use crate::menu::MenuModel;
 use crate::shortcuts::{
-    ChangeStackChildAction, CopyAction, FindAction, FullMuteVolumeAction, NextSongAction, PlayPauseAction, PlaybackActionGroup, PositionBackwardAction, PositionForwardAction, PreviousSongAction, ShortcutsAction, ShortcutsView, ShortcutsViewActionGroup, ShuffleAction, OpenPrimaryMenuAction, ToggleSidebarAction, UIActionGroup, VolumeDownAction, VolumeUpAction
+    ChangeStackChildAction, CopyAction, FindAction, FullMuteVolumeAction, NextSongAction,
+    OpenPrimaryMenuAction, PlayPauseAction, PlaybackActionGroup, PositionBackwardAction,
+    PositionForwardAction, PreviousSongAction, ShortcutsAction, ShortcutsView,
+    ShortcutsViewActionGroup, ShuffleAction, ToggleSidebarAction, UIActionGroup, VolumeDownAction,
+    VolumeUpAction,
 };
 use crate::tracklist::PlaylistModel;
 
@@ -191,13 +195,14 @@ pub fn register_shortcuts(root: &adw::ApplicationWindow, sender: &ComponentSende
         }
     ));
 
-    let positon_backward_action = RelmAction::<PositionBackwardAction>::new_stateless(glib::clone!(
-        #[strong]
-        sender,
-        move |_| {
-            sender.input(AppMsg::PositionBackward);
-        }
-    ));
+    let positon_backward_action =
+        RelmAction::<PositionBackwardAction>::new_stateless(glib::clone!(
+            #[strong]
+            sender,
+            move |_| {
+                sender.input(AppMsg::PositionBackward);
+            }
+        ));
 
     let toggle_shuffle = RelmAction::<ShuffleAction>::new_stateless(glib::clone!(
         #[strong]
