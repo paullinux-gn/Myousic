@@ -135,6 +135,7 @@ pub enum AppMsg {
     CopyLyricsLine,
     SetReplayGainMode(ReplayGainMode),
     SetDetailScan(bool),
+    OpenPrimaryMenu,
 }
 
 #[derive(Debug)]
@@ -760,6 +761,7 @@ impl Component for AppModel {
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
             AppMsg::SetReplayGainMode(mode) => self.player_state.set_replaygain(mode),
             AppMsg::SetDetailScan(active) => self.set_more_detail_tag_scan(active),
+            AppMsg::OpenPrimaryMenu => self.menu.emit(MenuMsg::OpenPrimaryMenu),
             AppMsg::VolumeUp => {
                 let new_volume = (self.volume_value + 0.1).clamp(0.0, 1.0);
                 if (new_volume - self.volume_value).abs() > f64::EPSILON {

@@ -24,6 +24,7 @@ relm4::new_action_group!(pub ShortcutsViewActionGroup, "shortcuts_view_action_gr
 relm4::new_stateless_action!(pub ShortcutsAction, ShortcutsViewActionGroup, "shortcuts");
 
 relm4::new_action_group!(pub UIActionGroup, "ui_action_group");
+relm4::new_stateless_action!(pub OpenPrimaryMenuAction, UIActionGroup, "open_primary_menu");
 relm4::new_stateless_action!(pub ChangeStackChildAction, UIActionGroup, "change_stack_child");
 relm4::new_stateless_action!(pub ToggleSidebarAction, UIActionGroup, "toggle_sidebar");
 relm4::new_stateless_action!(pub FindAction, UIActionGroup, "find_action");
@@ -55,6 +56,7 @@ impl SimpleComponent for ShortcutsView {
             add = adw::ShortcutsSection::new(Some(&fl!(I18N, "ui"))) {
                 add = adw::ShortcutsItem::from_action(&fl!(I18N, "switch-tabs"), "ui_action_group.change_stack_child"),
                 add = adw::ShortcutsItem::from_action(&fl!(I18N, "toggle-sidebar"), "ui_action_group.toggle_sidebar"),
+                add = adw::ShortcutsItem::from_action("Open primary menu", "ui_action_group.open_primary_menu"),
             },
 
             add = adw::ShortcutsSection::new(Some(&fl!(I18N, "lyrics"))) {
@@ -95,6 +97,7 @@ impl SimpleComponent for ShortcutsView {
         app.set_accelerators_for_action::<PositionBackwardAction>(&["<primary>Left"]);
         app.set_accelerators_for_action::<FullMuteVolumeAction>(&["<primary>M"]);
         app.set_accelerators_for_action::<ShuffleAction>(&["<primary>H"]);
+        app.set_accelerators_for_action::<OpenPrimaryMenuAction>(&["F10"]);
 
         let model = Self {};
 

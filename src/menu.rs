@@ -23,15 +23,18 @@ pub struct MenuModel {
 pub enum MenuMsg {
     SetActionsEnabled(bool),
     SetRpActionEnabled(bool),
+    OpenPrimaryMenu,
 }
 
 #[relm4::component(pub)]
-impl SimpleComponent for MenuModel {
+impl Component for MenuModel {
     type Init = adw::ApplicationWindow;
     type Input = MenuMsg;
     type Output = AppMsg;
+    type CommandOutput = ();
 
     view! {
+        #[name(menu_button)]
         gtk::MenuButton {
             set_icon_name: "open-menu-symbolic",
             set_halign: gtk::Align::Start,
@@ -190,7 +193,11 @@ impl SimpleComponent for MenuModel {
         ComponentParts { model, widgets }
     }
 
-    fn update(&mut self, msg: Self::Input, _sender: ComponentSender<Self>) {
+    fn update_with_view(&mut self,
+        widgets: &mut Self::Widgets,
+        msg: Self::Input,
+        sender: ComponentSender<Self>,
+        _root: &Self::Root,) {
         match msg {
             MenuMsg::SetActionsEnabled(enabled) => {
                 self.action_clear_playlist.set_enabled(enabled);
@@ -199,7 +206,11 @@ impl SimpleComponent for MenuModel {
             MenuMsg::SetRpActionEnabled(enabled) => {
                 self.actions_rp.set_enabled(enabled);
             }
+            MenuMsg::OpenPrimaryMenu => {
+                widgets.menu_button.popup();
+            }
         }
+        self.update_view(widgets, sender);
     }
 }
 

@@ -15,7 +15,7 @@ use crate::app::{AppModel, AppMsg};
 use crate::drag_overlay::DragOverlayModel;
 use crate::menu::MenuModel;
 use crate::shortcuts::{
-    ChangeStackChildAction, CopyAction, FindAction, FullMuteVolumeAction, NextSongAction, PlayPauseAction, PlaybackActionGroup, PositionBackwardAction, PositionForwardAction, PreviousSongAction, ShortcutsAction, ShortcutsView, ShortcutsViewActionGroup, ShuffleAction, ToggleSidebarAction, UIActionGroup, VolumeDownAction, VolumeUpAction
+    ChangeStackChildAction, CopyAction, FindAction, FullMuteVolumeAction, NextSongAction, PlayPauseAction, PlaybackActionGroup, PositionBackwardAction, PositionForwardAction, PreviousSongAction, ShortcutsAction, ShortcutsView, ShortcutsViewActionGroup, ShuffleAction, OpenPrimaryMenuAction, ToggleSidebarAction, UIActionGroup, VolumeDownAction, VolumeUpAction
 };
 use crate::tracklist::PlaylistModel;
 
@@ -118,7 +118,16 @@ pub fn register_shortcuts(root: &adw::ApplicationWindow, sender: &ComponentSende
         }
     ));
 
+    let toggle_primary_menu = RelmAction::<OpenPrimaryMenuAction>::new_stateless(glib::clone!(
+        #[strong]
+        sender,
+        move |_| {
+            sender.input(AppMsg::OpenPrimaryMenu);
+        }
+    ));
+
     application_ui_group.add_action(toggle_sidebar_action);
+    application_ui_group.add_action(toggle_primary_menu);
     application_ui_group.add_action(copy_action);
     application_ui_group.add_action(find_action);
     application_ui_group.add_action(shortcuts_action);
