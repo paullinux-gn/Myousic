@@ -64,8 +64,8 @@ impl SimpleComponent for ShortcutsView {
             add = adw::ShortcutsSection::new(Some("Playback")) {
                 add = adw::ShortcutsItem::from_action("Toggle Play Pause", "playback_action_group.play_pause"),
                 add = adw::ShortcutsItem::from_action("Previous Song", "playback_action_group.previous_song"),
-                add = adw::ShortcutsItem::from_action("Toggle Shuffle", "playback_action_group.shuffle"),
                 add = adw::ShortcutsItem::from_action("Next Song", "playback_action_group.next_song"),
+                add = adw::ShortcutsItem::from_action("Toggle Shuffle", "playback_action_group.shuffle"),
                 add = adw::ShortcutsItem::from_action("Volume Up", "playback_action_group.volume_up"),
                 add = adw::ShortcutsItem::from_action("Volume Down", "playback_action_group.volume_down"),
                 add = adw::ShortcutsItem::from_action("Volume Mute", "playback_action_group.volume_mute"),
