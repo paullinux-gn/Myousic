@@ -16,6 +16,7 @@ use crate::shortcuts::ShortcutsAction;
 pub struct MenuModel {
     action_clear_playlist: RelmAction<ActionClearPlaylist>,
     action_reload_library: RelmAction<ActionReloadLibrary>,
+    action_open_directory: RelmAction<OpenDirectoryAction>,
     actions_rp: RelmAction<SetReplayGainMode>,
 }
 
@@ -23,6 +24,7 @@ pub struct MenuModel {
 pub enum MenuMsg {
     SetActionsEnabled(bool),
     SetRpActionEnabled(bool),
+    SetOpenDirActionEnabled(bool),
     OpenPrimaryMenu,
 }
 
@@ -56,6 +58,9 @@ impl Component for MenuModel {
                     &fl!(I18N, "album")  => SetReplayGainMode(1_u8),
                     &fl!(I18N, "off")  => SetReplayGainMode(2_u8),
                 }
+            },
+            section! {
+                "Open Directory" => OpenDirectoryAction,
             },
             section! {
                 &fl!(I18N, "about") => ActionAbout,
@@ -106,6 +111,16 @@ impl Component for MenuModel {
                 move |_| {
                     sender.output(AppMsg::Clear).unwrap();
                     sender.output(AppMsg::RestorePlaylist).unwrap();
+                }
+            ))
+        };
+
+        let action_open_directory: RelmAction<OpenDirectoryAction> = {
+            RelmAction::new_stateless(glib::clone!(
+                #[strong]
+                sender,
+                move |_| {
+                    sender.output(AppMsg::OpenCurrentDirectory).unwrap();
                 }
             ))
         };
@@ -169,6 +184,11 @@ impl Component for MenuModel {
             move || action_clear_playlist
         ))());
         actions_group.add_action(action_quit);
+        actions_group.add_action((glib::clone!(
+            #[strong]
+            action_open_directory,
+            move || action_open_directory
+        ))());
         actions_group.add_action(about_action);
         actions_group.add_action((glib::clone!(
             #[strong]
@@ -186,6 +206,7 @@ impl Component for MenuModel {
             action_clear_playlist,
             action_reload_library,
             actions_rp,
+            action_open_directory,
         };
 
         let widgets = view_output!();
@@ -203,7 +224,11 @@ impl Component for MenuModel {
         match msg {
             MenuMsg::SetActionsEnabled(enabled) => {
                 self.action_clear_playlist.set_enabled(enabled);
-                self.action_reload_library.set_enabled(enabled)
+                self.action_reload_library.set_enabled(enabled);
+                self.action_open_directory.set_enabled(enabled)
+            }
+            MenuMsg::SetOpenDirActionEnabled(enabled) => {
+                self.action_open_directory.set_enabled(enabled);
             }
             MenuMsg::SetRpActionEnabled(enabled) => {
                 self.actions_rp.set_enabled(enabled);
@@ -226,3 +251,4 @@ relm4::new_stateless_action!(ActionClearPlaylist, MainMenuActionGroup, "clear_pl
 relm4::new_stateless_action!(ActionQuit, MainMenuActionGroup, "quit");
 relm4::new_stateless_action!(ActionAbout, MainMenuActionGroup, "about");
 relm4::new_stateless_action!(ActionReloadLibrary, MainMenuActionGroup, "reload_library");
+relm4::new_stateless_action!(OpenDirectoryAction, MainMenuActionGroup, "open_directory");

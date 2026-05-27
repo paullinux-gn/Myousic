@@ -4,7 +4,7 @@
 
 use gtk::glib::GString;
 use gtk::prelude::WidgetExt;
-use gtk::{ListScrollFlags, prelude::*};
+use gtk::{FileLauncher, ListScrollFlags, prelude::*};
 use i18n_embed_fl::fl;
 use rand::prelude::*;
 use relm4::abstractions::Toaster;
@@ -136,6 +136,7 @@ pub enum AppMsg {
     SetReplayGainMode(ReplayGainMode),
     SetDetailScan(bool),
     OpenPrimaryMenu,
+    OpenCurrentDirectory,
 }
 
 #[derive(Debug)]
@@ -763,6 +764,30 @@ impl Component for AppModel {
             AppMsg::SetReplayGainMode(mode) => self.player_state.set_replaygain(mode),
             AppMsg::SetDetailScan(active) => self.set_more_detail_tag_scan(active),
             AppMsg::OpenPrimaryMenu => self.menu.emit(MenuMsg::OpenPrimaryMenu),
+            AppMsg::OpenCurrentDirectory => {
+                let folder = gtk::gio::File::for_path(
+                    self.player_state
+                        .get_track()
+                        .unwrap()
+                        .path()
+                        .parent()
+                        .unwrap(),
+                );
+                let launcher = FileLauncher::new(Some(&folder));
+                glib::clone!(
+                    #[strong]
+                    sender,
+                    move || {
+                        launcher.launch(Some(root), gtk::gio::Cancellable::NONE, move |result| {
+                            if let Err(_) = result {
+                                sender.input(AppMsg::AdwToastBuild(
+                                    "Unable to open directory".into(),
+                                ));
+                            }
+                        })
+                    }
+                )();
+            }
             AppMsg::VolumeUp => {
                 let new_volume = (self.volume_value + 0.1).clamp(0.0, 1.0);
                 if (new_volume - self.volume_value).abs() > f64::EPSILON {
@@ -924,6 +949,7 @@ impl Component for AppModel {
             }
             AppMsg::UpdateMusicBox => {
                 if let Some(track) = &self.player_state.get_track() {
+                    self.menu.emit(MenuMsg::SetOpenDirActionEnabled(true));
                     self.playlist.emit(PlaylistMsg::AccentTrack(
                         self.player_state.current_track() as u32
                     ));
@@ -994,6 +1020,7 @@ impl Component for AppModel {
                     self.set_duration(track.duration() as f64);
                     self.set_current_lyrics(clone_lyrics);
                 } else {
+                    self.menu.emit(MenuMsg::SetOpenDirActionEnabled(false));
                     sender.input(AppMsg::AdwToastBuild(
                         fl!(I18N, "error-update-music-box").into(),
                     ))
