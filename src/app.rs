@@ -513,13 +513,13 @@ impl Component for AppModel {
                                                         set_align: gtk::Align::Center,
                                                         set_css_classes: &["circular", "flat"],
                                                         set_icon_name: "skip-backward-symbolic",
-                                                        set_margin_end: 3,
+                                                        set_margin_end: 1,
                                                         connect_clicked => AppMsg::TrackPrevious
                                                     },
                                                     gtk::Button {
                                                         set_align: gtk::Align::Center,
                                                         set_css_classes: &["circular", "flat"],
-                                                        set_margin_end: 3,
+                                                        set_margin_end: 2,
                                                         #[watch]
                                                         set_icon_name: model.play_pause,
                                                         connect_clicked => AppMsg::TrackPlayPause
@@ -527,6 +527,7 @@ impl Component for AppModel {
                                                     gtk::Button {
                                                         set_align: gtk::Align::Center,
                                                         set_css_classes: &["circular", "flat"],
+                                                        set_margin_end: 5,
                                                         set_icon_name: "skip-forward-symbolic",
                                                         connect_clicked => AppMsg::TrackNext
                                                     }
