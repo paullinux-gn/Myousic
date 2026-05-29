@@ -2,9 +2,9 @@ title = Вініл
 restore-playlist = Відновити список відтворення
 open-folder = Додати теку
 initial-description = Виберіть файл чи теку або перетягніть файли з вашого файлового менеджеру до вікна програми
-no-lyrics = Лірика відсутня
+no-lyrics = Текст пісні відсутній
 drop-song-folder = Перетягніть композицію або теку сюди
-successfully-lyrics-copied = Лірика скопійована до буферу обміну
+successfully-lyrics-copied = Текст скопійовано до буферу обміну
 error-update-music-box = Помилка оновлення бокової панелі
 position-not-found = Позиція відтворення не знайдена
 playlist-restore-not-found = Список відтворення для відновлення не знайдено
@@ -13,7 +13,12 @@ tracks-listed-here = Ваші композиції будуть перерахо
 search-tracks = Шукати композиції
 no-tracks-available = Композиції недоступні
 added-track = Додано нову композицію
-added-tracks = Додано { $count } композицій
+added-tracks =
+    { $count ->
+        [one] Додано { $count } композицію
+        [few] Додано { $count } композиції
+       *[other] Додано { $count } композицій
+    }
 add-folder = Додати теку
 add-song = Додати композицію
 clear = Очистити
@@ -31,7 +36,7 @@ toggle-sidebar = Перемкнути список відтворення
 copy-line-lyrics = Скопіювати рядок лірики до буферу обміну
 playlist = Список відтворення
 ui = Інтерфейс користувача
-lyrics = Лірика
+lyrics = Текст
 player = Програвач
 select-song = Обрати композицію
 select-folder = Обрати теку

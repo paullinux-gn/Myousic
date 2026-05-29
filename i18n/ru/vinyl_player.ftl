@@ -15,6 +15,7 @@ no-tracks-available = Нет доступных треков
 added-track = Добавлен трек
 added-tracks =
     { $count ->
+        [one] Добавлен { $count } трек
         [few] Добавлено { $count } трека
        *[other] Добавлено { $count } треков
     }
