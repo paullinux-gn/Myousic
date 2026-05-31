@@ -84,6 +84,7 @@ impl Component for MenuModel {
         app.set_accelerators_for_action::<ActionClearPlaylist>(&["<primary>L"]);
         app.set_accelerators_for_action::<ActionQuit>(&["<primary>Q"]);
         app.set_accelerators_for_action::<ActionReloadLibrary>(&["<primary>R"]);
+        app.set_accelerators_for_action::<OpenDirectoryAction>(&["<primary>D"]);
 
         // We can't use ReplayGainMode directly, because glib requires to implement a bunch of useless traits
         let actions_rp: RelmAction<SetReplayGainMode> = RelmAction::new_stateful_with_target_value(
