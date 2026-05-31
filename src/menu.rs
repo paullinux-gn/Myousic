@@ -47,20 +47,21 @@ impl Component for MenuModel {
 
     menu! {
         main_menu: {
-            custom: "main_menu",
-            &fl!(I18N, "add-folder") => ActionOpenRequest,
-            &fl!(I18N, "add-song") => ActionOpenSong,
-            &fl!(I18N, "clear") => ActionClearPlaylist,
-            &fl!(I18N, "reload-library") => ActionReloadLibrary,
+            section! {
+                "Open Directory" => OpenDirectoryAction,
+            },
+            section! {
+                &fl!(I18N, "add-folder") => ActionOpenRequest,
+                &fl!(I18N, "add-song") => ActionOpenSong,
+                &fl!(I18N, "clear") => ActionClearPlaylist,
+                &fl!(I18N, "reload-library") => ActionReloadLibrary,
+            },
             section! {
                 &fl!(I18N, "replaygain") {
                     &fl!(I18N, "track") => SetReplayGainMode(0_u8),
                     &fl!(I18N, "album")  => SetReplayGainMode(1_u8),
                     &fl!(I18N, "off")  => SetReplayGainMode(2_u8),
                 }
-            },
-            section! {
-                "Open Directory" => OpenDirectoryAction,
             },
             section! {
                 &fl!(I18N, "about") => ActionAbout,
