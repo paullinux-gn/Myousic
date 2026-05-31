@@ -783,7 +783,7 @@ impl Component for AppModel {
                     sender,
                     move || {
                         launcher.launch(Some(root), gtk::gio::Cancellable::NONE, move |result| {
-                            if let Err(_) = result {
+                            if result.is_err() {
                                 sender.input(AppMsg::AdwToastBuild(
                                     "Unable to open directory".into(),
                                 ));
