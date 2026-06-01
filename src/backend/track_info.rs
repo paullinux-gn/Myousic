@@ -8,7 +8,7 @@ use crate::backend::{
 };
 use itertools::Itertools;
 use lofty::{prelude::*, probe::Probe, tag::TagType};
-use log::error;
+use log::{error, warn};
 use std::path::PathBuf;
 
 #[derive(Debug, Clone)]
@@ -197,6 +197,13 @@ impl TrackInfo {
             } else {
                 lyrics = vec![]
             }
+        }
+
+        // Handle wrong lyrics format, when the lyrics are written as one whole line
+        if lyrics.len() == 1 {
+            warn!("Wrong lyrics format for {:?}", path);
+            lyrics = vec![];
+            return_raw_lyrics = String::new();
         }
 
         let properties = lofty::prelude::AudioFile::properties(&tagged_file);
