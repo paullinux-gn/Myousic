@@ -417,6 +417,7 @@ impl Component for AppModel {
                                                             #[watch]
                                                             set_icon_name: &model.volume_icon,
                                                             set_has_tooltip: true,
+                                                            #[watch]
                                                             set_tooltip_text: Some(&format!("Current volume: {}%", model.volume_value)),
                                                             #[watch]
                                                             set_class_active: ("accent", model.getting_volume),
@@ -460,6 +461,7 @@ impl Component for AppModel {
                                                             set_icon_name: "playlist-shuffle-symbolic",
                                                             add_css_class: "flat",
                                                             set_has_tooltip: true,
+                                                            #[watch]
                                                             set_tooltip_text: if model.is_shuffle {
                                                                 Some("Disable shuffle")
                                                             } else {
@@ -476,6 +478,7 @@ impl Component for AppModel {
                                                             set_icon_name: &model.repeat_icon,
                                                             add_css_class: "flat",
                                                             set_has_tooltip: true,
+                                                            #[watch]
                                                             set_tooltip_text: match model.repeat_stage {
                                                                 RepeatStage::NotRepeat => Some("Do not repeat"),
                                                                 RepeatStage::RepeatPlaylist => Some("Repeat all tracks"),
