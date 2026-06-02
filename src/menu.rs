@@ -39,6 +39,8 @@ impl Component for MenuModel {
         #[name(menu_button)]
         gtk::MenuButton {
             set_icon_name: "open-menu-symbolic",
+            set_has_tooltip: true,
+            set_tooltip_text: Some("Main menu"),
             set_halign: gtk::Align::Start,
             #[wrap(Some)]
             set_popover = &gtk::PopoverMenu::from_model(Some(&main_menu)),

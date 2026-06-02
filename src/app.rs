@@ -639,6 +639,8 @@ impl Component for AppModel {
                                 },
                                 pack_end = &gtk::Button {
                                     set_icon_name: "search-symbolic",
+                                    set_has_tooltip: true,
+                                    set_tooltip_text: Some("Search tracks in the playlist"),
                                     add_css_class: "flat",
                                     connect_clicked => AppMsg::ToggleSearch
                                 },
