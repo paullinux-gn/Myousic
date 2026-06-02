@@ -418,7 +418,7 @@ impl Component for AppModel {
                                                             set_icon_name: &model.volume_icon,
                                                             set_has_tooltip: true,
                                                             #[watch]
-                                                            set_tooltip_text: Some(&format!("Current volume: {}%", model.volume_value)),
+                                                            set_tooltip_text: Some(&format!("Current volume: {:.0}%", model.volume_value.abs() * 100.0)),
                                                             #[watch]
                                                             set_class_active: ("accent", model.getting_volume),
                                                             add_css_class: "flat",
