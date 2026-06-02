@@ -223,7 +223,9 @@ impl Component for AppModel {
                                             }
                                         },
                                         gtk::Label {
-                                            set_label: "More detail metadata scan"
+                                            set_label: &fl!(I18N, "load-cover-per-track"),
+                                            set_has_tooltip: true,
+                                            set_tooltip_text: Some(&fl!(I18N, "load-cover-tooltip")),
                                         }
                                     }
                                 }
@@ -385,7 +387,7 @@ impl Component for AppModel {
                                                             add_css_class: "circular",
                                                             set_icon_name: "skip-backward-symbolic",
                                                             set_has_tooltip: true,
-                                                            set_tooltip_text: Some("Play the previous track"),
+                                                            set_tooltip_text: Some(&fl!(I18N, "play-prev-track")),
                                                             connect_clicked => AppMsg::TrackPrevious
                                                         },
                                                         gtk::Button {
@@ -394,7 +396,7 @@ impl Component for AppModel {
                                                             #[watch]
                                                             set_icon_name: &model.play_pause,
                                                             set_has_tooltip: true,
-                                                            set_tooltip_text: Some("Toggle Play/Pause"),
+                                                            set_tooltip_text: Some(&fl!(I18N, "toggle-play-pause")),
                                                             connect_clicked => AppMsg::TrackPlayPause
                                                         },
                                                         gtk::Button {
@@ -403,7 +405,7 @@ impl Component for AppModel {
                                                             add_css_class: "circular",
                                                             set_icon_name: "skip-forward-symbolic",
                                                             set_has_tooltip: true,
-                                                            set_tooltip_text: Some("Play the next track"),
+                                                            set_tooltip_text: Some(&fl!(I18N, "play-next-track")),
                                                             connect_clicked => AppMsg::TrackNext
                                                         },
                                                     },
@@ -418,7 +420,7 @@ impl Component for AppModel {
                                                             set_icon_name: &model.volume_icon,
                                                             set_has_tooltip: true,
                                                             #[watch]
-                                                            set_tooltip_text: Some(&format!("Current volume: {:.0}%", model.volume_value.abs() * 100.0)),
+                                                            set_tooltip_text: Some(&fl!(I18N, "current-volume", volume = format!("{:.0}", model.volume_value.abs() * 100.0))),
                                                             #[watch]
                                                             set_class_active: ("accent", model.getting_volume),
                                                             add_css_class: "flat",
@@ -463,9 +465,9 @@ impl Component for AppModel {
                                                             set_has_tooltip: true,
                                                             #[watch]
                                                             set_tooltip_text: if model.is_shuffle {
-                                                                Some("Disable shuffle")
+                                                                Some(&fl!(I18N, "disable-shuffle"))
                                                             } else {
-                                                                Some("Enable shuffle")
+                                                                Some(&fl!(I18N, "enable-shuffle"))
                                                             },
                                                             #[watch]
                                                             set_class_active: ("accent", model.is_shuffle),
@@ -480,9 +482,9 @@ impl Component for AppModel {
                                                             set_has_tooltip: true,
                                                             #[watch]
                                                             set_tooltip_text: match model.repeat_stage {
-                                                                RepeatStage::NotRepeat => Some("Do not repeat"),
-                                                                RepeatStage::RepeatPlaylist => Some("Repeat all tracks"),
-                                                                RepeatStage::RepeatTrack => Some("Repeat the current track")
+                                                                RepeatStage::NotRepeat => Some(&fl!(I18N, "do-not-repeat")),
+                                                                RepeatStage::RepeatPlaylist => Some(&fl!(I18N, "repeat-playlist")),
+                                                                RepeatStage::RepeatTrack => Some(&fl!(I18N, "repeat-current-song"))
                                                             },
                                                             connect_clicked => AppMsg::RepeatTrack,
                                                         },
@@ -640,7 +642,7 @@ impl Component for AppModel {
                                 pack_end = &gtk::Button {
                                     set_icon_name: "search-symbolic",
                                     set_has_tooltip: true,
-                                    set_tooltip_text: Some("Search tracks in the playlist"),
+                                    set_tooltip_text: Some(&fl!(I18N, "search-tooltip")),
                                     add_css_class: "flat",
                                     connect_clicked => AppMsg::ToggleSearch
                                 },

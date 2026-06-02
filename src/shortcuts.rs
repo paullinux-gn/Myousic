@@ -45,7 +45,7 @@ impl SimpleComponent for ShortcutsView {
                 add = adw::ShortcutsItem::from_action(&fl!(I18N, "open-folder-picker"), "main_menu_action_group.open_request"),
                 add = adw::ShortcutsItem::from_action(&fl!(I18N, "open-file-picker"), "main_menu_action_group.open_song"),
                 add = adw::ShortcutsItem::from_action(&fl!(I18N, "quit"), "main_menu_action_group.quit"),
-                add = adw::ShortcutsItem::from_action("Open current directory", "main_menu_action_group.open_directory"),
+                add = adw::ShortcutsItem::from_action(&fl!(I18N, "open-current-directory"), "main_menu_action_group.open_directory"),
             },
 
             add = adw::ShortcutsSection::new(Some(&fl!(I18N, "playlist"))) {
@@ -57,23 +57,23 @@ impl SimpleComponent for ShortcutsView {
             add = adw::ShortcutsSection::new(Some(&fl!(I18N, "ui"))) {
                 add = adw::ShortcutsItem::from_action(&fl!(I18N, "switch-tabs"), "ui_action_group.change_stack_child"),
                 add = adw::ShortcutsItem::from_action(&fl!(I18N, "toggle-sidebar"), "ui_action_group.toggle_sidebar"),
-                add = adw::ShortcutsItem::from_action("Open primary menu", "ui_action_group.open_primary_menu"),
+                add = adw::ShortcutsItem::from_action(&fl!(I18N, "open-primary-menu"), "ui_action_group.open_primary_menu"),
             },
 
             add = adw::ShortcutsSection::new(Some(&fl!(I18N, "lyrics"))) {
                 add = adw::ShortcutsItem::from_action(&fl!(I18N, "copy-line-lyrics"), "ui_action_group.copy_action"),
             },
 
-            add = adw::ShortcutsSection::new(Some("Playback")) {
-                add = adw::ShortcutsItem::from_action("Play / Pause", "playback_action_group.play_pause"),
-                add = adw::ShortcutsItem::from_action("Previous Track", "playback_action_group.previous_song"),
-                add = adw::ShortcutsItem::from_action("Next Track", "playback_action_group.next_song"),
-                add = adw::ShortcutsItem::from_action("Toggle shuffle", "playback_action_group.shuffle"),
-                add = adw::ShortcutsItem::from_action("Increase volume", "playback_action_group.volume_up"),
-                add = adw::ShortcutsItem::from_action("Decrease volume", "playback_action_group.volume_down"),
-                add = adw::ShortcutsItem::from_action("Mute sound", "playback_action_group.volume_mute"),
-                add = adw::ShortcutsItem::from_action("Seek forward in the current song", "playback_action_group.position_forward"),
-                add = adw::ShortcutsItem::from_action("Seek backwards in the current song", "playback_action_group.position_backward"),
+            add = adw::ShortcutsSection::new(Some(&fl!(I18N, "playback"))) {
+                add = adw::ShortcutsItem::from_action(&fl!(I18N, "toggle-play-pause"), "playback_action_group.play_pause"),
+                add = adw::ShortcutsItem::from_action(&fl!(I18N, "play-prev-track"), "playback_action_group.previous_song"),
+                add = adw::ShortcutsItem::from_action(&fl!(I18N, "play-next-track"), "playback_action_group.next_song"),
+                add = adw::ShortcutsItem::from_action(&fl!(I18N, "toggle-shuffle"), "playback_action_group.shuffle"),
+                add = adw::ShortcutsItem::from_action(&fl!(I18N, "increase-volume"), "playback_action_group.volume_up"),
+                add = adw::ShortcutsItem::from_action(&fl!(I18N, "decrease-volume"), "playback_action_group.volume_down"),
+                add = adw::ShortcutsItem::from_action(&fl!(I18N, "mute-sound"), "playback_action_group.volume_mute"),
+                add = adw::ShortcutsItem::from_action(&fl!(I18N, "seek-forward"), "playback_action_group.position_forward"),
+                add = adw::ShortcutsItem::from_action(&fl!(I18N, "seek-backward"), "playback_action_group.position_backward"),
             },
         },
     }

@@ -40,7 +40,7 @@ impl Component for MenuModel {
         gtk::MenuButton {
             set_icon_name: "open-menu-symbolic",
             set_has_tooltip: true,
-            set_tooltip_text: Some("Main menu"),
+            set_tooltip_text: Some(&fl!(I18N, "main-menu")),
             set_halign: gtk::Align::Start,
             #[wrap(Some)]
             set_popover = &gtk::PopoverMenu::from_model(Some(&main_menu)),
@@ -50,7 +50,7 @@ impl Component for MenuModel {
     menu! {
         main_menu: {
             section! {
-                "Open Directory" => OpenDirectoryAction,
+                &fl!(I18N, "open-directory") => OpenDirectoryAction,
             },
             section! {
                 &fl!(I18N, "add-folder") => ActionOpenRequest,
