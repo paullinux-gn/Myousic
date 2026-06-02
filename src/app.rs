@@ -384,6 +384,8 @@ impl Component for AppModel {
                                                             set_align: gtk::Align::Center,
                                                             add_css_class: "circular",
                                                             set_icon_name: "skip-backward-symbolic",
+                                                            set_has_tooltip: true,
+                                                            set_tooltip_text: Some("Play the previous track"),
                                                             connect_clicked => AppMsg::TrackPrevious
                                                         },
                                                         gtk::Button {
@@ -391,6 +393,8 @@ impl Component for AppModel {
                                                             set_css_classes: &["suggested-action", "pill"],
                                                             #[watch]
                                                             set_icon_name: &model.play_pause,
+                                                            set_has_tooltip: true,
+                                                            set_tooltip_text: Some("Toggle Play/Pause"),
                                                             connect_clicked => AppMsg::TrackPlayPause
                                                         },
                                                         gtk::Button {
@@ -398,6 +402,8 @@ impl Component for AppModel {
                                                             set_align: gtk::Align::Center,
                                                             add_css_class: "circular",
                                                             set_icon_name: "skip-forward-symbolic",
+                                                            set_has_tooltip: true,
+                                                            set_tooltip_text: Some("Play the next track"),
                                                             connect_clicked => AppMsg::TrackNext
                                                         },
                                                     },
@@ -410,6 +416,9 @@ impl Component for AppModel {
                                                             set_align: gtk::Align::Center,
                                                             #[watch]
                                                             set_icon_name: &model.volume_icon,
+                                                            set_has_tooltip: true,
+                                                            #[watch]
+                                                            set_tooltip_text: Some(&format!("Current volume: {:.0}%", model.volume_value.abs() * 100.0)),
                                                             #[watch]
                                                             set_class_active: ("accent", model.getting_volume),
                                                             add_css_class: "flat",
@@ -451,6 +460,13 @@ impl Component for AppModel {
                                                             set_align: gtk::Align::Center,
                                                             set_icon_name: "playlist-shuffle-symbolic",
                                                             add_css_class: "flat",
+                                                            set_has_tooltip: true,
+                                                            #[watch]
+                                                            set_tooltip_text: if model.is_shuffle {
+                                                                Some("Disable shuffle")
+                                                            } else {
+                                                                Some("Enable shuffle")
+                                                            },
                                                             #[watch]
                                                             set_class_active: ("accent", model.is_shuffle),
                                                             connect_clicked => AppMsg::ShufflePlaylist,
@@ -461,6 +477,13 @@ impl Component for AppModel {
                                                             #[watch]
                                                             set_icon_name: &model.repeat_icon,
                                                             add_css_class: "flat",
+                                                            set_has_tooltip: true,
+                                                            #[watch]
+                                                            set_tooltip_text: match model.repeat_stage {
+                                                                RepeatStage::NotRepeat => Some("Do not repeat"),
+                                                                RepeatStage::RepeatPlaylist => Some("Repeat all tracks"),
+                                                                RepeatStage::RepeatTrack => Some("Repeat the current track")
+                                                            },
                                                             connect_clicked => AppMsg::RepeatTrack,
                                                         },
                                                     }
@@ -616,6 +639,8 @@ impl Component for AppModel {
                                 },
                                 pack_end = &gtk::Button {
                                     set_icon_name: "search-symbolic",
+                                    set_has_tooltip: true,
+                                    set_tooltip_text: Some("Search tracks in the playlist"),
                                     add_css_class: "flat",
                                     connect_clicked => AppMsg::ToggleSearch
                                 },

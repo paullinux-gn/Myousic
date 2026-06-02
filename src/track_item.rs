@@ -158,6 +158,8 @@ impl RelmGridItem for TrackItem {
             &self.info.duration() % 60
         );
         widgets.duration_label.set_label(&duration);
+        widgets.image.set_has_tooltip(true);
+        widgets.image.set_tooltip_text(Some(self.info.album()));
 
         let index = self.position as usize;
         let handler_id = widgets.button.connect_clicked(glib::clone!(
