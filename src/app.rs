@@ -803,7 +803,7 @@ impl Component for AppModel {
                 let launcher = FileLauncher::new(Some(&folder));
                 // Open directory from flatpak sandbox doesn't work correct
                 if folder.path().unwrap().starts_with("/run") {
-                    return sender.input(AppMsg::AdwToastBuild("Unable to open directory".into()));
+                    return sender.input(AppMsg::AdwToastBuild(fl!(I18N, "unable-open-dir").into()));
                 }
                 glib::clone!(
                     #[strong]
@@ -812,7 +812,7 @@ impl Component for AppModel {
                         launcher.launch(Some(root), gtk::gio::Cancellable::NONE, move |result| {
                             if result.is_err() {
                                 sender.input(AppMsg::AdwToastBuild(
-                                    "Unable to open directory".into(),
+                                    fl!(I18N, "unable-open-dir").into(),
                                 ));
                             }
                         })
