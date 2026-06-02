@@ -167,6 +167,11 @@ impl TrackInfo {
             }
         }
 
+        // Extract track number from file name
+        if track_number.is_none() {
+            track_number = Self::track_number_from_path(path);
+        }
+
         let return_title = title.unwrap_or_else(|| {
             path.file_stem()
                 .and_then(|s| s.to_str())
@@ -221,6 +226,20 @@ impl TrackInfo {
             disc_number,
             track_number,
             cover_uuid,
+        }
+    }
+
+    fn track_number_from_path(path: &PathBuf) -> Option<u32> {
+        let file_name = path.file_stem()?.to_str()?;
+
+        let first_part = file_name
+            .split(|c: char| !c.is_ascii_digit())
+            .next()?;
+
+        if first_part.is_empty() {
+            None
+        } else {
+            first_part.parse::<u32>().ok()
         }
     }
 }
