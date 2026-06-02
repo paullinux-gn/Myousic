@@ -249,16 +249,11 @@ impl TrackInfo {
     fn disc_number_from_path(path: &Path) -> Option<u32> {
         let parent = path.parent()?;
         let folder_name = parent.file_name()?.to_str()?;
-        let lower = folder_name.to_lowercase();
 
-        if lower.starts_with("cd") || lower.starts_with("disc") || lower.starts_with("disk") {
-            let number_part = lower
-                .split(|c: char| !c.is_ascii_digit())
-                .find(|s| !s.is_empty())?;
+        let number_part = folder_name
+            .split(|c: char| !c.is_ascii_digit())
+            .find(|s| !s.is_empty())?;
 
-            return number_part.parse::<u32>().ok();
-        }
-
-        None
+        number_part.parse::<u32>().ok()
     }
 }
