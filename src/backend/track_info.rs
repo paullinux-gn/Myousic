@@ -9,7 +9,7 @@ use crate::backend::{
 use itertools::Itertools;
 use lofty::{prelude::*, probe::Probe, tag::TagType};
 use log::{error, warn};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 #[derive(Debug, Clone)]
 pub struct TrackInfo {
@@ -229,12 +229,10 @@ impl TrackInfo {
         }
     }
 
-    fn track_number_from_path(path: &PathBuf) -> Option<u32> {
+    fn track_number_from_path(path: &Path) -> Option<u32> {
         let file_name = path.file_stem()?.to_str()?;
 
-        let first_part = file_name
-            .split(|c: char| !c.is_ascii_digit())
-            .next()?;
+        let first_part = file_name.split(|c: char| !c.is_ascii_digit()).next()?;
 
         if first_part.is_empty() {
             None
