@@ -464,11 +464,11 @@ impl Component for AppModel {
                                                             add_css_class: "flat",
                                                             set_has_tooltip: true,
                                                             #[watch]
-                                                            set_tooltip_text: if model.is_shuffle {
-                                                                Some(&fl!(I18N, "disable-shuffle"))
+                                                            set_tooltip_text: Some(&(if model.is_shuffle {
+                                                                fl!(I18N, "disable-shuffle")
                                                             } else {
-                                                                Some(&fl!(I18N, "enable-shuffle"))
-                                                            },
+                                                                fl!(I18N, "enable-shuffle")
+                                                            })),
                                                             #[watch]
                                                             set_class_active: ("accent", model.is_shuffle),
                                                             connect_clicked => AppMsg::ShufflePlaylist,
@@ -481,11 +481,11 @@ impl Component for AppModel {
                                                             add_css_class: "flat",
                                                             set_has_tooltip: true,
                                                             #[watch]
-                                                            set_tooltip_text: match model.repeat_stage {
-                                                                RepeatStage::NotRepeat => Some(&fl!(I18N, "do-not-repeat")),
-                                                                RepeatStage::RepeatPlaylist => Some(&fl!(I18N, "repeat-playlist")),
-                                                                RepeatStage::RepeatTrack => Some(&fl!(I18N, "repeat-current-song"))
-                                                            },
+                                                            set_tooltip_text: Some(&match &model.repeat_stage {
+                                                                    RepeatStage::NotRepeat => fl!(I18N, "do-not-repeat"),
+                                                                    RepeatStage::RepeatPlaylist => fl!(I18N, "repeat-playlist"),
+                                                                    RepeatStage::RepeatTrack => fl!(I18N, "repeat-current-song")
+                                                                }),
                                                             connect_clicked => AppMsg::RepeatTrack,
                                                         },
                                                     }
