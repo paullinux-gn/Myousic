@@ -94,9 +94,8 @@ pub async fn open_paths(
     // Sort tracks by tags
     if sort {
         items_backend.sort_by(|a, b| {
-            a.disc_number()
-                .cmp(&b.disc_number())
-                .then(a.path().parent().cmp(&b.path().parent()))
+            (a.path().parent().cmp(&b.path().parent()))
+                .then(a.disc_number().cmp(&b.disc_number()))
                 .then(a.track_number().cmp(&b.track_number()))
                 .then(a.path().cmp(b.path()))
         });
