@@ -172,11 +172,6 @@ impl TrackInfo {
             track_number = Self::track_number_from_path(path);
         }
 
-        // Extract disc number from parent folder
-        if disc_number.is_none() {
-            disc_number = Self::disc_number_from_path(path);
-        }
-
         let return_title = title.unwrap_or_else(|| {
             path.file_stem()
                 .and_then(|s| s.to_str())
@@ -244,16 +239,5 @@ impl TrackInfo {
         } else {
             first_part.parse::<u32>().ok()
         }
-    }
-
-    fn disc_number_from_path(path: &Path) -> Option<u32> {
-        let parent = path.parent()?;
-        let folder_name = parent.file_name()?.to_str()?;
-
-        let number_part = folder_name
-            .split(|c: char| !c.is_ascii_digit())
-            .find(|s| !s.is_empty())?;
-
-        number_part.parse::<u32>().ok()
     }
 }
