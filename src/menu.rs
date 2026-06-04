@@ -96,10 +96,9 @@ impl Component for MenuModel {
                 sender,
                 move |_, state: &mut u8, value: u8| {
                     *state = value;
-
                     let mode = match value {
-                        1 => ReplayGainMode::Track,
-                        2 => ReplayGainMode::Album,
+                        0 => ReplayGainMode::Track,
+                        1 => ReplayGainMode::Album,
                         _ => ReplayGainMode::Off,
                     };
 
