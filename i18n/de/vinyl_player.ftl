@@ -41,3 +41,5 @@ added-tracks = { $count } Titel hinzugefügt
 error-update-music-box = Fehler beim Aktualisieren der Musikbox
 switch-tabs = Tabs in der Seitenleiste wechseln
 player = Spieler
+unable-open-dir = Verzeichnis kann nicht geöffnet werden
+repeat-playlist = release collapsed
