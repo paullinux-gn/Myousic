@@ -102,7 +102,7 @@ impl Component for MenuModel {
                         _ => ReplayGainMode::Off,
                     };
 
-                    sender.output(AppMsg::SetReplayGainMode(mode)).unwrap();
+                    sender.output(AppMsg::SetReplayGainMode(mode)).ok();
                 }
             ),
         );
@@ -112,8 +112,8 @@ impl Component for MenuModel {
                 #[strong]
                 sender,
                 move |_| {
-                    sender.output(AppMsg::Clear).unwrap();
-                    sender.output(AppMsg::RestorePlaylist).unwrap();
+                    sender.output(AppMsg::Clear).ok();
+                    sender.output(AppMsg::RestorePlaylist).ok();
                 }
             ))
         };
@@ -123,7 +123,7 @@ impl Component for MenuModel {
                 #[strong]
                 sender,
                 move |_| {
-                    sender.output(AppMsg::OpenCurrentDirectory).unwrap();
+                    sender.output(AppMsg::OpenCurrentDirectory).ok();
                 }
             ))
         };
@@ -133,7 +133,7 @@ impl Component for MenuModel {
                 #[strong]
                 sender,
                 move |_| {
-                    sender.output(AppMsg::OpenRequest).unwrap();
+                    sender.output(AppMsg::OpenRequest).ok();
                 }
             ))
         };
@@ -143,7 +143,7 @@ impl Component for MenuModel {
                 #[strong]
                 sender,
                 move |_| {
-                    sender.output(AppMsg::OpenSong).unwrap();
+                    sender.output(AppMsg::OpenSong).ok();
                 }
             ))
         };
@@ -153,7 +153,7 @@ impl Component for MenuModel {
                 #[strong]
                 sender,
                 move |_| {
-                    sender.output(AppMsg::ClearPlaylist).unwrap();
+                    sender.output(AppMsg::ClearPlaylist).ok();
                 }
             ))
         };
@@ -163,7 +163,7 @@ impl Component for MenuModel {
                 #[strong]
                 sender,
                 move |_| {
-                    sender.output(AppMsg::Quit).unwrap();
+                    sender.output(AppMsg::Quit).ok();
                 }
             ))
         };
@@ -173,7 +173,7 @@ impl Component for MenuModel {
                 #[strong]
                 sender,
                 move |_| {
-                    sender.output(AppMsg::ShowAboutDialog).unwrap();
+                    sender.output(AppMsg::ShowAboutDialog).ok();
                 }
             ))
         };
