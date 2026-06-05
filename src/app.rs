@@ -456,7 +456,7 @@ impl Component for AppModel {
                                                                 }
                                                             }
                                                         },
-                                                        gtk::Button {
+                                                        gtk::ToggleButton {
                                                             set_margin_start: 3,
                                                             set_margin_end: 3,
                                                             set_align: gtk::Align::Center,
@@ -470,7 +470,7 @@ impl Component for AppModel {
                                                                 fl!(I18N, "enable-shuffle")
                                                             })),
                                                             #[watch]
-                                                            set_class_active: ("accent", model.is_shuffle),
+                                                            set_active: model.is_shuffle,
                                                             connect_clicked => AppMsg::ShufflePlaylist,
                                                         },
                                                         gtk::Button {
@@ -616,7 +616,7 @@ impl Component for AppModel {
                                 add_css_class: "menu",
                                 pack_start = &gtk::Box {
                                     append = model.menu.widget(),
-                                    append = &gtk::Button {
+                                    append = &gtk::ToggleButton {
                                         set_margin_start: 3,
                                         set_margin_end: 3,
                                         set_align: gtk::Align::Center,
@@ -625,7 +625,7 @@ impl Component for AppModel {
                                         #[watch]
                                         set_visible: !model.visible_sidebar,
                                         #[watch]
-                                        set_class_active: ("accent", model.is_shuffle),
+                                        set_active: model.is_shuffle,
                                         connect_clicked => AppMsg::ShufflePlaylist,
                                     },
                                     append = &gtk::Button {
