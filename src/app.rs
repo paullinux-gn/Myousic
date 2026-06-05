@@ -473,9 +473,14 @@ impl Component for AppModel {
                                                             set_active: model.is_shuffle,
                                                             connect_clicked => AppMsg::ShufflePlaylist,
                                                         },
-                                                        gtk::Button {
+                                                        gtk::ToggleButton {
                                                             set_margin_end: 16,
                                                             set_align: gtk::Align::Center,
+                                                            #[watch]
+                                                            set_active: match &model.repeat_stage {
+                                                                    RepeatStage::NotRepeat => false,
+                                                                    _ => true
+                                                                },
                                                             #[watch]
                                                             set_icon_name: &model.repeat_icon,
                                                             add_css_class: "flat",
@@ -628,14 +633,19 @@ impl Component for AppModel {
                                         set_active: model.is_shuffle,
                                         connect_clicked => AppMsg::ShufflePlaylist,
                                     },
-                                    append = &gtk::Button {
+                                    append = &gtk::ToggleButton {
                                         set_margin_end: 16,
                                         set_align: gtk::Align::Center,
+                                        #[watch]
+                                        set_active: match &model.repeat_stage {
+                                            RepeatStage::NotRepeat => false,
+                                            _ => true
+                                        },
                                         #[watch]
                                         set_visible: !model.visible_sidebar,
                                         #[watch]
                                         set_icon_name: &model.repeat_icon,
-                                        add_css_class: "flat",
+                                        
                                         connect_clicked => AppMsg::RepeatTrack,
                                     },
                                 },
