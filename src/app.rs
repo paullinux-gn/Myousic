@@ -645,7 +645,7 @@ impl Component for AppModel {
                                         set_visible: !model.visible_sidebar,
                                         #[watch]
                                         set_icon_name: &model.repeat_icon,
-                                        
+
                                         connect_clicked => AppMsg::RepeatTrack,
                                     },
                                 },
