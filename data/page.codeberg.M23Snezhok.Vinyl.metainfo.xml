@@ -94,7 +94,7 @@
           <li>Minor changes in UI</li>
           <li>Fixed incorrect lyrics parse, when the lyrics are written as one whole line</li>
           <li>Changed track sorting, tracks are now sorted first by folder location rather than by tags</li>
-          <li>Fixed incorrect Replay Gain Switching</li>
+          <li>Fixed incorrect ReplayGain mode switching</li>
           <li>Speak German, Hindi, Czech, Slovak, Kazakh, Uzbek, Polish, Swedish with Vinyl (Special thanks to mondstern for huge help in translation)</li>
         </ul>
     </description>
