@@ -13,12 +13,7 @@ tracks-listed-here = Ваши треки будут показаны здесь
 search-tracks = Искать треки
 no-tracks-available = Нет доступных треков
 added-track = Добавлен трек
-added-tracks =
-    { $count ->
-        [one] Добавлен { $count } трек
-        [few] Добавлено { $count } трека
-       *[other] Добавлено { $count } треков
-    }
+added-tracks = Добавлены треки { $count }
 add-folder = Добавить папку
 add-song = Добавить трек
 clear = Очистить
@@ -46,3 +41,27 @@ replaygain = Выравнивание громкости
 album = Альбом
 off = Отключить
 track = Трек
+load-cover-per-track = Загрузить обложку для каждого трека
+load-cover-tooltip = Обложки загружаются для каждой композиции отдельно. Это может привести к увеличению потребления памяти.
+play-prev-track = Воспроизвести предыдущий трек
+toggle-play-pause = Переключить воспроизведение/паузу
+play-next-track = Воспроизвести следующий трек
+current-volume = Текущая громкость: { $volume }%
+disable-shuffle = Отключить перемешивание
+enable-shuffle = Включить случайный порядок
+do-not-repeat = Не повторяйте
+repeat-playlist = Повторить все треки
+repeat-current-song = Повторить текущий трек
+search-tooltip = Поиск треков в плейлисте
+main-menu = Главное меню
+open-directory = Открытый каталог
+open-current-directory = Открыть текущий каталог
+open-primary-menu = Открыть главное меню
+playback = Воспроизведение
+increase-volume = Увеличить громкость
+decrease-volume = Уменьшить громкость
+mute-sound = Отключить звук
+seek-forward = Перейти к следующему треку
+seek-backward = Перейти назад в текущей песне
+toggle-shuffle = Включить/выключить случайный порядок
+unable-open-dir = Не удается открыть каталог
