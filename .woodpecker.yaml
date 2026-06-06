@@ -2,14 +2,13 @@ steps:
   fmt:
     when:
       - event: [push, pull_request, tag]
+        evaluate: 'not (CI_COMMIT_MESSAGE contains "[skip ci]")' 
         path:
           include:
             - src/**
             - Cargo.toml
             - Cargo.lock
           on_empty: true
-      - event: [push, pull_request]
-        evaluate: 'not (CI_COMMIT_MESSAGE contains "[skip ci]")'
     image: rust
     environment:
       CARGO_TERM_COLOR: always
@@ -19,14 +18,13 @@ steps:
   clippy:
     when:
       - event: [push, pull_request, tag]
+        evaluate: 'not (CI_COMMIT_MESSAGE contains "[skip ci]")' 
         path:
           include:
             - src/**
             - Cargo.toml
             - Cargo.lock
           on_empty: true
-      - event: [push, pull_request]
-        evaluate: 'not (CI_COMMIT_MESSAGE contains "[skip ci]")' 
     image: fedora:44
     commands:
       - dnf -y update --refresh
@@ -50,14 +48,13 @@ steps:
   check:
     when:
       - event: [push, pull_request, tag]
+        evaluate: 'not (CI_COMMIT_MESSAGE contains "[skip ci]")' 
         path:
           include:
             - src/**
             - Cargo.toml
             - Cargo.lock
           on_empty: true
-      - event: [push, pull_request]
-        evaluate: 'not (CI_COMMIT_MESSAGE contains "[skip ci]")'
     image: fedora:44
     commands:
       - dnf -y update --refresh
