@@ -80,6 +80,25 @@
   </screenshots>
 
   <releases>
+  <release version="1.4.0" date="2026-06-06">
+    <url type="details">https://codeberg.org/M23Snezhok/Vinyl/releases/tag/v1.4.0</url>
+    <description>
+      <p>More shortcuts, Localization, Improve lyrics parse and more!</p>
+        <ul>
+          <li>Added opportunity to parse lyrics directly from ID3v2 tag</li>
+          <li>Added a lot of shortcuts, for playback, UI and more</li>
+          <li>Added functionality for a more detailed scan of covers</li>
+          <li>Added a button to open the current directory for the playing track</li>
+          <li>Added search by audio extension</li>
+          <li>Added tooltips</li>
+          <li>Minor changes in UI</li>
+          <li>Fixed incorrect lyrics parse, when the lyrics are written as one whole line</li>
+          <li>Changed track sorting, tracks are now sorted first by folder location rather than by tags</li>
+          <li>Fixed incorrect Replay Gain Switching</li>
+          <li>Speak German, Hindi, Czech, Slovak, Kazakh, Uzbek, Polish, Swedish with Vinyl (Special thanks to mondstern for huge help in translation)</li>
+        </ul>
+    </description>
+  </release>
   <release version="1.3.2" date="2026-05-01">
     <url type="details">https://codeberg.org/M23Snezhok/Vinyl/releases/tag/v1.3.2</url>
     <description>
