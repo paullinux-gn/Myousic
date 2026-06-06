@@ -2,6 +2,11 @@ steps:
   fmt:
     when:
       event: [push, pull_request, tag]
+      paths:
+        include:
+          - src/**
+          - Cargo.toml
+          - Cargo.lock
     image: rust
     environment:
       CARGO_TERM_COLOR: always
@@ -11,6 +16,11 @@ steps:
   clippy:
     when:
       event: [push, pull_request, tag]
+      paths:
+        include:
+          - src/**
+          - Cargo.toml
+          - Cargo.lock
     image: fedora:44
     commands:
       - dnf -y update --refresh
@@ -34,6 +44,11 @@ steps:
   check:
     when:
       event: [push, pull_request, tag]
+      paths:
+        include:
+          - src/**
+          - Cargo.toml
+          - Cargo.lock
     image: fedora:44
     commands:
       - dnf -y update --refresh
