@@ -7,7 +7,7 @@ steps:
             - src/**
             - Cargo.toml
             - Cargo.lock
-        on_empty: true
+          on_empty: true
     image: rust
     environment:
       CARGO_TERM_COLOR: always
