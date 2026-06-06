@@ -1,12 +1,12 @@
 steps:
   fmt:
     when:
-      event: [push, pull_request, tag]
-      paths:
-        include:
-          - src/**
-          - Cargo.toml
-          - Cargo.lock
+      - event: [push, pull_request, tag]
+        path:
+          include:
+            - src/**
+            - Cargo.toml
+            - Cargo.lock
         on_empty: true
     image: rust
     environment:
@@ -16,13 +16,13 @@ steps:
       - cargo fmt --all -- --check
   clippy:
     when:
-      event: [push, pull_request, tag]
-      paths:
-        include:
-          - src/**
-          - Cargo.toml
-          - Cargo.lock
-        on_empty: true
+      - event: [push, pull_request, tag]
+        path:
+          include:
+            - src/**
+            - Cargo.toml
+            - Cargo.lock
+          on_empty: true
     image: fedora:44
     commands:
       - dnf -y update --refresh
@@ -45,13 +45,13 @@ steps:
       - cargo clippy -j 4 --all-targets --all-features -- -D warnings
   check:
     when:
-      event: [push, pull_request, tag]
-      paths:
-        include:
-          - src/**
-          - Cargo.toml
-          - Cargo.lock
-        on_empty: true
+      - event: [push, pull_request, tag]
+        path:
+          include:
+            - src/**
+            - Cargo.toml
+            - Cargo.lock
+          on_empty: true
     image: fedora:44
     commands:
       - dnf -y update --refresh
