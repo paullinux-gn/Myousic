@@ -8,6 +8,7 @@ steps:
             - Cargo.toml
             - Cargo.lock
           on_empty: true
+      - evaluate: 'not (CI_COMMIT_MESSAGE contains "[skip ci]")'
     image: rust
     environment:
       CARGO_TERM_COLOR: always
@@ -23,6 +24,7 @@ steps:
             - Cargo.toml
             - Cargo.lock
           on_empty: true
+      - evaluate: 'not (CI_COMMIT_MESSAGE contains "[skip ci]")'  
     image: fedora:44
     commands:
       - dnf -y update --refresh
@@ -52,6 +54,7 @@ steps:
             - Cargo.toml
             - Cargo.lock
           on_empty: true
+      - evaluate: 'not (CI_COMMIT_MESSAGE contains "[skip ci]")'
     image: fedora:44
     commands:
       - dnf -y update --refresh
