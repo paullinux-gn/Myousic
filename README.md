@@ -126,3 +126,5 @@ Licensed under
 - [Jakub Steiner](https://gitlab.gnome.org/jimmac) - Original concept and sketches for a new icon.
 
 - [gnoman](https://gitlab.gnome.org/gnoman) - Final logo design and artwork.
+
+- [mondstern](https://codeberg.org/mondstern) - Huge help in translation into many languages.
