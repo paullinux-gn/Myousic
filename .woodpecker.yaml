@@ -7,6 +7,7 @@ steps:
           - src/**
           - Cargo.toml
           - Cargo.lock
+        on_empty: true
     image: rust
     environment:
       CARGO_TERM_COLOR: always
@@ -21,6 +22,7 @@ steps:
           - src/**
           - Cargo.toml
           - Cargo.lock
+        on_empty: true
     image: fedora:44
     commands:
       - dnf -y update --refresh
@@ -49,6 +51,7 @@ steps:
           - src/**
           - Cargo.toml
           - Cargo.lock
+        on_empty: true
     image: fedora:44
     commands:
       - dnf -y update --refresh
