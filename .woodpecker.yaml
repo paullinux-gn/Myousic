@@ -1,4 +1,17 @@
 steps:
+  metainfo-check:
+    when:
+      - event: [push, pull_request, tag]
+        evaluate: 'not (CI_COMMIT_MESSAGE contains "[skip ci]")'
+        path:
+          include:
+            - data/page.codeberg.M23Snezhok.Vinyl.metainfo.xml
+          on_empty: true
+    image: fedora:44
+    commands:
+      - dnf -y update --refresh
+      - dnf -y install appstreamcli
+      - appstreamcli validate data/page.codeberg.M23Snezhok.Vinyl.metainfo.xml
   fmt:
     when:
       - event: [push, pull_request, tag]
@@ -98,6 +111,7 @@ steps:
         gstreamer1-plugins-bad-free-extras
       - cargo build --release -j 4
     depends_on:
+        - metainfo-check
         - fmt
         - clippy
         - check
