@@ -6,6 +6,7 @@ steps:
         path:
           include:
             - data/page.codeberg.M23Snezhok.Vinyl.metainfo.xml
+          ignore_message: '[ALL]'
           on_empty: true
     image: fedora:44
     commands:
@@ -21,6 +22,7 @@ steps:
             - src/**
             - Cargo.toml
             - Cargo.lock
+          ignore_message: '[ALL]'
           on_empty: true
     image: rust
     environment:
@@ -37,6 +39,7 @@ steps:
             - src/**
             - Cargo.toml
             - Cargo.lock
+          ignore_message: '[ALL]'
           on_empty: true
     image: fedora:44
     commands:
@@ -67,6 +70,7 @@ steps:
             - src/**
             - Cargo.toml
             - Cargo.lock
+          ignore_message: '[ALL]'
           on_empty: true
     image: fedora:44
     commands:
