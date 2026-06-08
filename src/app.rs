@@ -4,7 +4,7 @@
 
 use gtk::glib::GString;
 use gtk::prelude::WidgetExt;
-use gtk::{FileLauncher, ListScrollFlags, prelude::*};
+use gtk::{FileLauncher, ListScrollFlags, gio, prelude::*};
 use i18n_embed_fl::fl;
 use rand::prelude::*;
 use relm4::abstractions::Toaster;
@@ -14,8 +14,10 @@ use relm4::typed_view::list::TypedListView;
 use relm4::{ComponentParts, ComponentSender, adw, gtk::gdk, gtk::glib};
 use relm4_components::open_dialog::*;
 use std::path::PathBuf;
+use std::str::FromStr;
 use std::sync::Arc;
 
+use crate::ATTRIBUTE_HOST_PATH;
 use crate::about::About;
 use crate::backend::cover_cache::CoverCache;
 use crate::backend::player_state::PlayerState;
@@ -796,25 +798,25 @@ impl Component for AppModel {
             AppMsg::SetDetailScan(active) => self.set_more_detail_tag_scan(active),
             AppMsg::OpenPrimaryMenu => self.menu.emit(MenuMsg::OpenPrimaryMenu),
             AppMsg::OpenCurrentDirectory => {
-                let folder = gtk::gio::File::for_path(
-                    self.player_state
-                        .get_track()
-                        .unwrap()
-                        .path()
-                        .parent()
-                        .unwrap(),
-                );
+                let file = gio::File::for_path(self.player_state.get_track().unwrap().path());
+                let info = file
+                    .query_info(
+                        ATTRIBUTE_HOST_PATH,
+                        gio::FileQueryInfoFlags::NONE,
+                        gio::Cancellable::NONE,
+                    )
+                    .unwrap();
+                let host_path = info
+                    .attribute_as_string(ATTRIBUTE_HOST_PATH)
+                    .and_then(|s| PathBuf::from_str(s.as_ref()).ok());
+                let real_path = host_path.or_else(|| file.path()).unwrap();
+                let folder = gio::File::for_path(real_path.parent().unwrap());
                 let launcher = FileLauncher::new(Some(&folder));
-                // Open directory from flatpak sandbox doesn't work correct
-                if folder.path().unwrap().starts_with("/run") {
-                    return sender
-                        .input(AppMsg::AdwToastBuild(fl!(I18N, "unable-open-dir").into()));
-                }
                 glib::clone!(
                     #[strong]
                     sender,
                     move || {
-                        launcher.launch(Some(root), gtk::gio::Cancellable::NONE, move |result| {
+                        launcher.launch(Some(root), gio::Cancellable::NONE, move |result| {
                             if result.is_err() {
                                 sender.input(AppMsg::AdwToastBuild(
                                     fl!(I18N, "unable-open-dir").into(),
