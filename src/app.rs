@@ -14,6 +14,7 @@ use relm4::typed_view::list::TypedListView;
 use relm4::{ComponentParts, ComponentSender, adw, gtk::gdk, gtk::glib};
 use relm4_components::open_dialog::*;
 use std::path::PathBuf;
+use std::str::FromStr;
 use std::sync::Arc;
 
 use crate::ATTRIBUTE_HOST_PATH;
@@ -807,8 +808,8 @@ impl Component for AppModel {
                     .unwrap();
                 let host_path = info
                     .attribute_as_string(ATTRIBUTE_HOST_PATH)
-                    .and_then(|s| Some(PathBuf::from(s)));
-                let real_path = host_path.unwrap_or_else(|| file.path().unwrap());
+                    .and_then(|s| PathBuf::from_str(s.as_ref()).ok());
+                let real_path = host_path.or_else(|| file.path()).unwrap();
                 let folder = gio::File::for_path(real_path.parent().unwrap());
                 let launcher = FileLauncher::new(Some(&folder));
                 glib::clone!(
