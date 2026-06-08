@@ -1,4 +1,18 @@
 steps:
+  metainfo-check:
+    when:
+      - event: [push, pull_request, tag]
+        evaluate: 'not (CI_COMMIT_MESSAGE contains "[skip ci]")'
+        path:
+          include:
+            - data/page.codeberg.M23Snezhok.Vinyl.metainfo.xml
+          ignore_message: '[ALL]'
+          on_empty: true
+    image: fedora:44
+    commands:
+      - dnf -y update --refresh
+      - dnf -y install appstreamcli
+      - appstreamcli validate data/page.codeberg.M23Snezhok.Vinyl.metainfo.xml
   fmt:
     when:
       - event: [push, pull_request, tag]
@@ -8,6 +22,7 @@ steps:
             - src/**
             - Cargo.toml
             - Cargo.lock
+          ignore_message: '[ALL]'
           on_empty: true
     image: rust
     environment:
@@ -24,6 +39,7 @@ steps:
             - src/**
             - Cargo.toml
             - Cargo.lock
+          ignore_message: '[ALL]'
           on_empty: true
     image: fedora:44
     commands:
@@ -54,6 +70,7 @@ steps:
             - src/**
             - Cargo.toml
             - Cargo.lock
+          ignore_message: '[ALL]'
           on_empty: true
     image: fedora:44
     commands:
@@ -98,6 +115,7 @@ steps:
         gstreamer1-plugins-bad-free-extras
       - cargo build --release -j 4
     depends_on:
+        - metainfo-check
         - fmt
         - clippy
         - check
