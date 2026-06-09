@@ -1,8 +1,9 @@
+when:
+  - evaluate: 'not (CI_COMMIT_MESSAGE contains "[skip ci]")'
 steps:
   metainfo-check:
     when:
       - event: [push, pull_request, tag]
-        evaluate: 'not (CI_COMMIT_MESSAGE contains "[skip ci]")'
         path:
           include:
             - data/page.codeberg.M23Snezhok.Vinyl.metainfo.xml
@@ -16,7 +17,6 @@ steps:
   fmt:
     when:
       - event: [push, pull_request, tag]
-        evaluate: 'not (CI_COMMIT_MESSAGE contains "[skip ci]")' 
         path:
           include:
             - src/**
@@ -33,7 +33,6 @@ steps:
   clippy:
     when:
       - event: [push, pull_request, tag]
-        evaluate: 'not (CI_COMMIT_MESSAGE contains "[skip ci]")' 
         path:
           include:
             - src/**
@@ -64,7 +63,6 @@ steps:
   check:
     when:
       - event: [push, pull_request, tag]
-        evaluate: 'not (CI_COMMIT_MESSAGE contains "[skip ci]")' 
         path:
           include:
             - src/**
