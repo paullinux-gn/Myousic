@@ -91,16 +91,18 @@ impl RelmListItem for LyricsItem {
             item.set_activatable(false),
             item.set_focusable(false),
             root = gtk::Button {
-                    set_size_request: (325, 60),
-                    set_margin_start: 10,
+                    set_size_request: (325, 50),
+                    set_margin_start: 5,
                     add_css_class: "flat",
                     #[name(line_label)]
                     gtk::Label {
                         set_wrap: true,
                         set_wrap_mode: gtk::pango::WrapMode::WordChar,
-                        set_align: gtk::Align::Center,
-                        set_justify: gtk::Justification::Center,
-                        set_max_width_chars: 60,
+                        set_valign: gtk::Align::Center,
+                        set_halign: gtk::Align::Start,
+                        set_justify: gtk::Justification::Left,
+                        set_xalign: 0.0,
+                        set_max_width_chars: 40,
                     }
                 },
         }
