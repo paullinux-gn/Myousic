@@ -74,3 +74,7 @@
 .track-background {
     background-color: alpha(var(--sidebar-bg-color), 1);
 }
+/* FIXME: Add color for dark theme */
+.lyrics-line-background {
+    background-color: #DEDEE0;
+}
