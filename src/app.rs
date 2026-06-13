@@ -526,10 +526,9 @@ impl Component for AppModel {
                                                                 },
                                                                 gtk::Box {
                                                                     set_orientation: gtk::Orientation::Vertical,
-                                                                    set_margin_top: 10,
+                                                                    set_margin_top: 13,
                                                                     set_margin_start: 3,
                                                                     set_margin_end: 5,
-                                                                    set_margin_bottom: 5,
                                                                     #[name(title_label)]
                                                                     gtk::Label {
                                                                         add_css_class: "large-title",
