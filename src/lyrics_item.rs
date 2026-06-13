@@ -72,7 +72,7 @@ impl LyricsItem {
             line.remove_css_class("dimmed");
         }
         if let Some(button) = &self.button_widget {
-            button.add_css_class("lyrics-line-background");
+            button.remove_css_class("flat");
         }
     }
 
@@ -82,7 +82,7 @@ impl LyricsItem {
             line.remove_css_class("accent");
         }
         if let Some(button) = &self.button_widget {
-            button.remove_css_class("lyrics-line-background");
+            button.add_css_class("flat");
         }
     }
 }
