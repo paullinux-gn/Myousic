@@ -503,63 +503,68 @@ impl Component for AppModel {
                                             set_transition_type: gtk::StackTransitionType::Crossfade,
                                             add_child = &gtk::Box {
                                                 set_orientation: gtk::Orientation::Vertical,
-                                                gtk::Box {
-                                                    set_orientation: gtk::Orientation::Horizontal,
-                                                    set_size_request: (325, 60),
-                                                    #[name(mini_cover)]
-                                                    append = &gtk::Image {
-                                                        add_css_class: "rounded-image",
-                                                        set_pixel_size: 50,
-                                                        set_overflow: gtk::Overflow::Hidden,
-                                                        set_margin_bottom: 20,
-                                                        set_margin_top: 15,
-                                                        set_margin_start: 15,
-                                                        set_margin_end: 10,
-                                                    },
-                                                    gtk::Box {
-                                                        set_orientation: gtk::Orientation::Vertical,
-                                                        set_margin_top: 20,
-                                                        set_margin_start: 3,
-                                                        set_margin_end: 5,
-                                                        set_margin_bottom: 15,
-                                                        #[name(title_label)]
-                                                        gtk::Label {
-                                                            add_css_class: "large-title",
-                                                            set_halign: gtk::Align::Start,
-                                                            set_ellipsize: gtk::pango::EllipsizeMode::End,
-                                                        },
-
-                                                        #[name(artist_label)]
-                                                        gtk::Label {
-                                                            add_css_class: "small-title",
-                                                            set_halign: gtk::Align::Start,
-                                                            set_ellipsize: gtk::pango::EllipsizeMode::End,
-                                                        },
-                                                    },
-                                                    gtk::Box {
-                                                        set_hexpand: true,
-                                                    },
-                                                    gtk::Button {
-                                                        set_align: gtk::Align::Center,
-                                                        set_css_classes: &["circular", "flat"],
-                                                        set_icon_name: "skip-backward-symbolic",
-                                                        set_margin_end: 1,
-                                                        connect_clicked => AppMsg::TrackPrevious
-                                                    },
-                                                    gtk::Button {
-                                                        set_align: gtk::Align::Center,
-                                                        set_css_classes: &["circular", "flat"],
-                                                        set_margin_end: 2,
-                                                        #[watch]
-                                                        set_icon_name: model.play_pause,
-                                                        connect_clicked => AppMsg::TrackPlayPause
-                                                    },
-                                                    gtk::Button {
-                                                        set_align: gtk::Align::Center,
-                                                        set_css_classes: &["circular", "flat"],
-                                                        set_margin_end: 5,
-                                                        set_icon_name: "skip-forward-symbolic",
-                                                        connect_clicked => AppMsg::TrackNext
+                                                set_spacing: 5,
+                                                adw::PreferencesPage {
+                                                    set_margin_bottom: 0,
+                                                    add = &adw::PreferencesGroup {
+                                                        add = &adw::ActionRow {
+                                                            add_prefix = &gtk::Box {
+                                                                set_orientation: gtk::Orientation::Horizontal,
+                                                                #[name(mini_cover)]
+                                                                gtk::Image {
+                                                                    add_css_class: "rounded-image",
+                                                                    set_pixel_size: 50,
+                                                                    set_overflow: gtk::Overflow::Hidden,
+                                                                    set_margin_bottom: 5,
+                                                                    set_margin_top: 5,
+                                                                    set_margin_end: 10,
+                                                                },
+                                                                gtk::Box {
+                                                                    set_orientation: gtk::Orientation::Vertical,
+                                                                    set_margin_top: 10,
+                                                                    set_margin_start: 3,
+                                                                    set_margin_end: 5,
+                                                                    set_margin_bottom: 5,
+                                                                    #[name(title_label)]
+                                                                    gtk::Label {
+                                                                        add_css_class: "large-title",
+                                                                        set_halign: gtk::Align::Start,
+                                                                        set_ellipsize: gtk::pango::EllipsizeMode::End,
+                                                                    },
+                                                                    #[name(artist_label)]
+                                                                    gtk::Label {
+                                                                        add_css_class: "small-title",
+                                                                        set_halign: gtk::Align::Start,
+                                                                        set_ellipsize: gtk::pango::EllipsizeMode::End,
+                                                                    },
+                                                                },
+                                                            },
+                                                            add_suffix = &gtk::Box {
+                                                                set_orientation: gtk::Orientation::Horizontal,
+                                                                gtk::Button {
+                                                                    set_align: gtk::Align::Center,
+                                                                    set_css_classes: &["circular", "flat"],
+                                                                    set_icon_name: "skip-backward-symbolic",
+                                                                    set_margin_end: 1,
+                                                                    connect_clicked => AppMsg::TrackPrevious
+                                                                },
+                                                                gtk::Button {
+                                                                    set_align: gtk::Align::Center,
+                                                                    set_css_classes: &["circular", "flat"],
+                                                                    set_margin_end: 2,
+                                                                    #[watch]
+                                                                    set_icon_name: model.play_pause,
+                                                                    connect_clicked => AppMsg::TrackPlayPause
+                                                                },
+                                                                gtk::Button {
+                                                                    set_align: gtk::Align::Center,
+                                                                    set_css_classes: &["circular", "flat"],
+                                                                    set_margin_end: 5,
+                                                                    set_icon_name: "skip-forward-symbolic",
+                                                                    connect_clicked => AppMsg::TrackNext
+                                                                }
+                                                            }
+                                                        }
                                                     }
                                                 },
                                                 gtk::ScrolledWindow {
