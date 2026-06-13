@@ -508,6 +508,11 @@ impl Component for AppModel {
                                                     set_margin_bottom: 0,
                                                     add = &adw::PreferencesGroup {
                                                         add = &adw::ActionRow {
+                                                            add_controller = gtk::GestureClick {
+                                                               connect_released[sender] => move |_, _, _, _| {
+                                                                    sender.input(AppMsg::ChangeStackChild);
+                                                                }
+                                                            },
                                                             add_prefix = &gtk::Box {
                                                                 set_orientation: gtk::Orientation::Horizontal,
                                                                 #[name(mini_cover)]
