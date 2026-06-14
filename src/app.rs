@@ -4,7 +4,7 @@
 
 use gtk::glib::GString;
 use gtk::prelude::WidgetExt;
-use gtk::{FileLauncher, ListScrollFlags, gio, prelude::*};
+use gtk::{FileLauncher, gio, prelude::*};
 use i18n_embed_fl::fl;
 use rand::prelude::*;
 use relm4::abstractions::Toaster;
@@ -55,6 +55,8 @@ pub struct AppModel {
     vec_for_restore: Vec<PathBuf>,
     #[tracker::no_eq]
     player_state: PlayerState,
+    #[tracker::no_eq]
+    scroll_animation: Option<adw::Animation>,
     play_pause: &'static str,
     position: f64,
     duration: f64,
@@ -571,6 +573,7 @@ impl Component for AppModel {
                                                         }
                                                     }
                                                 },
+                                                #[name(scrolled_window)]
                                                 gtk::ScrolledWindow {
                                                     set_halign: gtk::Align::Fill,
                                                     set_vexpand: true,
@@ -730,6 +733,7 @@ impl Component for AppModel {
             lyrics,
             drag_overlay,
             toaster: Toaster::default(),
+            scroll_animation: None,
             tracker: 0,
             playlist,
             menu,
@@ -1166,13 +1170,44 @@ impl Component for AppModel {
                 }
             }
             AppMsg::ScrollLyrics(position) => {
-                let lyrics_view = &widgets.lyrics_view;
                 if let Some(idx) = self.lyrics.find(|c| c.position() == Some(position)) {
                     self.lyrics.iter().for_each(|c| c.borrow().unaccent());
                     let cell = self.lyrics.get(idx).unwrap();
                     cell.borrow().accent();
                     if !self.is_scroll_lyrics {
-                        lyrics_view.scroll_to(idx, ListScrollFlags::NONE, None);
+                        let scrolled_window = &widgets.scrolled_window;
+                        let vadj = scrolled_window.vadjustment();
+                        let row_height = 50.0;
+                        let target_value = (idx as f64) * row_height;
+                        let target_value = target_value
+                            .max(vadj.lower())
+                            .min(vadj.upper() - vadj.page_size())
+                            as u64;
+
+                        let current_value = vadj.value();
+                        let target = adw::CallbackAnimationTarget::new(glib::clone!(
+                            #[weak]
+                            vadj,
+                            move |value| {
+                                vadj.set_value(value);
+                            }
+                        ));
+                        let animation = adw::TimedAnimation::new(
+                            scrolled_window,
+                            current_value,
+                            target_value as f64,
+                            100,
+                            target,
+                        );
+
+                        if let Some(scroll_animation) = &self.scroll_animation {
+                            scroll_animation.pause();
+                        }
+                        animation.set_easing(adw::Easing::EaseInOutCubic);
+                        animation.play();
+
+                        self.set_scroll_animation(Some(animation.into()));
+
                         self.set_current_lyrics_index(idx as usize);
                     }
                 }
