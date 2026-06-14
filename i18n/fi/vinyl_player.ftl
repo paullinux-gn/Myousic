@@ -60,3 +60,6 @@ seek-forward = Kelaa eteenpäin nykyistä kappaletta
 seek-backward = Kelaa taaksepäin nykyistä kappaletta
 toggle-shuffle = Sekoitus päällä/pois
 unable-open-dir = Kansion avaaminen ei onnistu
+switch-tabs = Vaihda sivupalkin välilehtiä
+off = Pois
+load-cover-per-track = Lataa kansikuvitus kappalekohtaisesti
