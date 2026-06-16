@@ -4,7 +4,7 @@
 
 use gtk::glib::GString;
 use gtk::prelude::WidgetExt;
-use gtk::{FileLauncher, ListScrollFlags, gio, prelude::*};
+use gtk::{FileLauncher, gio, prelude::*};
 use i18n_embed_fl::fl;
 use rand::prelude::*;
 use relm4::abstractions::Toaster;
@@ -55,6 +55,8 @@ pub struct AppModel {
     vec_for_restore: Vec<PathBuf>,
     #[tracker::no_eq]
     player_state: PlayerState,
+    #[tracker::no_eq]
+    scroll_animation: Option<adw::Animation>,
     play_pause: &'static str,
     position: f64,
     duration: f64,
@@ -503,65 +505,76 @@ impl Component for AppModel {
                                             set_transition_type: gtk::StackTransitionType::Crossfade,
                                             add_child = &gtk::Box {
                                                 set_orientation: gtk::Orientation::Vertical,
-                                                gtk::Box {
-                                                    set_orientation: gtk::Orientation::Horizontal,
-                                                    set_size_request: (325, 60),
-                                                    #[name(mini_cover)]
-                                                    append = &gtk::Image {
-                                                        add_css_class: "rounded-image",
-                                                        set_pixel_size: 50,
-                                                        set_overflow: gtk::Overflow::Hidden,
-                                                        set_margin_bottom: 20,
-                                                        set_margin_top: 15,
-                                                        set_margin_start: 15,
-                                                        set_margin_end: 10,
-                                                    },
-                                                    gtk::Box {
-                                                        set_orientation: gtk::Orientation::Vertical,
-                                                        set_margin_top: 20,
-                                                        set_margin_start: 3,
-                                                        set_margin_end: 5,
-                                                        set_margin_bottom: 15,
-                                                        #[name(title_label)]
-                                                        gtk::Label {
-                                                            add_css_class: "large-title",
-                                                            set_halign: gtk::Align::Start,
-                                                            set_ellipsize: gtk::pango::EllipsizeMode::End,
-                                                        },
-
-                                                        #[name(artist_label)]
-                                                        gtk::Label {
-                                                            add_css_class: "small-title",
-                                                            set_halign: gtk::Align::Start,
-                                                            set_ellipsize: gtk::pango::EllipsizeMode::End,
-                                                        },
-                                                    },
-                                                    gtk::Box {
-                                                        set_hexpand: true,
-                                                    },
-                                                    gtk::Button {
-                                                        set_align: gtk::Align::Center,
-                                                        set_css_classes: &["circular", "flat"],
-                                                        set_icon_name: "skip-backward-symbolic",
-                                                        set_margin_end: 1,
-                                                        connect_clicked => AppMsg::TrackPrevious
-                                                    },
-                                                    gtk::Button {
-                                                        set_align: gtk::Align::Center,
-                                                        set_css_classes: &["circular", "flat"],
-                                                        set_margin_end: 2,
-                                                        #[watch]
-                                                        set_icon_name: model.play_pause,
-                                                        connect_clicked => AppMsg::TrackPlayPause
-                                                    },
-                                                    gtk::Button {
-                                                        set_align: gtk::Align::Center,
-                                                        set_css_classes: &["circular", "flat"],
-                                                        set_margin_end: 5,
-                                                        set_icon_name: "skip-forward-symbolic",
-                                                        connect_clicked => AppMsg::TrackNext
+                                                set_spacing: 5,
+                                                adw::PreferencesPage {
+                                                    set_margin_bottom: 0,
+                                                    add = &adw::PreferencesGroup {
+                                                        add = &adw::ActionRow {
+                                                            add_css_class: "track-miniature",
+                                                            add_controller = gtk::GestureClick {
+                                                               connect_released[sender] => move |_, _, _, _| {
+                                                                    sender.input(AppMsg::ChangeStackChild);
+                                                                }
+                                                            },
+                                                            add_prefix = &gtk::Box {
+                                                                set_orientation: gtk::Orientation::Horizontal,
+                                                                #[name(mini_cover)]
+                                                                gtk::Image {
+                                                                    add_css_class: "rounded-image",
+                                                                    set_pixel_size: 50,
+                                                                    set_overflow: gtk::Overflow::Hidden,
+                                                                    set_margin_bottom: 5,
+                                                                    set_margin_top: 5,
+                                                                    set_margin_end: 10,
+                                                                },
+                                                                gtk::Box {
+                                                                    set_orientation: gtk::Orientation::Vertical,
+                                                                    set_margin_top: 13,
+                                                                    set_margin_start: 3,
+                                                                    set_margin_end: 5,
+                                                                    #[name(title_label)]
+                                                                    gtk::Label {
+                                                                        add_css_class: "large-title",
+                                                                        set_halign: gtk::Align::Start,
+                                                                        set_ellipsize: gtk::pango::EllipsizeMode::End,
+                                                                    },
+                                                                    #[name(artist_label)]
+                                                                    gtk::Label {
+                                                                        add_css_class: "small-title",
+                                                                        set_halign: gtk::Align::Start,
+                                                                        set_ellipsize: gtk::pango::EllipsizeMode::End,
+                                                                    },
+                                                                },
+                                                            },
+                                                            add_suffix = &gtk::Box {
+                                                                set_orientation: gtk::Orientation::Horizontal,
+                                                                gtk::Button {
+                                                                    set_align: gtk::Align::Center,
+                                                                    set_css_classes: &["circular", "flat"],
+                                                                    set_icon_name: "skip-backward-symbolic",
+                                                                    set_margin_end: 1,
+                                                                    connect_clicked => AppMsg::TrackPrevious
+                                                                },
+                                                                gtk::Button {
+                                                                    set_align: gtk::Align::Center,
+                                                                    set_css_classes: &["circular", "flat"],
+                                                                    set_margin_end: 2,
+                                                                    #[watch]
+                                                                    set_icon_name: model.play_pause,
+                                                                    connect_clicked => AppMsg::TrackPlayPause
+                                                                },
+                                                                gtk::Button {
+                                                                    set_align: gtk::Align::Center,
+                                                                    set_css_classes: &["circular", "flat"],
+                                                                    set_margin_end: 5,
+                                                                    set_icon_name: "skip-forward-symbolic",
+                                                                    connect_clicked => AppMsg::TrackNext
+                                                                }
+                                                            }
+                                                        }
                                                     }
                                                 },
+                                                #[name(scrolled_window)]
                                                 gtk::ScrolledWindow {
                                                     set_halign: gtk::Align::Fill,
                                                     set_vexpand: true,
@@ -721,6 +734,7 @@ impl Component for AppModel {
             lyrics,
             drag_overlay,
             toaster: Toaster::default(),
+            scroll_animation: None,
             tracker: 0,
             playlist,
             menu,
@@ -1157,13 +1171,44 @@ impl Component for AppModel {
                 }
             }
             AppMsg::ScrollLyrics(position) => {
-                let lyrics_view = &widgets.lyrics_view;
                 if let Some(idx) = self.lyrics.find(|c| c.position() == Some(position)) {
                     self.lyrics.iter().for_each(|c| c.borrow().unaccent());
                     let cell = self.lyrics.get(idx).unwrap();
                     cell.borrow().accent();
                     if !self.is_scroll_lyrics {
-                        lyrics_view.scroll_to(idx, ListScrollFlags::NONE, None);
+                        let scrolled_window = &widgets.scrolled_window;
+                        let vadj = scrolled_window.vadjustment();
+                        let row_height = 50.0;
+                        let target_value = (idx as f64) * row_height;
+                        let target_value = target_value
+                            .max(vadj.lower())
+                            .min(vadj.upper() - vadj.page_size())
+                            as u64;
+
+                        let current_value = vadj.value();
+                        let target = adw::CallbackAnimationTarget::new(glib::clone!(
+                            #[weak]
+                            vadj,
+                            move |value| {
+                                vadj.set_value(value);
+                            }
+                        ));
+                        let animation = adw::TimedAnimation::new(
+                            scrolled_window,
+                            current_value,
+                            target_value as f64,
+                            100,
+                            target,
+                        );
+
+                        if let Some(scroll_animation) = &self.scroll_animation {
+                            scroll_animation.pause();
+                        }
+                        animation.set_easing(adw::Easing::EaseInOutCubic);
+                        animation.play();
+
+                        self.set_scroll_animation(Some(animation.into()));
+
                         self.set_current_lyrics_index(idx as usize);
                     }
                 }
