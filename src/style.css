@@ -74,3 +74,11 @@
 .track-background {
     background-color: alpha(var(--sidebar-bg-color), 1);
 }
+
+.track-miniature {
+    transition: background-color 200ms ease-in-out;
+}
+
+.track-miniature:hover {
+    background-color: alpha(var(--sidebar-bg-color), 1);
+}
