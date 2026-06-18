@@ -1289,9 +1289,9 @@ impl Component for AppModel {
             AppMsg::ChangeVolumeIcon => {
                 if self.volume_value >= 0.8 {
                     self.set_volume_icon("volume-high-symbolic");
-                } else if self.volume_value >= 0.5 && self.volume_value < 0.8 {
+                } else if self.volume_value >= 0.4 && self.volume_value < 0.8 {
                     self.set_volume_icon("volume-medium-symbolic");
-                } else if self.volume_value > 0.0 && self.volume_value < 0.5 {
+                } else if self.volume_value > 0.0 && self.volume_value < 0.4 {
                     self.set_volume_icon("volume-low-symbolic");
                 } else {
                     self.set_volume_icon("volume-muted-symbolic");
