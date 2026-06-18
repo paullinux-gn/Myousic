@@ -57,13 +57,13 @@ impl TrackItem {
 
     pub fn accent(&self) {
         if let Some(button) = &self.button_widget {
-            button.add_css_class("track-background");
+            button.remove_css_class("flat");
         }
     }
 
     pub fn unaccent(&self) {
         if let Some(button) = &self.button_widget {
-            button.remove_css_class("track-background");
+            button.add_css_class("flat");
         }
     }
 
