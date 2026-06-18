@@ -71,10 +71,6 @@
     opacity: 1;
 }
 
-.track-background {
-    background-color: alpha(var(--sidebar-bg-color), 1);
-}
-
 .track-miniature {
     transition: background-color 200ms ease-in-out;
 }
