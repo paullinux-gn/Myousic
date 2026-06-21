@@ -15,11 +15,11 @@ use crate::app::{AppModel, AppMsg};
 use crate::drag_overlay::DragOverlayModel;
 use crate::menu::MenuModel;
 use crate::shortcuts::{
-    ChangeStackChildAction, CopyAction, FindAction, FullMuteVolumeAction, NextSongAction,
-    OpenPrimaryMenuAction, PlayPauseAction, PlaybackActionGroup, PositionBackwardAction,
-    PositionForwardAction, PreviousSongAction, ShortcutsAction, ShortcutsView,
-    ShortcutsViewActionGroup, ShuffleAction, ToggleSidebarAction, UIActionGroup, VolumeDownAction,
-    VolumeUpAction,
+    ChangeStackChildAction, CopyAction, FindAction, FullMuteVolumeAction, NextLineAction,
+    NextSongAction, OpenPrimaryMenuAction, PlayPauseAction, PlaybackActionGroup,
+    PositionBackwardAction, PositionForwardAction, PreviousLineAction, PreviousSongAction,
+    ShortcutsAction, ShortcutsView, ShortcutsViewActionGroup, ShuffleAction, ToggleSidebarAction,
+    UIActionGroup, VolumeDownAction, VolumeUpAction,
 };
 use crate::tracklist::PlaylistModel;
 
@@ -212,6 +212,22 @@ pub fn register_shortcuts(root: &adw::ApplicationWindow, sender: &ComponentSende
         }
     ));
 
+    let next_line = RelmAction::<NextLineAction>::new_stateless(glib::clone!(
+        #[strong]
+        sender,
+        move |_| {
+            sender.input(AppMsg::NextLineLyrics);
+        }
+    ));
+
+    let previous_line = RelmAction::<PreviousLineAction>::new_stateless(glib::clone!(
+        #[strong]
+        sender,
+        move |_| {
+            sender.input(AppMsg::PreviousLineLyrics);
+        }
+    ));
+
     application_playback_group.add_action(toggle_shuffle);
     application_playback_group.add_action(toggle_play_pause_action);
     application_playback_group.add_action(previous_song_action);
@@ -221,6 +237,8 @@ pub fn register_shortcuts(root: &adw::ApplicationWindow, sender: &ComponentSende
     application_playback_group.add_action(positon_forward_action);
     application_playback_group.add_action(positon_backward_action);
     application_playback_group.add_action(mute_volume_action);
+    application_playback_group.add_action(next_line);
+    application_playback_group.add_action(previous_line);
     application_playback_group.register_for_widget(root);
 }
 

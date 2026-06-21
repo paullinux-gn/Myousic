@@ -19,7 +19,8 @@ relm4::new_stateless_action!(pub FullMuteVolumeAction, PlaybackActionGroup, "vol
 relm4::new_stateless_action!(pub PositionForwardAction, PlaybackActionGroup, "position_forward");
 relm4::new_stateless_action!(pub PositionBackwardAction, PlaybackActionGroup, "position_backward");
 relm4::new_stateless_action!(pub ShuffleAction, PlaybackActionGroup, "shuffle");
-
+relm4::new_stateless_action!(pub NextLineAction, PlaybackActionGroup, "next_lyrics_line");
+relm4::new_stateless_action!(pub PreviousLineAction, PlaybackActionGroup, "previous_lyrics_line");
 relm4::new_action_group!(pub ShortcutsViewActionGroup, "shortcuts_view_action_group");
 relm4::new_stateless_action!(pub ShortcutsAction, ShortcutsViewActionGroup, "shortcuts");
 
@@ -62,6 +63,8 @@ impl SimpleComponent for ShortcutsView {
 
             add = adw::ShortcutsSection::new(Some(&fl!(I18N, "lyrics"))) {
                 add = adw::ShortcutsItem::from_action(&fl!(I18N, "copy-line-lyrics"), "ui_action_group.copy_action"),
+                add = adw::ShortcutsItem::from_action("Move to the next line of lyrics", "playback_action_group.next_lyrics_line"),
+                add = adw::ShortcutsItem::from_action("Move to the previous line of lyrics", "playback_action_group.previous_lyrics_line"),
             },
 
             add = adw::ShortcutsSection::new(Some(&fl!(I18N, "playback"))) {
@@ -99,6 +102,8 @@ impl SimpleComponent for ShortcutsView {
         app.set_accelerators_for_action::<FullMuteVolumeAction>(&["<primary>M"]);
         app.set_accelerators_for_action::<ShuffleAction>(&["<primary>H"]);
         app.set_accelerators_for_action::<OpenPrimaryMenuAction>(&["F10"]);
+        app.set_accelerators_for_action::<NextLineAction>(&["<primary>J"]);
+        app.set_accelerators_for_action::<PreviousLineAction>(&["<primary>U"]);
 
         let model = Self {};
 
