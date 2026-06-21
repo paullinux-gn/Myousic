@@ -1232,8 +1232,8 @@ impl Component for AppModel {
                 if let Some(previous_line) = previous_line
                     && let Some(previous_position) = previous_line.0
                 {
-                    sender.input(AppMsg::EndGetPosition(previous_position));
                     self.set_current_lyrics_index(previous_index as usize);
+                    sender.input(AppMsg::EndGetPosition(previous_position));
                 }
             }
             AppMsg::OpenResponse(paths, sort) => {
