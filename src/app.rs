@@ -1158,7 +1158,6 @@ impl Component for AppModel {
                 self.set_getting_position(true);
             }
             AppMsg::EndGetPosition(value) => {
-                println!("{:?}", value);
                 self.set_position(value);
                 self.player_state.seek_position(self.position);
                 self.set_getting_position(false);
