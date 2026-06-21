@@ -141,6 +141,8 @@ pub enum AppMsg {
     SetDetailScan(bool),
     OpenPrimaryMenu,
     OpenCurrentDirectory,
+    NextLineLyrics,
+    PreviousLineLyrics,
 }
 
 #[derive(Debug)]
@@ -1156,6 +1158,7 @@ impl Component for AppModel {
                 self.set_getting_position(true);
             }
             AppMsg::EndGetPosition(value) => {
+                println!("{:?}", value);
                 self.set_position(value);
                 self.player_state.seek_position(self.position);
                 self.set_getting_position(false);
@@ -1211,6 +1214,26 @@ impl Component for AppModel {
 
                         self.set_current_lyrics_index(idx as usize);
                     }
+                }
+            }
+            AppMsg::NextLineLyrics => {
+                let next_index = self.current_lyrics_index + 1;
+                let next_line = &self.current_lyrics.get(next_index);
+                if let Some(next_line) = next_line
+                    && let Some(next_position) = next_line.0
+                {                    
+                    self.set_current_lyrics_index(next_index as usize);
+                    sender.input(AppMsg::EndGetPosition(next_position));
+                }
+            }
+            AppMsg::PreviousLineLyrics => {
+                let previous_index = self.current_lyrics_index - 1;
+                let previous_line = &self.current_lyrics.get(previous_index);
+                if let Some(previous_line) = previous_line
+                    && let Some(previous_position) = previous_line.0
+                {
+                    sender.input(AppMsg::EndGetPosition(previous_position));
+                    self.set_current_lyrics_index(previous_position as usize);
                 }
             }
             AppMsg::OpenResponse(paths, sort) => {
