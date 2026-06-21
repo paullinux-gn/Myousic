@@ -1161,6 +1161,7 @@ impl Component for AppModel {
                 self.set_position(value);
                 self.player_state.seek_position(self.position);
                 self.set_getting_position(false);
+                sender.input(AppMsg::ScrollLyrics(value as i64));
             }
             AppMsg::SeekPositonLyrics(value) => {
                 if value > self.duration as i64 {
