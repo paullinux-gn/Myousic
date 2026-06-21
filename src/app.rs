@@ -1221,7 +1221,7 @@ impl Component for AppModel {
                 let next_line = &self.current_lyrics.get(next_index);
                 if let Some(next_line) = next_line
                     && let Some(next_position) = next_line.0
-                {                    
+                {
                     self.set_current_lyrics_index(next_index as usize);
                     sender.input(AppMsg::EndGetPosition(next_position));
                 }
