@@ -59,7 +59,6 @@ steps:
         gstreamer1-plugins-bad-free
         gstreamer1-plugins-bad-free-devel
         gstreamer1-plugins-bad-free-extras
-      - cargo clean
       - cargo clippy -j 4 --all-targets --all-features -- -D warnings
   check:
     when:
@@ -89,7 +88,6 @@ steps:
         gstreamer1-plugins-bad-free
         gstreamer1-plugins-bad-free-devel
         gstreamer1-plugins-bad-free-extras
-      - cargo clean
       - cargo check --all-targets --all-features -j 4
 
   release:
@@ -113,7 +111,6 @@ steps:
         gstreamer1-plugins-bad-free
         gstreamer1-plugins-bad-free-devel
         gstreamer1-plugins-bad-free-extras
-      - cargo clean  
       - cargo build --release -j 4
     depends_on:
         - metainfo-check
