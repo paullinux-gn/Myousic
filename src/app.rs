@@ -1232,7 +1232,7 @@ impl Component for AppModel {
                 if let Some(previous_line) = previous_line
                     && let Some(previous_position) = previous_line.0
                 {
-                    self.set_current_lyrics_index(previous_index as usize);
+                    self.set_current_lyrics_index(previous_index);
                     sender.input(AppMsg::EndGetPosition(previous_position));
                 }
             }
