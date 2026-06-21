@@ -1222,7 +1222,7 @@ impl Component for AppModel {
                 if let Some(next_line) = next_line
                     && let Some(next_position) = next_line.0
                 {
-                    self.set_current_lyrics_index(next_index as usize);
+                    self.set_current_lyrics_index(next_index);
                     sender.input(AppMsg::EndGetPosition(next_position));
                 }
             }
