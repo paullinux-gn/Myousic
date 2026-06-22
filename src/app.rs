@@ -161,8 +161,8 @@ impl Component for AppModel {
     view! {
         #[name(main_window)]
         adw::ApplicationWindow {
-            set_default_size: (750, 620),
-            set_size_request: (400, 620),
+            set_default_size: (750, 650),
+            set_size_request: (400, 650),
             set_title: Some("Vinyl"),
             add_breakpoint = adw::Breakpoint::new(
                 adw::BreakpointCondition::new_length(
@@ -250,12 +250,7 @@ impl Component for AppModel {
                             set_orientation: gtk::Orientation::Vertical,
                             adw::ToolbarView {
                                 add_top_bar = &adw::HeaderBar {
-                                    #[name(view_switcher)]
-                                    #[wrap(Some)]
-                                    set_title_widget = &adw::ViewSwitcher {
-                                        set_policy: adw::ViewSwitcherPolicy::Wide,
-                                        set_stack: Some(&view_stack),
-                                    },
+                                    set_show_title: false,
                                     #[name(colapsed_button)]
                                     pack_end = &gtk::Button {
                                         set_visible: false,
@@ -263,7 +258,11 @@ impl Component for AppModel {
                                         connect_clicked => AppMsg::SetSidebarVisible(false)
                                     }
                                 },
-
+                                #[name(view_switcher)]
+                                add_bottom_bar = &adw::ViewSwitcher {
+                                    set_policy: adw::ViewSwitcherPolicy::Wide,
+                                    set_stack: Some(&view_stack),
+                                },
                                 #[wrap(Some)]
                                 #[name(view_stack)]
                                 set_content = &adw::ViewStack {
@@ -508,6 +507,34 @@ impl Component for AppModel {
                                             add_child = &gtk::Box {
                                                 set_orientation: gtk::Orientation::Vertical,
                                                 set_spacing: 5,
+                                                #[name(scrolled_window)]
+                                                gtk::ScrolledWindow {
+                                                    set_halign: gtk::Align::Fill,
+                                                    set_vexpand: true,
+                                                    set_hscrollbar_policy: gtk::PolicyType::Never,
+                                                    set_vscrollbar_policy: gtk::PolicyType::Automatic,
+                                                    set_propagate_natural_height: true,
+                                                    #[local_ref]
+                                                    lyrics_view -> gtk::ListView {
+                                                        add_css_class: "transparent-list",
+                                                        set_single_click_activate: true,
+                                                    },
+                                                    add_controller = gtk::EventControllerLegacy {
+                                                        set_propagation_phase: gtk::PropagationPhase::Capture,
+                                                        connect_event[sender] => move |_, event| {
+                                                            match event.event_type() {
+                                                                gdk::EventType::ButtonPress => {
+                                                                    sender.input(AppMsg::StartLyricsScroll);
+                                                                },
+                                                                gdk::EventType::ButtonRelease => {
+                                                                    sender.input(AppMsg::EndLyricsScroll);
+                                                                },
+                                                                _ => {}
+                                                            }
+                                                            gtk::glib::Propagation::Proceed
+                                                        },
+                                                    }
+                                                },
                                                 adw::PreferencesPage {
                                                     set_margin_bottom: 0,
                                                     add = &adw::PreferencesGroup {
@@ -574,34 +601,6 @@ impl Component for AppModel {
                                                                 }
                                                             }
                                                         }
-                                                    }
-                                                },
-                                                #[name(scrolled_window)]
-                                                gtk::ScrolledWindow {
-                                                    set_halign: gtk::Align::Fill,
-                                                    set_vexpand: true,
-                                                    set_hscrollbar_policy: gtk::PolicyType::Never,
-                                                    set_vscrollbar_policy: gtk::PolicyType::Automatic,
-                                                    set_propagate_natural_height: true,
-                                                    #[local_ref]
-                                                    lyrics_view -> gtk::ListView {
-                                                        add_css_class: "transparent-list",
-                                                        set_single_click_activate: true,
-                                                    },
-                                                    add_controller = gtk::EventControllerLegacy {
-                                                        set_propagation_phase: gtk::PropagationPhase::Capture,
-                                                        connect_event[sender] => move |_, event| {
-                                                            match event.event_type() {
-                                                                gdk::EventType::ButtonPress => {
-                                                                    sender.input(AppMsg::StartLyricsScroll);
-                                                                },
-                                                                gdk::EventType::ButtonRelease => {
-                                                                    sender.input(AppMsg::EndLyricsScroll);
-                                                                },
-                                                                _ => {}
-                                                            }
-                                                            gtk::glib::Propagation::Proceed
-                                                        },
                                                     }
                                                 }
                                             } -> {
