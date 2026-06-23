@@ -54,15 +54,13 @@ pub fn read_txt() -> (Option<Vec<PathBuf>>, usize, f64) {
     let restore_playlist = USER_STATE_PATH.join("files_for_restore.txt");
     let save_state = USER_STATE_PATH.join("saved_state.txt");
 
-    let vec: Option<Vec<PathBuf>> = fs::read_to_string(restore_playlist)
-        .ok()
-        .map(|content| {
-            content
-                .lines()
-                .filter(|line| !line.trim().is_empty())
-                .map(PathBuf::from)
-                .collect::<Vec<PathBuf>>()
-        });
+    let vec: Option<Vec<PathBuf>> = fs::read_to_string(restore_playlist).ok().map(|content| {
+        content
+            .lines()
+            .filter(|line| !line.trim().is_empty())
+            .map(PathBuf::from)
+            .collect::<Vec<PathBuf>>()
+    });
 
     let (current_track, position) = fs::read_to_string(save_state)
         .ok()
