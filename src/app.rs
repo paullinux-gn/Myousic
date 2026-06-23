@@ -23,7 +23,7 @@ use crate::backend::cover_cache::CoverCache;
 use crate::backend::player_state::PlayerState;
 use crate::backend::replaygain::ReplayGainMode;
 use crate::backend::track_info::TrackInfo;
-use crate::backend::utils::{open_paths, read_json, write_json};
+use crate::backend::utils::{open_paths, read_txt, write_txt};
 use crate::drag_overlay::DragOverlayModel;
 use crate::i18n::I18N;
 use crate::init::{
@@ -935,7 +935,7 @@ impl Component for AppModel {
                 self.set_duration(100.0);
                 widgets.cover.set_icon_name(Some("Vinyl"));
                 if !self.vec_for_restore.is_empty() {
-                    write_json(
+                    write_txt(
                         &self.vec_for_restore,
                         self.player_state.current_track(),
                         self.position,
@@ -1321,7 +1321,7 @@ impl Component for AppModel {
             }
             AppMsg::RestorePlaylist => {
                 if self.vec_for_restore.is_empty() {
-                    let (vec, current_track, position) = read_json();
+                    let (vec, current_track, position) = read_txt();
                     if let Some(vec) = vec {
                         let existing_path: Vec<_> =
                             vec.iter().filter(|path| path.exists()).collect();
@@ -1412,7 +1412,7 @@ impl Component for AppModel {
 
     fn shutdown(&mut self, _widgets: &mut Self::Widgets, _output: relm4::Sender<Self::Output>) {
         if !self.vec_for_restore.is_empty() {
-            write_json(
+            write_txt(
                 &self.vec_for_restore,
                 self.player_state.current_track(),
                 self.position,
