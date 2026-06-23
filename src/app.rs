@@ -162,7 +162,7 @@ impl Component for AppModel {
         #[name(main_window)]
         adw::ApplicationWindow {
             set_default_size: (750, 650),
-            set_size_request: (350, 600),
+            set_size_request: (350, 610),
             set_title: Some("Vinyl"),
             add_breakpoint = adw::Breakpoint::new(
                 adw::BreakpointCondition::new_length(
@@ -263,7 +263,7 @@ impl Component for AppModel {
                                     #[name(colapsed_button)]
                                     pack_start = &gtk::Button {
                                         set_visible: false,
-                                        set_icon_name: "go-previous-symbolic",
+                                        set_icon_name: "last-large-symbolic",
                                         connect_clicked => AppMsg::SetSidebarVisible(false)
                                     }
                                 },
@@ -639,12 +639,13 @@ impl Component for AppModel {
                     },
                         #[wrap(Some)]
                         set_content = &adw::NavigationPage {
-                            set_can_pop: false,
-                            set_title: "123",
+                            set_can_pop: true,
+                            set_title: "Playlist",
                             #[wrap(Some)]
                             set_child = &adw::ToolbarView {
                                 #[name(main_header)]
                                 add_top_bar = &adw::HeaderBar {
+                                    set_show_back_button: false,
                                     set_show_title: false,
                                     add_css_class: "menu",
                                         pack_start = &gtk::Box {
