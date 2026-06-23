@@ -162,7 +162,7 @@ impl Component for AppModel {
         #[name(main_window)]
         adw::ApplicationWindow {
             set_default_size: (750, 650),
-            set_size_request: (400, 650),
+            set_size_request: (350, 566),
             set_title: Some("Vinyl"),
             add_breakpoint = adw::Breakpoint::new(
                 adw::BreakpointCondition::new_length(
@@ -250,7 +250,7 @@ impl Component for AppModel {
                             set_title: "Now playing",
                             #[wrap(Some)]
                             set_child = &gtk::Box {
-                            set_size_request: (350, 500),
+                            set_size_request: (350, 300),
                             set_orientation: gtk::Orientation::Vertical,
                             adw::ToolbarView {
                                 add_top_bar = &adw::HeaderBar {
@@ -283,7 +283,6 @@ impl Component for AppModel {
                                         set_halign: gtk::Align::Fill,
                                         set_hexpand: true,
                                         set_vexpand: true,
-                                        set_margin_top: 32,
                                         gtk::Box {
                                             #[name(cover)]
                                             gtk::Image {
@@ -295,7 +294,7 @@ impl Component for AppModel {
                                                 set_halign: gtk::Align::Center,
                                                 set_valign: gtk::Align::Center,
                                                 set_pixel_size: 250,
-                                                set_margin_all: 16
+                                                set_margin_bottom: 5,
                                             }
                                         },
                                         gtk::Overlay {
@@ -310,8 +309,6 @@ impl Component for AppModel {
                                                     #[name(title)]
                                                     gtk::Label {
                                                         set_width_chars: 20,
-                                                        set_margin_start: 24,
-                                                        set_margin_end: 24,
                                                         add_css_class: "song-title",
                                                         set_label: "Title",
                                                         set_ellipsize: gtk::pango::EllipsizeMode::Middle,
@@ -319,8 +316,6 @@ impl Component for AppModel {
                                                     #[name(artist)]
                                                     gtk::Label {
                                                         set_width_chars: 25,
-                                                        set_margin_start: 24,
-                                                        set_margin_end: 24,
                                                         add_css_class: "song-artist",
                                                         set_label: "Artist",
                                                         set_ellipsize: gtk::pango::EllipsizeMode::Middle,
@@ -328,8 +323,6 @@ impl Component for AppModel {
                                                     #[name(album)]
                                                     gtk::Label {
                                                         set_width_chars: 25,
-                                                        set_margin_start: 24,
-                                                        set_margin_end: 24,
                                                         add_css_class: "song-album",
                                                         set_label: "Album",
                                                         set_ellipsize: gtk::pango::EllipsizeMode::Middle,
@@ -391,7 +384,6 @@ impl Component for AppModel {
                                                 gtk::Box {
                                                     set_orientation: gtk::Orientation::Vertical,
                                                     set_align: gtk::Align::Center,
-                                                    set_margin_bottom: 24,
                                                     gtk::Box {
                                                         set_orientation: gtk::Orientation::Horizontal,
                                                         gtk::Button {
