@@ -39,6 +39,15 @@ pub fn write_txt(vec: &Vec<PathBuf>, current_track: usize, position: f64) {
 }
 
 pub fn read_txt() -> (Option<Vec<PathBuf>>, usize, f64) {
+    let old_restore_playlist = USER_STATE_PATH.join("files_for_restore.json");
+    let old_save_state = USER_STATE_PATH.join("saved_state.json");
+    if old_restore_playlist.exists() {
+        fs::remove_file(old_restore_playlist).ok();
+    }
+    if old_save_state.exists() {
+        fs::remove_file(old_save_state).ok();
+    }
+    
     let restore_playlist = USER_STATE_PATH.join("files_for_restore.txt");
     let save_state = USER_STATE_PATH.join("saved_state.txt");
 
