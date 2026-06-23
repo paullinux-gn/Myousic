@@ -1323,11 +1323,12 @@ impl Component for AppModel {
                 if self.vec_for_restore.is_empty() {
                     let (vec, current_track, position) = read_json();
                     if let Some(vec) = vec {
-                        let existing_path: Vec<_> = vec.iter().filter(|path| path.exists()).collect();
+                        let existing_path: Vec<_> =
+                            vec.iter().filter(|path| path.exists()).collect();
                         if existing_path.is_empty() {
-                        sender.input(AppMsg::AdwToastBuild(
-                            fl!(I18N, "playlist-restore-not-found").into(),
-                        ));
+                            sender.input(AppMsg::AdwToastBuild(
+                                fl!(I18N, "playlist-restore-not-found").into(),
+                            ));
                         } else {
                             self.set_vec_for_restore(vec);
                             self.player_state.set_current_track(current_track);
