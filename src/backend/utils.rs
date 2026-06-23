@@ -20,28 +20,48 @@ use crate::backend::track_info::TrackInfo;
 
 static USER_STATE_PATH: LazyLock<PathBuf> = LazyLock::new(|| glib::user_state_dir().join(APP_ID));
 
-pub fn write_json(vec: &Vec<PathBuf>, current_track: usize, position: f64) {
-    let restore_playlist = USER_STATE_PATH.join("files_for_restore.json");
-    let save_state = USER_STATE_PATH.join("saved_state.json");
+pub fn write_txt(vec: &Vec<PathBuf>, current_track: usize, position: f64) {
+    let restore_playlist = USER_STATE_PATH.join("files_for_restore.txt");
+    let save_state = USER_STATE_PATH.join("saved_state.txt");
+
     fs::create_dir_all(&*USER_STATE_PATH).ok();
-    if let Ok(json) = serde_json::to_string(vec) {
-        fs::write(restore_playlist, json).ok();
-    }
-    if let Ok(json) = serde_json::to_string(&(current_track, position)) {
-        fs::write(save_state, json).ok();
-    }
+
+    let playlist_content = vec
+        .iter()
+        .map(|p| p.to_string_lossy())
+        .collect::<Vec<_>>()
+        .join("\n");
+
+    fs::write(restore_playlist, playlist_content).ok();
+
+    let state_content = format!("{}\n{}", current_track, position);
+    fs::write(save_state, state_content).ok();
 }
 
-pub fn read_json() -> (Option<Vec<PathBuf>>, usize, f64) {
-    let restore_playlist = USER_STATE_PATH.join("files_for_restore.json");
-    let save_state = USER_STATE_PATH.join("saved_state.json");
+pub fn read_txt() -> (Option<Vec<PathBuf>>, usize, f64) {
+    let restore_playlist = USER_STATE_PATH.join("files_for_restore.txt");
+    let save_state = USER_STATE_PATH.join("saved_state.txt");
+
     let vec: Option<Vec<PathBuf>> = fs::read_to_string(restore_playlist)
         .ok()
-        .and_then(|s| serde_json::from_str(&s).ok());
-    let (current_track, position): (usize, f64) = fs::read_to_string(save_state)
+        .map(|content| {
+            content
+                .lines()
+                .filter(|line| !line.trim().is_empty())
+                .map(PathBuf::from)
+                .collect::<Vec<PathBuf>>()
+        });
+
+    let (current_track, position) = fs::read_to_string(save_state)
         .ok()
-        .and_then(|s| serde_json::from_str(&s).ok())
+        .and_then(|content| {
+            let mut lines = content.lines();
+            let track = lines.next()?.parse::<usize>().ok()?;
+            let pos = lines.next()?.parse::<f64>().ok()?;
+            Some((track, pos))
+        })
         .unwrap_or((0, 0.0));
+
     (vec, current_track, position)
 }
 
