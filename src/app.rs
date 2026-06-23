@@ -268,9 +268,13 @@ impl Component for AppModel {
                                     }
                                 },
                                 #[name(view_switcher)]
-                                add_bottom_bar = &adw::ViewSwitcher {
-                                    set_policy: adw::ViewSwitcherPolicy::Wide,
-                                    set_stack: Some(&view_stack),
+                                add_bottom_bar = &adw::WrapBox {
+                                    set_halign: gtk::Align::Center,
+                                    set_margin_bottom: 5,
+                                    adw::ViewSwitcher {
+                                        set_policy: adw::ViewSwitcherPolicy::Wide,
+                                        set_stack: Some(&view_stack),
+                                    }
                                 },
                                 #[wrap(Some)]
                                 #[name(view_stack)]
@@ -310,6 +314,8 @@ impl Component for AppModel {
                                                     #[name(title)]
                                                     gtk::Label {
                                                         set_width_chars: 20,
+                                                        set_margin_start: 24,
+                                                        set_margin_end: 24,
                                                         add_css_class: "song-title",
                                                         set_label: "Title",
                                                         set_ellipsize: gtk::pango::EllipsizeMode::Middle,
@@ -317,6 +323,8 @@ impl Component for AppModel {
                                                     #[name(artist)]
                                                     gtk::Label {
                                                         set_width_chars: 25,
+                                                        set_margin_start: 24,
+                                                        set_margin_end: 24,
                                                         add_css_class: "song-artist",
                                                         set_label: "Artist",
                                                         set_ellipsize: gtk::pango::EllipsizeMode::Middle,
@@ -324,6 +332,8 @@ impl Component for AppModel {
                                                     #[name(album)]
                                                     gtk::Label {
                                                         set_width_chars: 25,
+                                                        set_margin_start: 24,
+                                                        set_margin_end: 24,
                                                         add_css_class: "song-album",
                                                         set_label: "Album",
                                                         set_ellipsize: gtk::pango::EllipsizeMode::Middle,
