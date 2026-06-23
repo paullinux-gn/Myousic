@@ -2438,7 +2438,6 @@ dependencies = [
  "relm4",
  "relm4-components",
  "rust-embed",
- "serde_json",
  "sha2 0.11.0",
  "tracker",
  "walkdir",

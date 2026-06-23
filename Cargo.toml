@@ -18,10 +18,6 @@ package = "i18n-embed"
 version = "0.16"
 features = ["desktop-requester", "fluent", "fluent-system"]
 
-[dependencies.serde_json]
-package = "serde_json"
-version = "1.0.150"
-
 [dependencies.mpris-server]
 package = "mpris-server"
 version = "0.10.0"
