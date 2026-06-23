@@ -273,15 +273,16 @@ pub fn init_controllers(
 
 pub fn ui_signals_handler(
     sender: ComponentSender<AppModel>,
-    split_view: adw::OverlaySplitView,
+    split_view: adw::NavigationSplitView,
     colapsed_button: gtk::Button,
     volume_popover: gtk::Popover,
 ) {
-    split_view.connect_show_sidebar_notify(glib::clone!(
+    split_view.connect_show_content_notify(glib::clone!(
         #[strong]
         sender,
         move |sv| {
-            sender.input(AppMsg::SetSidebarVisible(sv.shows_sidebar()));
+            let sidebar_visible = !sv.shows_content();
+            sender.input(AppMsg::SetSidebarVisible(sidebar_visible));
         }
     ));
 

@@ -241,11 +241,14 @@ impl Component for AppModel {
                         set_name: "initial_view"
                     },
                     #[name(split_view)]
-                    add_child = &adw::OverlaySplitView {
+                    add_child = &adw::NavigationSplitView {
                         #[watch]
-                        set_show_sidebar: model.visible_sidebar,
+                        set_show_content: !model.visible_sidebar,
                         #[wrap(Some)]
-                        set_sidebar = &gtk::Box {
+                        set_sidebar = &adw::NavigationPage {
+                            set_title: "Now playing",
+                            #[wrap(Some)]
+                            set_child = &gtk::Box {
                             set_size_request: (350, 500),
                             set_orientation: gtk::Orientation::Vertical,
                             adw::ToolbarView {
@@ -625,48 +628,50 @@ impl Component for AppModel {
                                 },
                             },
                         },
-
+                    },
                         #[wrap(Some)]
-                        set_content = &adw::ToolbarView {
-                            #[name(main_header)]
-                            add_top_bar = &adw::HeaderBar {
-                                set_show_title: false,
-                                add_css_class: "menu",
-                                pack_start = &gtk::Box {
-                                    append = model.menu.widget(),
-                                    append = &gtk::ToggleButton {
-                                        set_margin_start: 3,
-                                        set_margin_end: 3,
-                                        set_align: gtk::Align::Center,
-                                        set_icon_name: "playlist-shuffle-symbolic",
+                        set_content = &adw::NavigationPage {
+                            set_title: "123",
+                            #[wrap(Some)]
+                            set_child = &adw::ToolbarView {
+                                #[name(main_header)]
+                                add_top_bar = &adw::HeaderBar {
+                                    set_show_title: false,
+                                    add_css_class: "menu",
+                                        pack_start = &gtk::Box {
+                                        append = model.menu.widget(),
+                                        append = &gtk::ToggleButton {
+                                            set_margin_start: 3,
+                                            set_margin_end: 3,
+                                            set_align: gtk::Align::Center,
+                                            set_icon_name: "playlist-shuffle-symbolic",
+                                            add_css_class: "flat",
+                                            #[watch]
+                                            set_visible: !model.visible_sidebar,
+                                            #[watch]
+                                            set_active: model.is_shuffle,
+                                            connect_clicked => AppMsg::ShufflePlaylist,
+                                        },
+                                        append = &gtk::ToggleButton {
+                                            set_margin_end: 16,
+                                            set_align: gtk::Align::Center,
+                                            #[watch]
+                                            set_active: !matches!(&model.repeat_stage, RepeatStage::NotRepeat),
+                                            #[watch]
+                                            set_visible: !model.visible_sidebar,
+                                            #[watch]
+                                            set_icon_name: &model.repeat_icon,
+                                            connect_clicked => AppMsg::RepeatTrack,
+                                        },
+                                    },
+                                    pack_end = &gtk::Button {
+                                        set_icon_name: "search-symbolic",
+                                        set_has_tooltip: true,
+                                        set_tooltip_text: Some(&fl!(I18N, "search-tooltip")),
                                         add_css_class: "flat",
-                                        #[watch]
-                                        set_visible: !model.visible_sidebar,
-                                        #[watch]
-                                        set_active: model.is_shuffle,
-                                        connect_clicked => AppMsg::ShufflePlaylist,
-                                    },
-                                    append = &gtk::ToggleButton {
-                                        set_margin_end: 16,
-                                        set_align: gtk::Align::Center,
-                                        #[watch]
-                                        set_active: !matches!(&model.repeat_stage, RepeatStage::NotRepeat),
-                                        #[watch]
-                                        set_visible: !model.visible_sidebar,
-                                        #[watch]
-                                        set_icon_name: &model.repeat_icon,
-
-                                        connect_clicked => AppMsg::RepeatTrack,
+                                        connect_clicked => AppMsg::ToggleSearch
                                     },
                                 },
-                                pack_end = &gtk::Button {
-                                    set_icon_name: "search-symbolic",
-                                    set_has_tooltip: true,
-                                    set_tooltip_text: Some(&fl!(I18N, "search-tooltip")),
-                                    add_css_class: "flat",
-                                    connect_clicked => AppMsg::ToggleSearch
-                                },
-                            },
                                 #[name(playlist_box)]
                                 gtk::Box {
                                     set_orientation: gtk::Orientation::Vertical,
@@ -677,6 +682,7 @@ impl Component for AppModel {
                                     },
                                 },
                             },
+                        },
                         } -> {
                             set_name: "main_view"
                         }
