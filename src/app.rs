@@ -162,7 +162,7 @@ impl Component for AppModel {
         #[name(main_window)]
         adw::ApplicationWindow {
             set_default_size: (750, 650),
-            set_size_request: (350, 566),
+            set_size_request: (350, 600),
             set_title: Some("Vinyl"),
             add_breakpoint = adw::Breakpoint::new(
                 adw::BreakpointCondition::new_length(
@@ -254,10 +254,11 @@ impl Component for AppModel {
                             set_orientation: gtk::Orientation::Vertical,
                             adw::ToolbarView {
                                 add_top_bar = &adw::HeaderBar {
+                                    #[name(window_sidebar_title)]
                                     #[wrap(Some)]
                                     set_title_widget = &adw::WindowTitle {
                                         set_title: "Now playing",
-                                        set_subtitle: "Some track"
+                                        set_subtitle: " "
                                     },
                                     #[name(colapsed_button)]
                                     pack_start = &gtk::Button {
@@ -1021,6 +1022,7 @@ impl Component for AppModel {
                     widgets.main_window.set_title(Some(
                         &(title.to_string() + " - " + artist + " - " + &fl!(I18N, "title")),
                     ));
+                    widgets.window_sidebar_title.set_subtitle(track.title());
                     self.lyrics.clear();
                     let lyrics = track.lyrics();
                     let clone_lyrics = lyrics.clone();

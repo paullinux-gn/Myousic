@@ -300,6 +300,7 @@ pub fn ui_signals_handler(
         move |sv| {
             let visible = sv.is_collapsed() && !sv.shows_content();
             colapsed_button.set_visible(visible);
+            sender.input(AppMsg::SetSidebarVisible(!sv.is_collapsed()));
         }
     ));
 }
