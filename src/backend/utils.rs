@@ -20,7 +20,7 @@ use crate::backend::track_info::TrackInfo;
 
 static USER_STATE_PATH: LazyLock<PathBuf> = LazyLock::new(|| glib::user_state_dir().join(APP_ID));
 
-pub fn write_txt(vec: &Vec<PathBuf>, current_track: usize, position: f64) {
+pub fn write_txt(vec: &[PathBuf], current_track: usize, position: f64) {
     let restore_playlist = USER_STATE_PATH.join("files_for_restore.txt");
     let save_state = USER_STATE_PATH.join("saved_state.txt");
 
