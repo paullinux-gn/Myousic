@@ -250,6 +250,27 @@ impl Component for AppModel {
                             set_title: "Now playing",
                             #[wrap(Some)]
                             set_child = &gtk::Box {
+                            add_controller = gtk::EventControllerScroll::new(
+                                gtk::EventControllerScrollFlags::HORIZONTAL
+                                ) {
+                                connect_scroll[sender] => move |_, x, _| {
+                                    if x > 10.0 && model.visible_sidebar {
+                                        sender.input(AppMsg::SetSidebarVisible(false));
+                                        gtk::glib::Propagation::Stop
+                                    } else {
+                                        gtk::glib::Propagation::Proceed
+                                    }
+                                }
+                            },
+                            add_controller = gtk::GestureSwipe {
+                                set_propagation_phase: gtk::PropagationPhase::Capture,
+                                connect_swipe[sender] => move |gesture, velocity_x, _| {
+                                    if velocity_x < -300.0 {
+                                        sender.input(AppMsg::SetSidebarVisible(false));
+                                        gesture.set_state(gtk::EventSequenceState::Claimed);
+                                    }
+                                }
+                            },
                             set_size_request: (350, 300),
                             set_orientation: gtk::Orientation::Vertical,
                             adw::ToolbarView {
