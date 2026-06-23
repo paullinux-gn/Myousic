@@ -39,6 +39,9 @@ pub fn write_txt(vec: &Vec<PathBuf>, current_track: usize, position: f64) {
 }
 
 pub fn read_txt() -> (Option<Vec<PathBuf>>, usize, f64) {
+    // Remove old json files for restore, since v1.5.0 Vinyl use .txt files for restore playlist
+    // See this for more info:
+    // https://codeberg.org/M23Snezhok/Vinyl/issues/90
     let old_restore_playlist = USER_STATE_PATH.join("files_for_restore.json");
     let old_save_state = USER_STATE_PATH.join("saved_state.json");
     if old_restore_playlist.exists() {
@@ -47,7 +50,7 @@ pub fn read_txt() -> (Option<Vec<PathBuf>>, usize, f64) {
     if old_save_state.exists() {
         fs::remove_file(old_save_state).ok();
     }
-    
+
     let restore_playlist = USER_STATE_PATH.join("files_for_restore.txt");
     let save_state = USER_STATE_PATH.join("saved_state.txt");
 
