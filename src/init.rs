@@ -298,7 +298,8 @@ pub fn ui_signals_handler(
         #[weak]
         colapsed_button,
         move |sv| {
-            colapsed_button.set_visible(sv.is_collapsed());
+            let visible = sv.is_collapsed() && !sv.shows_content();
+            colapsed_button.set_visible(visible);
         }
     ));
 }

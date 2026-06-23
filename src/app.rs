@@ -246,6 +246,7 @@ impl Component for AppModel {
                         set_show_content: !model.visible_sidebar,
                         #[wrap(Some)]
                         set_sidebar = &adw::NavigationPage {
+                            set_can_pop: false,
                             set_title: "Now playing",
                             #[wrap(Some)]
                             set_child = &gtk::Box {
@@ -253,9 +254,13 @@ impl Component for AppModel {
                             set_orientation: gtk::Orientation::Vertical,
                             adw::ToolbarView {
                                 add_top_bar = &adw::HeaderBar {
-                                    set_show_title: false,
+                                    #[wrap(Some)]
+                                    set_title_widget = &adw::WindowTitle {
+                                        set_title: "Now playing",
+                                        set_subtitle: "Some track"
+                                    },
                                     #[name(colapsed_button)]
-                                    pack_end = &gtk::Button {
+                                    pack_start = &gtk::Button {
                                         set_visible: false,
                                         set_icon_name: "go-previous-symbolic",
                                         connect_clicked => AppMsg::SetSidebarVisible(false)
@@ -631,6 +636,7 @@ impl Component for AppModel {
                     },
                         #[wrap(Some)]
                         set_content = &adw::NavigationPage {
+                            set_can_pop: false,
                             set_title: "123",
                             #[wrap(Some)]
                             set_child = &adw::ToolbarView {
