@@ -820,7 +820,9 @@ impl Component for AppModel {
             widgets.colapsed_button,
             #[weak(rename_to=volume_popover)]
             widgets.volume_popover,
-            move || ui_signals_handler(sender, split_view, collapsed_button, volume_popover)
+            #[weak(rename_to=bottom_sheet)]
+            widgets.bottom_sheet,
+            move || ui_signals_handler(sender, split_view, collapsed_button, volume_popover, bottom_sheet)
         )();
 
         glib::clone!(
