@@ -128,7 +128,7 @@ impl Component for BottomBarModel {
         &mut self,
         widgets: &mut Self::Widgets,
         message: Self::Input,
-        _sender: ComponentSender<Self>,
+        sender: ComponentSender<Self>,
         _root: &Self::Root,
     ) {
         self.reset();
@@ -151,5 +151,6 @@ impl Component for BottomBarModel {
                 self.set_miniplayer_visible(visible);
             }
         }
+        self.update_view(widgets, sender);
     }
 }
