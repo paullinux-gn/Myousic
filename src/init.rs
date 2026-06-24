@@ -244,6 +244,7 @@ pub fn register_shortcuts(root: &adw::ApplicationWindow, sender: &ComponentSende
     application_playback_group.register_for_widget(root);
 }
 
+#[allow(clippy::type_complexity)]
 pub fn init_controllers(
     root: adw::ApplicationWindow,
     sender: ComponentSender<AppModel>,
