@@ -267,12 +267,6 @@ impl Component for AppModel {
                                         set_title: "Now playing",
                                         set_subtitle: " "
                                     },
-                                    #[name(colapsed_button)]
-                                    pack_start = &gtk::Button {
-                                        set_visible: false,
-                                        set_icon_name: "last-large-symbolic",
-                                        connect_clicked => AppMsg::SetSidebarVisible(false)
-                                    }
                                 },
                                 #[name(view_switcher)]
                                 add_bottom_bar = &adw::WrapBox {
@@ -816,13 +810,11 @@ impl Component for AppModel {
             sender,
             #[weak(rename_to=split_view)]
             widgets.split_view,
-            #[weak(rename_to=collapsed_button)]
-            widgets.colapsed_button,
             #[weak(rename_to=volume_popover)]
             widgets.volume_popover,
             #[weak(rename_to=bottom_sheet)]
             widgets.bottom_sheet,
-            move || ui_signals_handler(sender, split_view, collapsed_button, volume_popover, bottom_sheet)
+            move || ui_signals_handler(sender, split_view, volume_popover, bottom_sheet)
         )();
 
         glib::clone!(

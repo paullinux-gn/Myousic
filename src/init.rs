@@ -286,7 +286,6 @@ pub fn init_controllers(
 pub fn ui_signals_handler(
     sender: ComponentSender<AppModel>,
     split_view: adw::NavigationSplitView,
-    colapsed_button: gtk::Button,
     volume_popover: gtk::Popover,
     bottom_sheet: adw::BottomSheet,
 ) {
@@ -307,18 +306,14 @@ pub fn ui_signals_handler(
         }
     ));
 
-    split_view.connect_collapsed_notify(glib::clone!(
-        #[weak]
-        colapsed_button,
+    split_view.connect_collapsed_notify(
         move |sv| {
-            let visible = sv.is_collapsed() && !sv.shows_content();
-            colapsed_button.set_visible(visible);
             sender.input(AppMsg::SetSidebarVisible(!sv.is_collapsed()));
             if !sv.is_collapsed() {
                 bottom_sheet.set_open(false);
             }
         }
-    ));
+    );
 }
 
 pub fn signals_from_enviroment(sender: ComponentSender<AppModel>) {
