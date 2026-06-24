@@ -306,14 +306,12 @@ pub fn ui_signals_handler(
         }
     ));
 
-    split_view.connect_collapsed_notify(
-        move |sv| {
-            sender.input(AppMsg::SetSidebarVisible(!sv.is_collapsed()));
-            if !sv.is_collapsed() {
-                bottom_sheet.set_open(false);
-            }
+    split_view.connect_collapsed_notify(move |sv| {
+        sender.input(AppMsg::SetSidebarVisible(!sv.is_collapsed()));
+        if !sv.is_collapsed() {
+            bottom_sheet.set_open(false);
         }
-    );
+    });
 }
 
 pub fn signals_from_enviroment(sender: ComponentSender<AppModel>) {

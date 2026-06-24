@@ -53,7 +53,7 @@ pub enum SheetMsg {
     SetLyrics(Vec<(Option<f64>, String)>, ComponentSender<AppModel>),
     ChangeStackChild,
     GetPosition(f64),
-    EndGetPosition
+    EndGetPosition,
 }
 
 #[relm4::component(pub)]
