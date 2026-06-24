@@ -52,7 +52,8 @@ pub enum SheetMsg {
     ScrollLyrics(i64),
     SetLyrics(Vec<(Option<f64>, String)>, ComponentSender<AppModel>),
     ChangeStackChild,
-    GetPosition(f64)
+    GetPosition(f64),
+    EndGetPosition
 }
 
 #[relm4::component(pub)]
@@ -592,6 +593,9 @@ impl Component for SheetModel {
             }
             SheetMsg::GetPosition(position) => {
                 self.set_position(position);
+            }
+            SheetMsg::EndGetPosition => {
+                self.set_getting_position(false);
             }
             SheetMsg::SetPosition(value) => {
                 self.set_position(value);

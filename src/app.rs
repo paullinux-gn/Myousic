@@ -1236,6 +1236,7 @@ impl Component for AppModel {
                 self.player_state.seek_position(self.position);
                 self.set_getting_position(false);
                 sender.input(AppMsg::ScrollLyrics(value as i64));
+                self.sheet_layout.emit(SheetMsg::EndGetPosition);
                 self.sheet_layout.emit(SheetMsg::ScrollLyrics(value as i64));
             }
             AppMsg::SeekPositonLyrics(value) => {
