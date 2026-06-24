@@ -97,7 +97,7 @@ impl Component for SheetModel {
                         set_halign: gtk::Align::Center,
                         set_valign: gtk::Align::Center,
                         set_pixel_size: 250,
-                        set_margin_bottom: 5,
+                        set_margin_all: 16,
                     }
                 },
                     gtk::Box {
@@ -378,6 +378,7 @@ impl Component for SheetModel {
         add_child = &gtk::Box {
             set_orientation: gtk::Orientation::Vertical,
             set_spacing: 5,
+            set_vexpand: true,
 
             #[name(scrolled_window)]
             gtk::ScrolledWindow {
@@ -385,7 +386,6 @@ impl Component for SheetModel {
                 set_vexpand: true,
                 set_hscrollbar_policy: gtk::PolicyType::Never,
                 set_vscrollbar_policy: gtk::PolicyType::Automatic,
-                set_propagate_natural_height: true,
 
                 #[local_ref]
                 lyrics_view -> gtk::ListView {
