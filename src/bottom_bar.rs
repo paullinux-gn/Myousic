@@ -19,7 +19,7 @@ pub enum BottomBarMsg {
     Pause,
     UpdateMiniPlayer(String, String, Option<Texture>),
     ToggleMiniPlayer,
-    SetMiniPlayerVisibile(bool)
+    SetMiniPlayerVisibile(bool),
 }
 
 #[relm4::component(pub)]
@@ -117,7 +117,7 @@ impl Component for BottomBarModel {
         let model = BottomBarModel {
             play_pause_icon: "media-playback-start-symbolic",
             miniplayer_visible: false,
-            tracker: 0
+            tracker: 0,
         };
         let widgets = view_output!();
 

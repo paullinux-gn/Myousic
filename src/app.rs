@@ -32,6 +32,7 @@ use crate::init::{
 };
 use crate::lyrics_item::LyricsItem;
 use crate::menu::{MenuModel, MenuMsg};
+use crate::sheet_layout::{SheetModel, SheetMsg};
 use crate::track_item::TrackItem;
 use crate::tracklist::{PlaylistModel, PlaylistMsg};
 
@@ -46,6 +47,8 @@ pub struct AppModel {
     playlist: Controller<PlaylistModel>,
     #[tracker::no_eq]
     bottom_bar: Controller<BottomBarModel>,
+    #[tracker::no_eq]
+    sheet_layout: Controller<SheetModel>,
     #[tracker::no_eq]
     menu: Controller<MenuModel>,
     #[tracker::no_eq]
@@ -745,7 +748,7 @@ impl Component for AppModel {
             move || PlayerState::new(Vec::new(), sender)
         )();
 
-        let (playlist, drag_overlay, menu, bottom_bar) = glib::clone!(
+        let (playlist, drag_overlay, menu, bottom_bar, sheet_layout) = glib::clone!(
             #[strong]
             root,
             #[strong]
@@ -766,6 +769,7 @@ impl Component for AppModel {
             playlist,
             menu,
             bottom_bar,
+            sheet_layout,
             play_pause: "playback-start-symbolic",
             position: 0.0,
             duration: 100.0,
@@ -799,8 +803,12 @@ impl Component for AppModel {
             }
         )();
         widgets.playlist_box.append(model.playlist.widget());
-        widgets.bottom_sheet.set_bottom_bar(Some(&model.bottom_bar.widgets().row));
-        widgets.bottom_sheet.set_sheet(Some(&model.bottom_bar.widgets().sheet));
+        widgets
+            .bottom_sheet
+            .set_bottom_bar(Some(&model.bottom_bar.widgets().row));
+        widgets
+            .bottom_sheet
+            .set_sheet(Some(&model.sheet_layout.widgets().player));
 
         glib::clone!(
             #[strong]
@@ -908,6 +916,7 @@ impl Component for AppModel {
             AppMsg::ShufflePlaylist => {
                 let shuffle = !self.is_shuffle;
                 sender.input(AppMsg::SetShufflePlaylist(shuffle));
+                self.sheet_layout.emit(SheetMsg::SetShuffle(shuffle));
             }
             AppMsg::SetShufflePlaylist(is_shuffle) => {
                 self.set_is_shuffle(is_shuffle);
@@ -977,6 +986,7 @@ impl Component for AppModel {
                     self.player_state.play();
                     self.set_play_pause("playback-pause-symbolic");
                     self.bottom_bar.emit(BottomBarMsg::Play);
+                    self.sheet_layout.emit(SheetMsg::Play);
                 }
             }
             AppMsg::Pause => {
@@ -984,6 +994,7 @@ impl Component for AppModel {
                     self.player_state.pause();
                     self.set_play_pause("playback-start-symbolic");
                     self.bottom_bar.emit(BottomBarMsg::Pause);
+                    self.sheet_layout.emit(SheetMsg::Pause);
                 }
             }
             AppMsg::Quit => {
@@ -1079,6 +1090,13 @@ impl Component for AppModel {
                             self.bottom_bar.emit(BottomBarMsg::UpdateMiniPlayer(
                                 track.title().to_string(),
                                 track.artist().to_string(),
+                                Some(texture.clone()),
+                            ));
+                            self.sheet_layout.emit(SheetMsg::UpdatePlayer(
+                                track.title().to_string(),
+                                track.artist().to_string(),
+                                track.album().to_string(),
+                                track.duration(),
                                 Some(texture),
                             ));
                         } else {
@@ -1089,6 +1107,13 @@ impl Component for AppModel {
                                 track.artist().to_string(),
                                 None,
                             ));
+                            self.sheet_layout.emit(SheetMsg::UpdatePlayer(
+                                track.title().to_string(),
+                                track.artist().to_string(),
+                                track.album().to_string(),
+                                track.duration(),
+                                None,
+                            ));
                         }
                     } else {
                         widgets.cover.set_icon_name(Some("Vinyl"));
@@ -1096,6 +1121,13 @@ impl Component for AppModel {
                         self.bottom_bar.emit(BottomBarMsg::UpdateMiniPlayer(
                             track.title().to_string(),
                             track.artist().to_string(),
+                            None,
+                        ));
+                        self.sheet_layout.emit(SheetMsg::UpdatePlayer(
+                            track.title().to_string(),
+                            track.artist().to_string(),
+                            track.album().to_string(),
+                            track.duration(),
                             None,
                         ));
                     }
@@ -1113,12 +1145,14 @@ impl Component for AppModel {
                 sender.input(AppMsg::UpdateMusicBox);
                 self.set_play_pause("playback-start-symbolic");
                 self.bottom_bar.emit(BottomBarMsg::Pause);
+                self.sheet_layout.emit(SheetMsg::Pause);
             }
             AppMsg::UpdateUiSimpleTrack => {
                 sender.input(AppMsg::UpdateMusicBox);
                 self.set_position(0.0);
                 self.set_play_pause("playback-pause-symbolic");
                 self.bottom_bar.emit(BottomBarMsg::Play);
+                self.sheet_layout.emit(SheetMsg::Play);
             }
             AppMsg::AdwToastBuild(message) => {
                 let toast = adw::Toast::builder().title(message).timeout(2).build();
@@ -1174,6 +1208,7 @@ impl Component for AppModel {
             AppMsg::UpdatePosition(position) => {
                 if self.player_state.is_playing() && !self.getting_position {
                     self.set_position(position as f64);
+                    self.sheet_layout.emit(SheetMsg::SetPosition(position as f64));
                     self.player_state.set_mpris_position(position);
                     if !self.current_lyrics.is_empty() {
                         sender.input(AppMsg::ScrollLyrics(position as i64))
@@ -1182,9 +1217,11 @@ impl Component for AppModel {
             }
             AppMsg::GetPosition(position) => {
                 self.set_position(position);
+                self.sheet_layout.emit(SheetMsg::SetPosition(position));
             }
             AppMsg::StartGetPosition => {
                 self.set_getting_position(true);
+                self.sheet_layout.emit(SheetMsg::StartGetPosition);
             }
             AppMsg::EndGetPosition(value) => {
                 self.set_position(value);
@@ -1315,39 +1352,49 @@ impl Component for AppModel {
             AppMsg::SetRepeatStage(stage) => {
                 self.player_state.set_mpris_repeat_stage(stage);
                 self.set_repeat_stage(stage);
-                self.set_repeat_icon(match self.repeat_stage {
+                let icon: &'static str = match self.repeat_stage {
                     RepeatStage::RepeatTrack => "playlist-repeat-song-symbolic",
                     RepeatStage::RepeatPlaylist => "playlist-repeat-symbolic",
                     RepeatStage::NotRepeat => "playlist-consecutive-symbolic",
-                });
+                };
+                self.set_repeat_icon(icon);
+                self.sheet_layout.emit(SheetMsg::SetRepeatIcon(icon));
+                self.sheet_layout.emit(SheetMsg::SetRepeatStage(stage))
             }
             AppMsg::ChangeVolume(value) => {
                 if !self.getting_volume {
                     self.set_volume_value(value);
+                    self.sheet_layout.emit(SheetMsg::SetVolumeScale(value));
                     sender.input(AppMsg::ChangeVolumeIcon);
                 }
             }
             AppMsg::ChangeVolumeScale(value) => {
                 self.set_volume_value(value);
+                self.sheet_layout.emit(SheetMsg::SetVolumeScale(value));
                 self.player_state.set_volume(value);
                 sender.input(AppMsg::ChangeVolumeIcon);
             }
             AppMsg::StartChangeVolume => {
                 self.set_getting_volume(true);
+                self.sheet_layout.emit(SheetMsg::SetGettingVolume(true));
             }
             AppMsg::EndChangeVolume => {
                 self.set_getting_volume(false);
+                self.sheet_layout.emit(SheetMsg::SetGettingVolume(false));
             }
             AppMsg::ChangeVolumeIcon => {
+                let icon: &'static str;
                 if self.volume_value >= 0.8 {
-                    self.set_volume_icon("volume-high-symbolic");
+                    icon = "volume-high-symbolic";
                 } else if self.volume_value >= 0.4 && self.volume_value < 0.8 {
-                    self.set_volume_icon("volume-medium-symbolic");
+                    icon = "volume-medium-symbolic";
                 } else if self.volume_value > 0.0 && self.volume_value < 0.4 {
-                    self.set_volume_icon("volume-low-symbolic");
+                    icon = "volume-low-symbolic";
                 } else {
-                    self.set_volume_icon("volume-muted-symbolic");
+                    icon = "volume-muted-symbolic";
                 }
+                self.set_volume_icon(icon);
+                self.sheet_layout.emit(SheetMsg::SetVolumeIcon(icon));
             }
             AppMsg::RestorePlaylist => {
                 if self.vec_for_restore.is_empty() {
