@@ -45,13 +45,16 @@ impl Component for BottomBarModel {
                         add_css_class: "rounded-image",
                         set_overflow: gtk::Overflow::Hidden,
                         set_icon_name: Some("Vinyl"),
-                        set_pixel_size: 40,
+                        set_pixel_size: 45,
                         set_margin_end: 15,
+                        set_margin_bottom: 7,
+                        set_margin_start: 3,
+                        set_margin_top: 7,
                     },
 
                     gtk::Box {
                         set_orientation: gtk::Orientation::Vertical,
-
+                        set_margin_top: 8,
                         #[name(title)]
                         gtk::Label {
                             add_css_class: "large-title",
