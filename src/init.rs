@@ -12,6 +12,7 @@ use relm4_components::open_dialog::*;
 
 use crate::I18N;
 use crate::app::{AppModel, AppMsg};
+use crate::bottom_bar::BottomBarModel;
 use crate::drag_overlay::DragOverlayModel;
 use crate::menu::MenuModel;
 use crate::shortcuts::{
@@ -249,8 +250,13 @@ pub fn init_controllers(
     Controller<PlaylistModel>,
     Controller<DragOverlayModel>,
     Controller<MenuModel>,
+    Controller<BottomBarModel>
 ) {
     let playlist = PlaylistModel::builder()
+        .launch(())
+        .forward(sender.input_sender(), |msg| msg);
+
+    let bottom_bar = BottomBarModel::builder()
         .launch(())
         .forward(sender.input_sender(), |msg| msg);
 
@@ -268,7 +274,7 @@ pub fn init_controllers(
             .forward(sender.input_sender(), |msg| msg)
     )();
 
-    (playlist, drag_overlay, menu)
+    (playlist, drag_overlay, menu, bottom_bar)
 }
 
 pub fn ui_signals_handler(

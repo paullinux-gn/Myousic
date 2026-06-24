@@ -5,6 +5,7 @@
 mod about;
 mod app;
 mod backend;
+mod bottom_bar;
 mod drag_overlay;
 mod i18n;
 mod init;

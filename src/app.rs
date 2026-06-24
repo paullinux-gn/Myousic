@@ -24,6 +24,7 @@ use crate::backend::player_state::PlayerState;
 use crate::backend::replaygain::ReplayGainMode;
 use crate::backend::track_info::TrackInfo;
 use crate::backend::utils::{open_paths, read_txt, write_txt};
+use crate::bottom_bar::{BottomBarModel, BottomBarMsg};
 use crate::drag_overlay::DragOverlayModel;
 use crate::i18n::I18N;
 use crate::init::{
@@ -43,6 +44,8 @@ pub struct AppModel {
     open_dialog_song: Controller<OpenDialogMulti>,
     #[tracker::no_eq]
     playlist: Controller<PlaylistModel>,
+    #[tracker::no_eq]
+    bottom_bar: Controller<BottomBarModel>,
     #[tracker::no_eq]
     menu: Controller<MenuModel>,
     #[tracker::no_eq]
@@ -639,10 +642,16 @@ impl Component for AppModel {
                     },
                         #[wrap(Some)]
                         set_content = &adw::NavigationPage {
-                            set_can_pop: true,
+                            set_can_pop: false,
                             set_title: "Playlist",
+                            #[name(bottom_sheet)]
                             #[wrap(Some)]
-                            set_child = &adw::ToolbarView {
+                            set_child = &adw::BottomSheet {
+                                set_show_drag_handle: true,
+                                set_can_open: true,
+                                set_can_close: true,
+                                #[wrap(Some)]
+                                set_content = &adw::ToolbarView {
                                 #[name(main_header)]
                                 add_top_bar = &adw::HeaderBar {
                                     set_show_back_button: false,
@@ -693,6 +702,7 @@ impl Component for AppModel {
                                 },
                             },
                         },
+                    }
                         } -> {
                             set_name: "main_view"
                         }
@@ -735,7 +745,7 @@ impl Component for AppModel {
             move || PlayerState::new(Vec::new(), sender)
         )();
 
-        let (playlist, drag_overlay, menu) = glib::clone!(
+        let (playlist, drag_overlay, menu, bottom_bar) = glib::clone!(
             #[strong]
             root,
             #[strong]
@@ -755,6 +765,7 @@ impl Component for AppModel {
             tracker: 0,
             playlist,
             menu,
+            bottom_bar,
             play_pause: "playback-start-symbolic",
             position: 0.0,
             duration: 100.0,
@@ -788,6 +799,8 @@ impl Component for AppModel {
             }
         )();
         widgets.playlist_box.append(model.playlist.widget());
+        widgets.bottom_sheet.set_bottom_bar(Some(&model.bottom_bar.widgets().row));
+        widgets.bottom_sheet.set_sheet(Some(&model.bottom_bar.widgets().sheet));
 
         glib::clone!(
             #[strong]
@@ -918,12 +931,12 @@ impl Component for AppModel {
             AppMsg::DragLeave => self.set_is_drag(false),
             AppMsg::ToggleSidebar => {
                 self.set_visible_sidebar(!self.visible_sidebar);
-                self.playlist.emit(PlaylistMsg::ToggleMiniPlayer);
+                self.bottom_bar.emit(BottomBarMsg::ToggleMiniPlayer);
             }
             AppMsg::SetSidebarVisible(visible) => {
                 self.set_visible_sidebar(visible);
-                self.playlist
-                    .emit(PlaylistMsg::SetMiniPlayerVisibile(!visible));
+                self.bottom_bar
+                    .emit(BottomBarMsg::SetMiniPlayerVisibile(!visible));
             }
             AppMsg::ClearPlaylist => {
                 widgets.main_stack.set_visible_child_name("initial_view");
@@ -963,14 +976,14 @@ impl Component for AppModel {
                 if self.player_state.len() != 0 {
                     self.player_state.play();
                     self.set_play_pause("playback-pause-symbolic");
-                    self.playlist.emit(PlaylistMsg::Play);
+                    self.bottom_bar.emit(BottomBarMsg::Play);
                 }
             }
             AppMsg::Pause => {
                 if self.player_state.len() != 0 {
                     self.player_state.pause();
                     self.set_play_pause("playback-start-symbolic");
-                    self.playlist.emit(PlaylistMsg::Pause);
+                    self.bottom_bar.emit(BottomBarMsg::Pause);
                 }
             }
             AppMsg::Quit => {
@@ -1063,7 +1076,7 @@ impl Component for AppModel {
                         if let Some(texture) = cache.get_texture(uuid) {
                             widgets.cover.set_paintable(Some(&texture));
                             widgets.mini_cover.set_paintable(Some(&texture));
-                            self.playlist.emit(PlaylistMsg::UpdateMiniPlayer(
+                            self.bottom_bar.emit(BottomBarMsg::UpdateMiniPlayer(
                                 track.title().to_string(),
                                 track.artist().to_string(),
                                 Some(texture),
@@ -1071,7 +1084,7 @@ impl Component for AppModel {
                         } else {
                             widgets.cover.set_icon_name(Some("Vinyl"));
                             widgets.mini_cover.set_icon_name(Some("Vinyl"));
-                            self.playlist.emit(PlaylistMsg::UpdateMiniPlayer(
+                            self.bottom_bar.emit(BottomBarMsg::UpdateMiniPlayer(
                                 track.title().to_string(),
                                 track.artist().to_string(),
                                 None,
@@ -1080,7 +1093,7 @@ impl Component for AppModel {
                     } else {
                         widgets.cover.set_icon_name(Some("Vinyl"));
                         widgets.mini_cover.set_icon_name(Some("Vinyl"));
-                        self.playlist.emit(PlaylistMsg::UpdateMiniPlayer(
+                        self.bottom_bar.emit(BottomBarMsg::UpdateMiniPlayer(
                             track.title().to_string(),
                             track.artist().to_string(),
                             None,
@@ -1099,13 +1112,13 @@ impl Component for AppModel {
             AppMsg::UpdateUiInitialTrack => {
                 sender.input(AppMsg::UpdateMusicBox);
                 self.set_play_pause("playback-start-symbolic");
-                self.playlist.emit(PlaylistMsg::Pause);
+                self.bottom_bar.emit(BottomBarMsg::Pause);
             }
             AppMsg::UpdateUiSimpleTrack => {
                 sender.input(AppMsg::UpdateMusicBox);
                 self.set_position(0.0);
                 self.set_play_pause("playback-pause-symbolic");
-                self.playlist.emit(PlaylistMsg::Play);
+                self.bottom_bar.emit(BottomBarMsg::Play);
             }
             AppMsg::AdwToastBuild(message) => {
                 let toast = adw::Toast::builder().title(message).timeout(2).build();
