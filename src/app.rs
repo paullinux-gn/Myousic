@@ -1223,7 +1223,7 @@ impl Component for AppModel {
             }
             AppMsg::GetPosition(position) => {
                 self.set_position(position);
-                self.sheet_layout.emit(SheetMsg::SetPosition(position));
+                self.sheet_layout.emit(SheetMsg::GetPosition(position));
             }
             AppMsg::StartGetPosition => {
                 self.set_getting_position(true);

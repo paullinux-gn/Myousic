@@ -52,6 +52,7 @@ pub enum SheetMsg {
     ScrollLyrics(i64),
     SetLyrics(Vec<(Option<f64>, String)>, ComponentSender<AppModel>),
     ChangeStackChild,
+    GetPosition(f64)
 }
 
 #[relm4::component(pub)]
@@ -182,12 +183,9 @@ impl Component for SheetModel {
 
                             gtk::Label {
                                 add_css_class: "numeric",
-
                                 #[watch]
                                 set_class_active: ("accent", model.getting_position),
-
                                 set_margin_start: 24,
-
                                 #[watch]
                                 set_label: &format!(
                                     "{:02}:{:02}",
@@ -201,7 +199,6 @@ impl Component for SheetModel {
                                 set_halign: gtk::Align::End,
                                 set_hexpand: true,
                                 set_margin_end: 24,
-
                                 #[watch]
                                 set_label: &format!(
                                     "{:02}:{:02}",
@@ -592,6 +589,9 @@ impl Component for SheetModel {
             }
             SheetMsg::StartGetPosition => {
                 self.set_getting_position(true);
+            }
+            SheetMsg::GetPosition(position) => {
+                self.set_position(position);
             }
             SheetMsg::SetPosition(value) => {
                 self.set_position(value);
