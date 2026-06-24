@@ -32,6 +32,7 @@ use crate::init::{
 };
 use crate::lyrics_item::LyricsItem;
 use crate::menu::{MenuModel, MenuMsg};
+use crate::sheet_layout::SheetMsg::SetLyrics;
 use crate::sheet_layout::{SheetModel, SheetMsg};
 use crate::track_item::TrackItem;
 use crate::tracklist::{PlaylistModel, PlaylistMsg};
@@ -808,7 +809,7 @@ impl Component for AppModel {
             .set_bottom_bar(Some(&model.bottom_bar.widgets().row));
         widgets
             .bottom_sheet
-            .set_sheet(Some(&model.sheet_layout.widgets().player));
+            .set_sheet(Some(&model.sheet_layout.widgets().main_toolbar));
 
         glib::clone!(
             #[strong]
@@ -1081,6 +1082,7 @@ impl Component for AppModel {
                     } else {
                         widgets.lyrics_stack.set_visible_child_name("empty_lyrics");
                     }
+                    self.sheet_layout.emit(SetLyrics(lyrics.to_vec(), sender.clone()));
 
                     if let Some(uuid) = track.cover_uuid() {
                         let mut cache = CoverCache::global().lock().unwrap();
@@ -1208,10 +1210,13 @@ impl Component for AppModel {
             AppMsg::UpdatePosition(position) => {
                 if self.player_state.is_playing() && !self.getting_position {
                     self.set_position(position as f64);
-                    self.sheet_layout.emit(SheetMsg::SetPosition(position as f64));
+                    self.sheet_layout
+                        .emit(SheetMsg::SetPosition(position as f64));
                     self.player_state.set_mpris_position(position);
                     if !self.current_lyrics.is_empty() {
-                        sender.input(AppMsg::ScrollLyrics(position as i64))
+                        sender.input(AppMsg::ScrollLyrics(position as i64));
+                        self.sheet_layout
+                            .emit(SheetMsg::ScrollLyrics(position as i64));
                     }
                 }
             }
@@ -1228,6 +1233,7 @@ impl Component for AppModel {
                 self.player_state.seek_position(self.position);
                 self.set_getting_position(false);
                 sender.input(AppMsg::ScrollLyrics(value as i64));
+                self.sheet_layout.emit(SheetMsg::ScrollLyrics(value as i64));
             }
             AppMsg::SeekPositonLyrics(value) => {
                 if value > self.duration as i64 {

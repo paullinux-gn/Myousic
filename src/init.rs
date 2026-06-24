@@ -252,7 +252,7 @@ pub fn init_controllers(
     Controller<DragOverlayModel>,
     Controller<MenuModel>,
     Controller<BottomBarModel>,
-    Controller<SheetModel>
+    Controller<SheetModel>,
 ) {
     let playlist = PlaylistModel::builder()
         .launch(())
