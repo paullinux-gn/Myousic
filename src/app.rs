@@ -923,6 +923,7 @@ impl Component for AppModel {
                 } else {
                     widgets.view_stack.set_visible_child_name("Player")
                 }
+                self.sheet_layout.emit(SheetMsg::ChangeStackChild);
             }
             AppMsg::Stop => {
                 if self.player_state.len() != 0 {
