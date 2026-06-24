@@ -1082,7 +1082,8 @@ impl Component for AppModel {
                     } else {
                         widgets.lyrics_stack.set_visible_child_name("empty_lyrics");
                     }
-                    self.sheet_layout.emit(SetLyrics(lyrics.to_vec(), sender.clone()));
+                    self.sheet_layout
+                        .emit(SetLyrics(lyrics.to_vec(), sender.clone()));
 
                     if let Some(uuid) = track.cover_uuid() {
                         let mut cache = CoverCache::global().lock().unwrap();

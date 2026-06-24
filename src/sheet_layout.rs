@@ -1,4 +1,3 @@
-use gtk::NoSelection;
 use gtk::gdk;
 use gtk::gdk::Texture;
 use gtk::glib;
@@ -52,7 +51,6 @@ pub enum SheetMsg {
     SetRepeatIcon(&'static str),
     ScrollLyrics(i64),
     SetLyrics(Vec<(Option<f64>, String)>, ComponentSender<AppModel>),
-    SetStackLyrics(&'static str),
     ChangeStackChild,
 }
 
@@ -682,9 +680,6 @@ impl Component for SheetModel {
                 } else {
                     widgets.lyrics_stack.set_visible_child_name("empty_lyrics");
                 }
-            }
-            SheetMsg::SetStackLyrics(name) => {
-                widgets.lyrics_stack.set_visible_child_name(name);
             }
             SheetMsg::ChangeStackChild => {
                 if widgets.view_stack.visible_child_name().unwrap() == "Player" {
