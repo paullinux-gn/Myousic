@@ -12,8 +12,10 @@ use relm4_components::open_dialog::*;
 
 use crate::I18N;
 use crate::app::{AppModel, AppMsg};
+use crate::bottom_bar::BottomBarModel;
 use crate::drag_overlay::DragOverlayModel;
 use crate::menu::MenuModel;
+use crate::sheet_layout::SheetModel;
 use crate::shortcuts::{
     ChangeStackChildAction, CopyAction, FindAction, FullMuteVolumeAction, NextLineAction,
     NextSongAction, OpenPrimaryMenuAction, PlayPauseAction, PlaybackActionGroup,
@@ -242,6 +244,7 @@ pub fn register_shortcuts(root: &adw::ApplicationWindow, sender: &ComponentSende
     application_playback_group.register_for_widget(root);
 }
 
+#[allow(clippy::type_complexity)]
 pub fn init_controllers(
     root: adw::ApplicationWindow,
     sender: ComponentSender<AppModel>,
@@ -249,12 +252,22 @@ pub fn init_controllers(
     Controller<PlaylistModel>,
     Controller<DragOverlayModel>,
     Controller<MenuModel>,
+    Controller<BottomBarModel>,
+    Controller<SheetModel>,
 ) {
     let playlist = PlaylistModel::builder()
         .launch(())
         .forward(sender.input_sender(), |msg| msg);
 
+    let bottom_bar = BottomBarModel::builder()
+        .launch(())
+        .forward(sender.input_sender(), |msg| msg);
+
     let drag_overlay = DragOverlayModel::builder()
+        .launch(())
+        .forward(sender.input_sender(), |msg| msg);
+
+    let sheet_layout = SheetModel::builder()
         .launch(())
         .forward(sender.input_sender(), |msg| msg);
 
@@ -268,20 +281,21 @@ pub fn init_controllers(
             .forward(sender.input_sender(), |msg| msg)
     )();
 
-    (playlist, drag_overlay, menu)
+    (playlist, drag_overlay, menu, bottom_bar, sheet_layout)
 }
 
 pub fn ui_signals_handler(
     sender: ComponentSender<AppModel>,
-    split_view: adw::OverlaySplitView,
-    colapsed_button: gtk::Button,
+    split_view: adw::NavigationSplitView,
     volume_popover: gtk::Popover,
+    bottom_sheet: adw::BottomSheet,
 ) {
-    split_view.connect_show_sidebar_notify(glib::clone!(
+    split_view.connect_show_content_notify(glib::clone!(
         #[strong]
         sender,
         move |sv| {
-            sender.input(AppMsg::SetSidebarVisible(sv.shows_sidebar()));
+            let sidebar_visible = !sv.shows_content();
+            sender.input(AppMsg::SetSidebarVisible(sidebar_visible));
         }
     ));
 
@@ -293,13 +307,12 @@ pub fn ui_signals_handler(
         }
     ));
 
-    split_view.connect_collapsed_notify(glib::clone!(
-        #[weak]
-        colapsed_button,
-        move |sv| {
-            colapsed_button.set_visible(sv.is_collapsed());
+    split_view.connect_collapsed_notify(move |sv| {
+        sender.input(AppMsg::SetSidebarVisible(!sv.is_collapsed()));
+        if !sv.is_collapsed() {
+            bottom_sheet.set_open(false);
         }
-    ));
+    });
 }
 
 pub fn signals_from_enviroment(sender: ComponentSender<AppModel>) {
