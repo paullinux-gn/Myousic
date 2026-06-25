@@ -5,11 +5,13 @@
 mod about;
 mod app;
 mod backend;
+mod bottom_bar;
 mod drag_overlay;
 mod i18n;
 mod init;
 mod lyrics_item;
 mod menu;
+mod sheet_layout;
 mod shortcuts;
 mod track_item;
 mod tracklist;
