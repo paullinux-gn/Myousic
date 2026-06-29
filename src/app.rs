@@ -301,7 +301,7 @@ impl Component for AppModel {
                                                 set_valign: gtk::Align::Center,
                                                 set_pixel_size: 250,
                                                 set_margin_bottom: 5,
-	                                            add_controller = gtk::GestureSwipe {
+                                                add_controller = gtk::GestureSwipe {
                                                     set_propagation_phase: gtk::PropagationPhase::Capture,
                                                     connect_swipe[sender] => move |gesture, velocity_x, _| {
                                                         if velocity_x < -300.0 {
