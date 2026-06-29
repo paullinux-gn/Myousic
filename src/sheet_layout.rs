@@ -98,6 +98,18 @@ impl Component for SheetModel {
                         set_valign: gtk::Align::Center,
                         set_pixel_size: 250,
                         set_margin_all: 16,
+                        add_controller = gtk::GestureSwipe {
+                                set_propagation_phase: gtk::PropagationPhase::Capture,
+                                connect_swipe[sender] => move |gesture, velocity_x, _| {
+                                if velocity_x < -300.0 {
+                                    sender.output(AppMsg::TrackNext).ok();
+                                    gesture.set_state(gtk::EventSequenceState::Claimed);
+                                } else if velocity_x > 300.0 {
+                                    sender.output(AppMsg::TrackPrevious).ok();
+                                    gesture.set_state(gtk::EventSequenceState::Claimed);
+                                }
+                            }
+                        },
                     }
                 },
                     gtk::Box {
