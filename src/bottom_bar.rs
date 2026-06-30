@@ -106,10 +106,6 @@ impl Component for BottomBarModel {
                     }
                 }
             },
-
-        sheet = &gtk::Box {
-            set_size_request: (100, 500)
-        }
     }
 
     fn init(
