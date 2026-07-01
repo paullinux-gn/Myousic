@@ -32,6 +32,7 @@ use crate::init::{
 };
 use crate::lyrics_item::LyricsItem;
 use crate::menu::{MenuModel, MenuMsg};
+use crate::settings::Settings;
 use crate::sheet_layout::SheetMsg::SetLyrics;
 use crate::sheet_layout::{SheetModel, SheetMsg};
 use crate::track_item::TrackItem;
@@ -80,6 +81,7 @@ pub struct AppModel {
     current_lyrics_index: usize,
     is_scroll_lyrics: bool,
     more_detail_tag_scan: bool,
+    settings: Settings,
 }
 
 #[derive(Debug, PartialEq, Clone, Copy)]
@@ -232,6 +234,8 @@ impl Component for AppModel {
                                         set_orientation: gtk::Orientation::Horizontal,
                                         set_spacing: 5,
                                         gtk::CheckButton {
+                                            #[watch]
+                                            set_active: model.more_detail_tag_scan,
                                             connect_active_notify[sender] => move |btn| {
                                                 sender.input(AppMsg::SetDetailScan(btn.is_active()));
                                             }
@@ -752,6 +756,8 @@ impl Component for AppModel {
             move || init_controllers(root, sender)
         )();
 
+        let settings = Settings::load();
+
         let model = AppModel {
             open_dialog_folder,
             open_dialog_song,
@@ -781,7 +787,8 @@ impl Component for AppModel {
             current_lyrics: vec![],
             current_lyrics_index: 0,
             is_scroll_lyrics: false,
-            more_detail_tag_scan: false,
+            more_detail_tag_scan: settings.separate_scan_covers,
+            settings: settings,
         };
         let lyrics_view = &model.lyrics.view;
         let toast_overlay = model.toaster.overlay_widget();
@@ -1500,5 +1507,7 @@ impl Component for AppModel {
                 self.position,
             )
         }
+        self.settings.separate_scan_covers = self.more_detail_tag_scan;
+        self.settings.save();
     }
 }

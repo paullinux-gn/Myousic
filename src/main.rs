@@ -11,6 +11,7 @@ mod i18n;
 mod init;
 mod lyrics_item;
 mod menu;
+mod settings;
 mod sheet_layout;
 mod shortcuts;
 mod track_item;
