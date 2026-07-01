@@ -150,6 +150,7 @@ pub enum AppMsg {
     OpenCurrentDirectory,
     NextLineLyrics,
     PreviousLineLyrics,
+    SetMonoSound(bool),
 }
 
 #[derive(Debug)]
@@ -844,6 +845,7 @@ impl Component for AppModel {
             AppMsg::SetReplayGainMode(mode) => self.player_state.set_replaygain(mode),
             AppMsg::SetDetailScan(active) => self.set_more_detail_tag_scan(active),
             AppMsg::OpenPrimaryMenu => self.menu.emit(MenuMsg::OpenPrimaryMenu),
+            AppMsg::SetMonoSound(mono) => self.player_state.set_mono(mono),
             AppMsg::OpenCurrentDirectory => {
                 let file = gio::File::for_path(self.player_state.get_track().unwrap().path());
                 let info = file
