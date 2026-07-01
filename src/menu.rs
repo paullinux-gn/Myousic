@@ -9,7 +9,7 @@ use relm4::prelude::*;
 
 use crate::I18N;
 use crate::app::AppMsg;
-use crate::backend::replaygain::ReplayGainMode;
+use crate::backend::gst_audio_effects::ReplayGainMode;
 use crate::shortcuts::ShortcutsAction;
 
 #[derive(Debug)]

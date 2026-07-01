@@ -7,6 +7,6 @@ mod lyrics;
 mod mpris;
 pub mod player_state;
 mod playlist;
-pub mod replaygain;
+pub mod gst_audio_effects;
 pub mod track_info;
 pub mod utils;

@@ -6,7 +6,7 @@ use gst::prelude::*;
 use std::cell::Cell;
 
 #[derive(Debug)]
-pub struct GstReplayGain {
+pub struct GstAudioEffects {
     rg_filter_bin: gst::Element,
     rg_volume: gst::Element,
     capsfilter: gst::Element,
@@ -20,8 +20,8 @@ pub enum ReplayGainMode {
     Album,
 }
 
-impl GstReplayGain {
-    pub fn new() -> Result<GstReplayGain, Box<dyn std::error::Error>> {
+impl GstAudioEffects {
+    pub fn new() -> Result<GstAudioEffects, Box<dyn std::error::Error>> {
         let rg_volume = gst::ElementFactory::make_with_name("rgvolume", Some("rg volume"))?;
         let rg_limiter = gst::ElementFactory::make_with_name("rglimiter", Some("rg limiter"))?;
         let capsfilter = gst::ElementFactory::make_with_name("capsfilter", Some("caps filter"))?;

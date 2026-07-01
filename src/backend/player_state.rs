@@ -7,8 +7,8 @@ use crate::app::AppMsg;
 use crate::app::RepeatStage;
 use crate::backend::mpris::MprisController;
 use crate::backend::playlist::Playlist;
-use crate::backend::replaygain::GstReplayGain;
-use crate::backend::replaygain::ReplayGainMode;
+use crate::backend::gst_audio_effects::GstAudioEffects;
+use crate::backend::gst_audio_effects::ReplayGainMode;
 use crate::backend::track_info::TrackInfo;
 use gst::glib;
 use gst::prelude::*;
@@ -26,7 +26,7 @@ pub struct PlayerState {
     player: gst_play::Play,
     sender: ComponentSender<AppModel>,
     mpris: MprisController,
-    replaygain: Option<GstReplayGain>,
+    replaygain: Option<GstAudioEffects>,
 }
 
 impl PlayerState {
@@ -44,7 +44,7 @@ impl PlayerState {
             playlist: Playlist::new(playlist, 0),
             player,
             mpris: MprisController::new(&sender),
-            replaygain: GstReplayGain::new().ok(),
+            replaygain: GstAudioEffects::new().ok(),
             sender,
         };
 
