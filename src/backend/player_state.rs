@@ -26,7 +26,7 @@ pub struct PlayerState {
     player: gst_play::Play,
     sender: ComponentSender<AppModel>,
     mpris: MprisController,
-    replaygain: Option<GstAudioEffects>,
+    audio_effects: Option<GstAudioEffects>,
 }
 
 impl PlayerState {
@@ -44,7 +44,7 @@ impl PlayerState {
             playlist: Playlist::new(playlist, 0),
             player,
             mpris: MprisController::new(&sender),
-            replaygain: GstAudioEffects::new().ok(),
+            audio_effects: GstAudioEffects::new().ok(),
             sender,
         };
 
@@ -234,17 +234,17 @@ impl PlayerState {
     }
 
     pub fn set_replaygain(&self, mode: ReplayGainMode) {
-        if let Some(ref r) = self.replaygain {
+        if let Some(ref r) = self.audio_effects {
             r.set_mode(self.player.pipeline(), mode);
         }
     }
 
     pub fn replaygain_available(&self) -> bool {
-        self.replaygain.is_some()
+        self.audio_effects.is_some()
     }
 
     pub fn set_mono(&mut self, mono: bool) {
-        if let Some(ref mut r) = self.replaygain {
+        if let Some(ref mut r) = self.audio_effects {
             r.set_mono(self.player.pipeline(), mono);
         }
     }
