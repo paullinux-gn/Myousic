@@ -242,4 +242,10 @@ impl PlayerState {
     pub fn replaygain_available(&self) -> bool {
         self.replaygain.is_some()
     }
+
+    pub fn set_mono(&mut self, mono: bool) {
+        if let Some(ref mut r) = self.replaygain {
+            r.set_mono(self.player.pipeline(), mono);
+        }
+    }
 }
