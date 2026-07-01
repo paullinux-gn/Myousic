@@ -12,6 +12,8 @@ lru = "0.18.0"
 sha2 = "0.11.0"
 rust-embed="8.11.0"
 i18n-embed-fl = "0.10" 
+toml = "1.1.2"
+serde = "1.0.228"
 
 [dependencies.i18n-embed]
 package = "i18n-embed"
