@@ -269,10 +269,4 @@ relm4::new_stateless_action!(ActionQuit, MainMenuActionGroup, "quit");
 relm4::new_stateless_action!(ActionAbout, MainMenuActionGroup, "about");
 relm4::new_stateless_action!(ActionReloadLibrary, MainMenuActionGroup, "reload_library");
 relm4::new_stateless_action!(OpenDirectoryAction, MainMenuActionGroup, "open_directory");
-relm4::new_stateful_action!(
-    ActionMonoMode,
-    MainMenuActionGroup,
-    "always_mono",
-    (),
-    bool
-);
+relm4::new_stateful_action!(ActionMonoMode, MainMenuActionGroup, "always_mono", (), bool);
