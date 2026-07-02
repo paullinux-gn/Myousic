@@ -43,17 +43,50 @@ One of the most important aim of Vinyl is a simple codebase that does not lag be
 ![preview4](./images/preview4.png)
 </div>
 
-## Run
-Firstly, run require rust, gtk4, libadwaita, gstreamer and you're favorite Linux distribution
+## Instalation
+
+### Flathub
+Currently Vinyl official supports on [Flathub](https://flathub.org/en/apps/page.codeberg.M23Snezhok.Vinyl)
+
+First of all you need configure Flathub for you're Linux distribution, you can to it [here](https://flathub.org/en/setup)
+
+Then
+```sh
+flatpak install flathub page.codeberg.M23Snezhok.Vinyl
+```
+
+### Void Linux
+For Void Linux users Vinyl also distributes on Community-driven repository [blackhole-vl](https://github.com/Event-Horizon-VL/blackhole-vl)
+
+First of all you need configure blackhole-vl, you can to it [here](https://github.com/Event-Horizon-VL/blackhole-vl#installation)
+
+Then
+```sh
+sudo xbps-install -S vinyl-player
+```
+
+
+## Build
+Firstly, build require rust, gtk4, libadwaita, gstreamer and you're favorite Linux distribution
 * [Install rust](https://rust-lang.org/tools/install/)
 * [Install gtk4](https://www.gtk.org/)
 * Install libadwaita
 * [Install gstreamer](https://gstreamer.freedesktop.org/documentation/installing/on-linux.html?gi-language=c)
 
-Secondly,
-
+### Fedora/RHEL
 ```sh
-cargo run --release
+sudo dnf in gtk4-devel libadwaita-devel graphene-devel cargogstreamer1-devel gstreamer1-plugins-base-tools gstreamer1-plugins-base-devel gstreamer1-plugins-good gstreamer1-plugins-good-extras gstreamer1-plugins-ugly-free gstreamer1-plugins-bad-free gstreamer1-plugins-bad-free-devel gstreamer1-plugins-bad-free-extras
+```
+
+
+### Void Linux
+```bash
+sudo xbps-install -S gtk4-devel libadwaita-devel gstreamer1-devel pkg-config glib-devel cargo
+```
+
+After depedencies downloaded, you need run this command:
+```bash
+cargo build --release
 ```
 
 ## Build with flatpak
@@ -131,3 +164,5 @@ Licensed under
 - [gnoman](https://gitlab.gnome.org/gnoman) - Final logo design and artwork.
 
 - [mondstern](https://codeberg.org/mondstern) - Huge help in translation into many languages.
+
+- [Nizarjh](https://github.com/Nizarjh) - Maintainer of the Vinyl Void Linux package
