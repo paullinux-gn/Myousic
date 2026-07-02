@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use gst::prelude::*;
+use serde::{Deserialize, Serialize};
 use std::cell::Cell;
 
 #[derive(Debug)]
@@ -13,11 +14,17 @@ pub struct GstAudioEffects {
     is_mono: Cell<bool>,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Serialize, Deserialize, PartialEq)]
 pub enum ReplayGainMode {
     Off,
     Track,
     Album,
+}
+
+impl Default for ReplayGainMode {
+    fn default() -> Self {
+        ReplayGainMode::Track
+    }
 }
 
 impl GstAudioEffects {
