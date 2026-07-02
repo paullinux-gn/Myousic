@@ -30,7 +30,7 @@ pub enum MenuMsg {
 
 #[relm4::component(pub)]
 impl Component for MenuModel {
-    type Init = adw::ApplicationWindow;
+    type Init = (adw::ApplicationWindow, ReplayGainMode, bool);
     type Input = MenuMsg;
     type Output = AppMsg;
     type CommandOutput = ();
@@ -77,7 +77,7 @@ impl Component for MenuModel {
     }
 
     fn init(
-        window: Self::Init,
+        init: Self::Init,
         root: Self::Root,
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
@@ -89,8 +89,10 @@ impl Component for MenuModel {
         app.set_accelerators_for_action::<ActionReloadLibrary>(&["<primary>R"]);
         app.set_accelerators_for_action::<OpenDirectoryAction>(&["<primary>D"]);
 
+        let mono_mode_from_settings = init.2;
+
         let always_mono_action: RelmAction<ActionMonoMode> = RelmAction::new_stateful(
-            &false,
+            &mono_mode_from_settings,
             glib::clone!(
                 #[strong]
                 sender,
@@ -101,9 +103,17 @@ impl Component for MenuModel {
             ),
         );
 
+        sender.output(AppMsg::SetMonoSound(mono_mode_from_settings)).ok();
+
+        let rp_mode_from_settings: u8 = match init.1 {
+            ReplayGainMode::Off => 2,
+            ReplayGainMode::Track => 0,
+            ReplayGainMode::Album => 1,
+        };
+
         // We can't use ReplayGainMode directly, because glib requires to implement a bunch of useless traits
         let actions_rp: RelmAction<SetReplayGainMode> = RelmAction::new_stateful_with_target_value(
-            &0u8,
+            &rp_mode_from_settings,
             glib::clone!(
                 #[strong]
                 sender,
@@ -119,6 +129,8 @@ impl Component for MenuModel {
                 }
             ),
         );
+
+        sender.output(AppMsg::SetReplayGainMode(init.1)).ok();
 
         let action_reload_library: RelmAction<ActionReloadLibrary> = {
             RelmAction::new_stateless(glib::clone!(
@@ -217,7 +229,7 @@ impl Component for MenuModel {
             actions_rp,
             move || actions_rp
         ))());
-        actions_group.register_for_widget(&window);
+        actions_group.register_for_widget(&init.0);
 
         let model = MenuModel {
             action_clear_playlist,

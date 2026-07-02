@@ -740,6 +740,8 @@ impl Component for AppModel {
         root: Self::Root,
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
+        let settings = Settings::load();
+
         let lyrics: TypedListView<LyricsItem, gtk::NoSelection> = TypedListView::new();
 
         let (open_dialog_folder, open_dialog_song) = init_dialogs(&root, &sender);
@@ -755,10 +757,12 @@ impl Component for AppModel {
             root,
             #[strong]
             sender,
-            move || init_controllers(root, sender)
+            #[strong(rename_to=rp_mode)]
+            settings.replay_gain,
+            #[strong(rename_to=mono_mode)]
+            settings.mono_mode,
+            move || init_controllers(root, sender, rp_mode, mono_mode)
         )();
-
-        let settings = Settings::load();
 
         let model = AppModel {
             open_dialog_folder,
@@ -855,7 +859,10 @@ impl Component for AppModel {
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
             AppMsg::SetDetailScan(active) => self.set_more_detail_tag_scan(active),
             AppMsg::OpenPrimaryMenu => self.menu.emit(MenuMsg::OpenPrimaryMenu),
-            AppMsg::SetMonoSound(mono) => self.player_state.set_mono(mono),
+            AppMsg::SetMonoSound(mono) => {
+                self.set_mono_mode(mono);
+                self.player_state.set_mono(self.mono_mode);
+            }
             AppMsg::SetReplayGainMode(mode) => {
                 self.set_current_rp_mode(mode);
                 self.player_state.set_replaygain(self.current_rp_mode);
