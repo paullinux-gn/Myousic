@@ -8,7 +8,7 @@ use crate::{APP_ID, backend::gst_audio_effects::ReplayGainMode};
 pub static USER_CONFIG_PATH: LazyLock<PathBuf> =
     LazyLock::new(|| glib::user_config_dir().join(APP_ID));
 
-#[derive(Debug, Serialize, Deserialize, PartialEq, Default)]
+#[derive(Debug, Serialize, Deserialize, PartialEq, Default, Copy, Clone)]
 pub struct Settings {
     pub separate_scan_covers: bool,
     pub replay_gain: ReplayGainMode,

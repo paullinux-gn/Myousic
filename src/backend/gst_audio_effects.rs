@@ -14,7 +14,7 @@ pub struct GstAudioEffects {
     is_mono: Cell<bool>,
 }
 
-#[derive(Debug, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Serialize, Deserialize, PartialEq, Clone, Copy)]
 pub enum ReplayGainMode {
     Off,
     Track,

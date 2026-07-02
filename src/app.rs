@@ -71,6 +71,8 @@ pub struct AppModel {
     getting_position: bool,
     repeat_stage: RepeatStage,
     repeat_icon: &'static str,
+    current_rp_mode: ReplayGainMode,
+    mono_mode: bool,
     is_shuffle: bool,
     volume_value: f64,
     volume_icon: &'static str,
@@ -779,6 +781,8 @@ impl Component for AppModel {
             getting_volume: false,
             repeat_stage: RepeatStage::NotRepeat,
             repeat_icon: "playlist-consecutive-symbolic",
+            current_rp_mode: settings.replay_gain,
+            mono_mode: settings.mono_mode,
             is_shuffle: false,
             volume_value: 1.0,
             volume_icon: "volume-high-symbolic",
@@ -849,10 +853,13 @@ impl Component for AppModel {
             AppMsg::ToggleSearch => self.playlist.emit(PlaylistMsg::ToggleSearch),
             AppMsg::OpenRequest => self.open_dialog_folder.emit(OpenDialogMsg::Open),
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
-            AppMsg::SetReplayGainMode(mode) => self.player_state.set_replaygain(mode),
             AppMsg::SetDetailScan(active) => self.set_more_detail_tag_scan(active),
             AppMsg::OpenPrimaryMenu => self.menu.emit(MenuMsg::OpenPrimaryMenu),
             AppMsg::SetMonoSound(mono) => self.player_state.set_mono(mono),
+            AppMsg::SetReplayGainMode(mode) => {
+                self.set_current_rp_mode(mode);
+                self.player_state.set_replaygain(self.current_rp_mode);
+            }
             AppMsg::OpenCurrentDirectory => {
                 let file = gio::File::for_path(self.player_state.get_track().unwrap().path());
                 let info = file
@@ -1508,6 +1515,8 @@ impl Component for AppModel {
             )
         }
         self.settings.separate_scan_covers = self.more_detail_tag_scan;
+        self.settings.replay_gain = self.current_rp_mode;
+        self.settings.mono_mode = self.mono_mode;
         self.settings.save();
     }
 }
