@@ -20,8 +20,8 @@ use std::sync::Arc;
 use crate::ATTRIBUTE_HOST_PATH;
 use crate::about::About;
 use crate::backend::cover_cache::CoverCache;
+use crate::backend::gst_audio_effects::ReplayGainMode;
 use crate::backend::player_state::PlayerState;
-use crate::backend::replaygain::ReplayGainMode;
 use crate::backend::track_info::TrackInfo;
 use crate::backend::utils::{open_paths, read_txt, write_txt};
 use crate::bottom_bar::{BottomBarModel, BottomBarMsg};
@@ -152,6 +152,7 @@ pub enum AppMsg {
     OpenCurrentDirectory,
     NextLineLyrics,
     PreviousLineLyrics,
+    SetMonoSound(bool),
 }
 
 #[derive(Debug)]
@@ -787,7 +788,7 @@ impl Component for AppModel {
             current_lyrics_index: 0,
             is_scroll_lyrics: false,
             more_detail_tag_scan: settings.separate_scan_covers,
-            settings: settings,
+            settings,
         };
         let lyrics_view = &model.lyrics.view;
         let toast_overlay = model.toaster.overlay_widget();
@@ -851,6 +852,7 @@ impl Component for AppModel {
             AppMsg::SetReplayGainMode(mode) => self.player_state.set_replaygain(mode),
             AppMsg::SetDetailScan(active) => self.set_more_detail_tag_scan(active),
             AppMsg::OpenPrimaryMenu => self.menu.emit(MenuMsg::OpenPrimaryMenu),
+            AppMsg::SetMonoSound(mono) => self.player_state.set_mono(mono),
             AppMsg::OpenCurrentDirectory => {
                 let file = gio::File::for_path(self.player_state.get_track().unwrap().path());
                 let info = file

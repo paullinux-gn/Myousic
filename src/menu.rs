@@ -9,7 +9,7 @@ use relm4::prelude::*;
 
 use crate::I18N;
 use crate::app::AppMsg;
-use crate::backend::replaygain::ReplayGainMode;
+use crate::backend::gst_audio_effects::ReplayGainMode;
 use crate::shortcuts::ShortcutsAction;
 
 #[derive(Debug)]
@@ -59,6 +59,7 @@ impl Component for MenuModel {
                 &fl!(I18N, "reload-library") => ActionReloadLibrary,
             },
             section! {
+                "Mono Audio Mode" => ActionMonoMode,
                 &fl!(I18N, "replaygain") {
                     &fl!(I18N, "track") => SetReplayGainMode(0_u8),
                     &fl!(I18N, "album")  => SetReplayGainMode(1_u8),
@@ -87,6 +88,18 @@ impl Component for MenuModel {
         app.set_accelerators_for_action::<ActionQuit>(&["<primary>Q"]);
         app.set_accelerators_for_action::<ActionReloadLibrary>(&["<primary>R"]);
         app.set_accelerators_for_action::<OpenDirectoryAction>(&["<primary>D"]);
+
+        let always_mono_action: RelmAction<ActionMonoMode> = RelmAction::new_stateful(
+            &false,
+            glib::clone!(
+                #[strong]
+                sender,
+                move |_, state: &mut bool| {
+                    *state = !*state;
+                    sender.output(AppMsg::SetMonoSound(*state)).ok();
+                }
+            ),
+        );
 
         // We can't use ReplayGainMode directly, because glib requires to implement a bunch of useless traits
         let actions_rp: RelmAction<SetReplayGainMode> = RelmAction::new_stateful_with_target_value(
@@ -181,6 +194,7 @@ impl Component for MenuModel {
         let mut actions_group = RelmActionGroup::<MainMenuActionGroup>::new();
         actions_group.add_action(action_open_request);
         actions_group.add_action(action_open_song);
+        actions_group.add_action(always_mono_action);
         actions_group.add_action((glib::clone!(
             #[strong]
             action_clear_playlist,
@@ -255,3 +269,4 @@ relm4::new_stateless_action!(ActionQuit, MainMenuActionGroup, "quit");
 relm4::new_stateless_action!(ActionAbout, MainMenuActionGroup, "about");
 relm4::new_stateless_action!(ActionReloadLibrary, MainMenuActionGroup, "reload_library");
 relm4::new_stateless_action!(OpenDirectoryAction, MainMenuActionGroup, "open_directory");
+relm4::new_stateful_action!(ActionMonoMode, MainMenuActionGroup, "always_mono", (), bool);
