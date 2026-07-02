@@ -7,6 +7,8 @@ use gtk::glib;
 use log::error;
 use relm4::prelude::*;
 use relm4::tokio;
+use serde::Deserialize;
+use serde::Serialize;
 use std::fs;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -16,9 +18,37 @@ use walkdir::WalkDir;
 use crate::APP_ID;
 use crate::AppModel;
 use crate::app::AppMsg;
+use crate::backend::gst_audio_effects::ReplayGainMode;
 use crate::backend::track_info::TrackInfo;
 
 static USER_STATE_PATH: LazyLock<PathBuf> = LazyLock::new(|| glib::user_state_dir().join(APP_ID));
+static USER_CONFIG_PATH: LazyLock<PathBuf> = LazyLock::new(|| glib::user_config_dir().join(APP_ID));
+
+#[derive(Debug, Serialize, Deserialize, PartialEq, Default, Copy, Clone)]
+pub struct Settings {
+    pub separate_scan_covers: bool,
+    pub replay_gain: ReplayGainMode,
+    pub mono_mode: bool,
+}
+
+impl Settings {
+    pub fn load() -> Self {
+        let path = USER_CONFIG_PATH.join("settings.toml");
+
+        fs::read_to_string(path)
+            .ok()
+            .and_then(|content| toml::from_str(&content).ok())
+            .unwrap_or_default()
+    }
+
+    pub fn save(&self) {
+        let path = USER_CONFIG_PATH.join("settings.toml");
+
+        if let Ok(toml_string) = toml::to_string_pretty(self) {
+            fs::write(path, toml_string).ok();
+        }
+    }
+}
 
 pub fn write_txt(vec: &[PathBuf], current_track: usize, position: f64) {
     let restore_playlist = USER_STATE_PATH.join("files_for_restore.txt");

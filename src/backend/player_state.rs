@@ -5,10 +5,10 @@
 use crate::app::AppModel;
 use crate::app::AppMsg;
 use crate::app::RepeatStage;
+use crate::backend::gst_audio_effects::GstAudioEffects;
+use crate::backend::gst_audio_effects::ReplayGainMode;
 use crate::backend::mpris::MprisController;
 use crate::backend::playlist::Playlist;
-use crate::backend::replaygain::GstReplayGain;
-use crate::backend::replaygain::ReplayGainMode;
 use crate::backend::track_info::TrackInfo;
 use gst::glib;
 use gst::prelude::*;
@@ -26,7 +26,7 @@ pub struct PlayerState {
     player: gst_play::Play,
     sender: ComponentSender<AppModel>,
     mpris: MprisController,
-    replaygain: Option<GstReplayGain>,
+    audio_effects: Option<GstAudioEffects>,
 }
 
 impl PlayerState {
@@ -44,7 +44,7 @@ impl PlayerState {
             playlist: Playlist::new(playlist, 0),
             player,
             mpris: MprisController::new(&sender),
-            replaygain: GstReplayGain::new().ok(),
+            audio_effects: GstAudioEffects::new().ok(),
             sender,
         };
 
@@ -234,12 +234,18 @@ impl PlayerState {
     }
 
     pub fn set_replaygain(&self, mode: ReplayGainMode) {
-        if let Some(ref r) = self.replaygain {
+        if let Some(ref r) = self.audio_effects {
             r.set_mode(self.player.pipeline(), mode);
         }
     }
 
     pub fn replaygain_available(&self) -> bool {
-        self.replaygain.is_some()
+        self.audio_effects.is_some()
+    }
+
+    pub fn set_mono(&mut self, mono: bool) {
+        if let Some(ref mut r) = self.audio_effects {
+            r.set_mono(self.player.pipeline(), mono);
+        }
     }
 }

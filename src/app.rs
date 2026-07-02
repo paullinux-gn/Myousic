@@ -20,10 +20,10 @@ use std::sync::Arc;
 use crate::ATTRIBUTE_HOST_PATH;
 use crate::about::About;
 use crate::backend::cover_cache::CoverCache;
+use crate::backend::gst_audio_effects::ReplayGainMode;
 use crate::backend::player_state::PlayerState;
-use crate::backend::replaygain::ReplayGainMode;
 use crate::backend::track_info::TrackInfo;
-use crate::backend::utils::{open_paths, read_txt, write_txt};
+use crate::backend::utils::{Settings, open_paths, read_txt, write_txt};
 use crate::bottom_bar::{BottomBarModel, BottomBarMsg};
 use crate::drag_overlay::DragOverlayModel;
 use crate::i18n::I18N;
@@ -70,6 +70,8 @@ pub struct AppModel {
     getting_position: bool,
     repeat_stage: RepeatStage,
     repeat_icon: &'static str,
+    current_rp_mode: ReplayGainMode,
+    mono_mode: bool,
     is_shuffle: bool,
     volume_value: f64,
     volume_icon: &'static str,
@@ -80,6 +82,7 @@ pub struct AppModel {
     current_lyrics_index: usize,
     is_scroll_lyrics: bool,
     more_detail_tag_scan: bool,
+    settings: Settings,
 }
 
 #[derive(Debug, PartialEq, Clone, Copy)]
@@ -150,6 +153,7 @@ pub enum AppMsg {
     OpenCurrentDirectory,
     NextLineLyrics,
     PreviousLineLyrics,
+    SetMonoSound(bool),
 }
 
 #[derive(Debug)]
@@ -231,6 +235,8 @@ impl Component for AppModel {
                                         set_orientation: gtk::Orientation::Horizontal,
                                         set_spacing: 5,
                                         gtk::CheckButton {
+                                            #[watch]
+                                            set_active: model.more_detail_tag_scan,
                                             connect_active_notify[sender] => move |btn| {
                                                 sender.input(AppMsg::SetDetailScan(btn.is_active()));
                                             }
@@ -733,6 +739,8 @@ impl Component for AppModel {
         root: Self::Root,
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
+        let settings = Settings::load();
+
         let lyrics: TypedListView<LyricsItem, gtk::NoSelection> = TypedListView::new();
 
         let (open_dialog_folder, open_dialog_song) = init_dialogs(&root, &sender);
@@ -748,7 +756,11 @@ impl Component for AppModel {
             root,
             #[strong]
             sender,
-            move || init_controllers(root, sender)
+            #[strong(rename_to=rp_mode)]
+            settings.replay_gain,
+            #[strong(rename_to=mono_mode)]
+            settings.mono_mode,
+            move || init_controllers(root, sender, rp_mode, mono_mode)
         )();
 
         let model = AppModel {
@@ -772,6 +784,8 @@ impl Component for AppModel {
             getting_volume: false,
             repeat_stage: RepeatStage::NotRepeat,
             repeat_icon: "playlist-consecutive-symbolic",
+            current_rp_mode: settings.replay_gain,
+            mono_mode: settings.mono_mode,
             is_shuffle: false,
             volume_value: 1.0,
             volume_icon: "volume-high-symbolic",
@@ -780,7 +794,8 @@ impl Component for AppModel {
             current_lyrics: vec![],
             current_lyrics_index: 0,
             is_scroll_lyrics: false,
-            more_detail_tag_scan: false,
+            more_detail_tag_scan: settings.separate_scan_covers,
+            settings,
         };
         let lyrics_view = &model.lyrics.view;
         let toast_overlay = model.toaster.overlay_widget();
@@ -841,9 +856,16 @@ impl Component for AppModel {
             AppMsg::ToggleSearch => self.playlist.emit(PlaylistMsg::ToggleSearch),
             AppMsg::OpenRequest => self.open_dialog_folder.emit(OpenDialogMsg::Open),
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
-            AppMsg::SetReplayGainMode(mode) => self.player_state.set_replaygain(mode),
             AppMsg::SetDetailScan(active) => self.set_more_detail_tag_scan(active),
             AppMsg::OpenPrimaryMenu => self.menu.emit(MenuMsg::OpenPrimaryMenu),
+            AppMsg::SetMonoSound(mono) => {
+                self.set_mono_mode(mono);
+                self.player_state.set_mono(self.mono_mode);
+            }
+            AppMsg::SetReplayGainMode(mode) => {
+                self.set_current_rp_mode(mode);
+                self.player_state.set_replaygain(self.current_rp_mode);
+            }
             AppMsg::OpenCurrentDirectory => {
                 let file = gio::File::for_path(self.player_state.get_track().unwrap().path());
                 let info = file
@@ -1498,5 +1520,9 @@ impl Component for AppModel {
                 self.position,
             )
         }
+        self.settings.separate_scan_covers = self.more_detail_tag_scan;
+        self.settings.replay_gain = self.current_rp_mode;
+        self.settings.mono_mode = self.mono_mode;
+        self.settings.save();
     }
 }

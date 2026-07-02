@@ -9,7 +9,7 @@ use relm4::prelude::*;
 
 use crate::I18N;
 use crate::app::AppMsg;
-use crate::backend::replaygain::ReplayGainMode;
+use crate::backend::gst_audio_effects::ReplayGainMode;
 use crate::shortcuts::ShortcutsAction;
 
 #[derive(Debug)]
@@ -30,7 +30,7 @@ pub enum MenuMsg {
 
 #[relm4::component(pub)]
 impl Component for MenuModel {
-    type Init = adw::ApplicationWindow;
+    type Init = (adw::ApplicationWindow, ReplayGainMode, bool);
     type Input = MenuMsg;
     type Output = AppMsg;
     type CommandOutput = ();
@@ -59,6 +59,7 @@ impl Component for MenuModel {
                 &fl!(I18N, "reload-library") => ActionReloadLibrary,
             },
             section! {
+                "Mono Audio Mode" => ActionMonoMode,
                 &fl!(I18N, "replaygain") {
                     &fl!(I18N, "track") => SetReplayGainMode(0_u8),
                     &fl!(I18N, "album")  => SetReplayGainMode(1_u8),
@@ -76,7 +77,7 @@ impl Component for MenuModel {
     }
 
     fn init(
-        window: Self::Init,
+        init: Self::Init,
         root: Self::Root,
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
@@ -88,9 +89,33 @@ impl Component for MenuModel {
         app.set_accelerators_for_action::<ActionReloadLibrary>(&["<primary>R"]);
         app.set_accelerators_for_action::<OpenDirectoryAction>(&["<primary>D"]);
 
+        let mono_mode_from_settings = init.2;
+
+        let always_mono_action: RelmAction<ActionMonoMode> = RelmAction::new_stateful(
+            &mono_mode_from_settings,
+            glib::clone!(
+                #[strong]
+                sender,
+                move |_, state: &mut bool| {
+                    *state = !*state;
+                    sender.output(AppMsg::SetMonoSound(*state)).ok();
+                }
+            ),
+        );
+
+        sender
+            .output(AppMsg::SetMonoSound(mono_mode_from_settings))
+            .ok();
+
+        let rp_mode_from_settings: u8 = match init.1 {
+            ReplayGainMode::Off => 2,
+            ReplayGainMode::Track => 0,
+            ReplayGainMode::Album => 1,
+        };
+
         // We can't use ReplayGainMode directly, because glib requires to implement a bunch of useless traits
         let actions_rp: RelmAction<SetReplayGainMode> = RelmAction::new_stateful_with_target_value(
-            &0u8,
+            &rp_mode_from_settings,
             glib::clone!(
                 #[strong]
                 sender,
@@ -106,6 +131,8 @@ impl Component for MenuModel {
                 }
             ),
         );
+
+        sender.output(AppMsg::SetReplayGainMode(init.1)).ok();
 
         let action_reload_library: RelmAction<ActionReloadLibrary> = {
             RelmAction::new_stateless(glib::clone!(
@@ -181,6 +208,7 @@ impl Component for MenuModel {
         let mut actions_group = RelmActionGroup::<MainMenuActionGroup>::new();
         actions_group.add_action(action_open_request);
         actions_group.add_action(action_open_song);
+        actions_group.add_action(always_mono_action);
         actions_group.add_action((glib::clone!(
             #[strong]
             action_clear_playlist,
@@ -203,7 +231,7 @@ impl Component for MenuModel {
             actions_rp,
             move || actions_rp
         ))());
-        actions_group.register_for_widget(&window);
+        actions_group.register_for_widget(&init.0);
 
         let model = MenuModel {
             action_clear_playlist,
@@ -255,3 +283,4 @@ relm4::new_stateless_action!(ActionQuit, MainMenuActionGroup, "quit");
 relm4::new_stateless_action!(ActionAbout, MainMenuActionGroup, "about");
 relm4::new_stateless_action!(ActionReloadLibrary, MainMenuActionGroup, "reload_library");
 relm4::new_stateless_action!(OpenDirectoryAction, MainMenuActionGroup, "open_directory");
+relm4::new_stateful_action!(ActionMonoMode, MainMenuActionGroup, "always_mono", (), bool);
