@@ -788,7 +788,7 @@ impl Component for AppModel {
             current_lyrics_index: 0,
             is_scroll_lyrics: false,
             more_detail_tag_scan: settings.separate_scan_covers,
-            settings: settings,
+            settings,
         };
         let lyrics_view = &model.lyrics.view;
         let toast_overlay = model.toaster.overlay_widget();

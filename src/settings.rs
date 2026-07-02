@@ -8,17 +8,9 @@ use crate::APP_ID;
 pub static USER_CONFIG_PATH: LazyLock<PathBuf> =
     LazyLock::new(|| glib::user_config_dir().join(APP_ID));
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
 pub struct Settings {
     pub separate_scan_covers: bool,
-}
-
-impl Default for Settings {
-    fn default() -> Self {
-        Self {
-            separate_scan_covers: false,
-        }
-    }
 }
 
 impl Settings {
