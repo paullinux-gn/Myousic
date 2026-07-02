@@ -14,15 +14,13 @@ pub struct GstAudioEffects {
     is_mono: Cell<bool>,
 }
 
-#[derive(Debug, Serialize, Deserialize, PartialEq, Clone, Copy)]
-#[derive(Default)]
+#[derive(Debug, Serialize, Deserialize, PartialEq, Clone, Copy, Default)]
 pub enum ReplayGainMode {
     Off,
     #[default]
     Track,
     Album,
 }
-
 
 impl GstAudioEffects {
     pub fn new() -> Result<GstAudioEffects, Box<dyn std::error::Error>> {

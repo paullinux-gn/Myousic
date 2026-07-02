@@ -103,7 +103,9 @@ impl Component for MenuModel {
             ),
         );
 
-        sender.output(AppMsg::SetMonoSound(mono_mode_from_settings)).ok();
+        sender
+            .output(AppMsg::SetMonoSound(mono_mode_from_settings))
+            .ok();
 
         let rp_mode_from_settings: u8 = match init.1 {
             ReplayGainMode::Off => 2,
