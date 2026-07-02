@@ -15,17 +15,14 @@ pub struct GstAudioEffects {
 }
 
 #[derive(Debug, Serialize, Deserialize, PartialEq, Clone, Copy)]
+#[derive(Default)]
 pub enum ReplayGainMode {
     Off,
+    #[default]
     Track,
     Album,
 }
 
-impl Default for ReplayGainMode {
-    fn default() -> Self {
-        ReplayGainMode::Track
-    }
-}
 
 impl GstAudioEffects {
     pub fn new() -> Result<GstAudioEffects, Box<dyn std::error::Error>> {
