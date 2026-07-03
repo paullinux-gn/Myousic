@@ -221,6 +221,12 @@ fn setup_signals(sender: ComponentSender<AppModel>, mpris: &Player) {
         }
     ));
 
+    mpris.connect_raise(glib::clone!(
+        #[strong]
+        sender,
+        move |_| sender.input(AppMsg::ShowWindow)
+    ));
+
     mpris.connect_play(glib::clone!(
         #[strong]
         sender,

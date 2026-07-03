@@ -251,6 +251,7 @@ pub fn init_controllers(
     sender: ComponentSender<AppModel>,
     rp_mode: ReplayGainMode,
     mono_mode: bool,
+    background_playback: bool,
 ) -> (
     Controller<PlaylistModel>,
     Controller<DragOverlayModel>,
@@ -280,7 +281,7 @@ pub fn init_controllers(
         #[strong(rename_to=main_window)]
         root,
         move || MenuModel::builder()
-            .launch((main_window, rp_mode, mono_mode))
+            .launch((main_window, rp_mode, mono_mode, background_playback))
             .forward(sender.input_sender(), |msg| msg)
     )();
 
