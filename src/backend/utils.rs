@@ -2,8 +2,11 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+use ashpd::WindowIdentifier;
+use ashpd::desktop::background::Background;
 use gtk::gio;
 use gtk::glib;
+use gtk::prelude::{GtkApplicationExt, WidgetExt};
 use log::error;
 use relm4::prelude::*;
 use relm4::tokio;
@@ -169,4 +172,30 @@ pub async fn open_paths(
     }
 
     items_backend
+}
+
+pub async fn portal_request_background(sender: ComponentSender<AppModel>) {
+    let app = relm4::main_application();
+    let window = app.active_window();
+
+    if let Some(window) = window {
+        let root = window.native().unwrap();
+        let identifier = WindowIdentifier::from_native(&root).await;
+
+        let result = Background::request()
+            .identifier(identifier)
+            .reason("Vinyl needs to run in the background to play music")
+            .send()
+            .await;
+
+        match result {
+            Ok(_response) => {
+                sender.input(AppMsg::BackgroundGranted);
+            }
+            Err(_err) => {
+                sender.input(AppMsg::BackgroundDenied);
+            }
+        };
+    }
+    sender.input(AppMsg::BackgroundDenied);
 }
