@@ -190,10 +190,10 @@ pub async fn portal_request_background(sender: ComponentSender<AppModel>) {
 
         match result {
             Ok(_response) => {
-                sender.input(AppMsg::BackgroundGranted);
+                return sender.input(AppMsg::BackgroundGranted);
             }
             Err(_err) => {
-                sender.input(AppMsg::BackgroundDenied);
+                return sender.input(AppMsg::BackgroundDenied);
             }
         };
     }
