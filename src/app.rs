@@ -812,10 +812,13 @@ impl Component for AppModel {
         let toast_overlay = model.toaster.overlay_widget();
         let widgets = view_output!();
 
-        let sender_c = sender.clone();
-        relm4::main_application().connect_activate(move |_| {
-            sender_c.input(AppMsg::ShowWindow);
-        });
+        relm4::main_application().connect_activate(glib::clone!(
+            #[strong]
+            sender,
+            move |_| {
+                sender.input(AppMsg::ShowWindow);
+            }
+        ));
 
         register_shortcuts(&root, &sender);
 
