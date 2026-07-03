@@ -770,7 +770,9 @@ impl Component for AppModel {
             settings.replay_gain,
             #[strong(rename_to=mono_mode)]
             settings.mono_mode,
-            move || init_controllers(root, sender, rp_mode, mono_mode)
+            #[strong(rename_to=background_playback)]
+            settings.background_playback,
+            move || init_controllers(root, sender, rp_mode, mono_mode, background_playback)
         )();
 
         let model = AppModel {
@@ -782,7 +784,7 @@ impl Component for AppModel {
             drag_overlay,
             toaster: Toaster::default(),
             scroll_animation: None,
-            access_to_back: false,
+            access_to_back: settings.background_playback,
             tracker: 0,
             playlist,
             menu,
@@ -1568,7 +1570,7 @@ impl Component for AppModel {
         self.settings.separate_scan_covers = self.more_detail_tag_scan;
         self.settings.replay_gain = self.current_rp_mode;
         self.settings.mono_mode = self.mono_mode;
-        self.settings.background_mode = self.access_to_back;
+        self.settings.background_playback = self.access_to_back;
         self.settings.save();
     }
 }

@@ -30,7 +30,7 @@ pub enum MenuMsg {
 
 #[relm4::component(pub)]
 impl Component for MenuModel {
-    type Init = (adw::ApplicationWindow, ReplayGainMode, bool);
+    type Init = (adw::ApplicationWindow, ReplayGainMode, bool, bool);
     type Input = MenuMsg;
     type Output = AppMsg;
     type CommandOutput = ();
@@ -90,8 +90,10 @@ impl Component for MenuModel {
         app.set_accelerators_for_action::<ActionReloadLibrary>(&["<primary>R"]);
         app.set_accelerators_for_action::<OpenDirectoryAction>(&["<primary>D"]);
 
+        let background_playback_from_settings = init.3;
+
         let action_back_playback: RelmAction<ActionBackgroundPlayback> = RelmAction::new_stateful(
-            &false,
+            &background_playback_from_settings,
             glib::clone!(
                 #[strong]
                 sender,
