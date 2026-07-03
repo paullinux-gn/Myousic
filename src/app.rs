@@ -1568,6 +1568,7 @@ impl Component for AppModel {
         self.settings.separate_scan_covers = self.more_detail_tag_scan;
         self.settings.replay_gain = self.current_rp_mode;
         self.settings.mono_mode = self.mono_mode;
+        self.settings.background_mode = self.access_to_back;
         self.settings.save();
     }
 }

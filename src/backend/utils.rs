@@ -32,6 +32,7 @@ pub struct Settings {
     pub separate_scan_covers: bool,
     pub replay_gain: ReplayGainMode,
     pub mono_mode: bool,
+    pub background_mode: bool,
 }
 
 impl Settings {
