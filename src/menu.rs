@@ -30,7 +30,7 @@ pub enum MenuMsg {
 
 #[relm4::component(pub)]
 impl Component for MenuModel {
-    type Init = (adw::ApplicationWindow, ReplayGainMode, bool);
+    type Init = (adw::ApplicationWindow, ReplayGainMode, bool, bool);
     type Input = MenuMsg;
     type Output = AppMsg;
     type CommandOutput = ();
@@ -60,6 +60,7 @@ impl Component for MenuModel {
             },
             section! {
                 "Mono Audio Mode" => ActionMonoMode,
+                "Background Playback" => ActionBackgroundPlayback,
                 &fl!(I18N, "replaygain") {
                     &fl!(I18N, "track") => SetReplayGainMode(0_u8),
                     &fl!(I18N, "album")  => SetReplayGainMode(1_u8),
@@ -88,6 +89,20 @@ impl Component for MenuModel {
         app.set_accelerators_for_action::<ActionQuit>(&["<primary>Q"]);
         app.set_accelerators_for_action::<ActionReloadLibrary>(&["<primary>R"]);
         app.set_accelerators_for_action::<OpenDirectoryAction>(&["<primary>D"]);
+
+        let background_playback_from_settings = init.3;
+
+        let action_back_playback: RelmAction<ActionBackgroundPlayback> = RelmAction::new_stateful(
+            &background_playback_from_settings,
+            glib::clone!(
+                #[strong]
+                sender,
+                move |_, state: &mut bool| {
+                    *state = !*state;
+                    sender.output(AppMsg::SetAccessToBackground(*state)).ok();
+                }
+            ),
+        );
 
         let mono_mode_from_settings = init.2;
 
@@ -231,6 +246,7 @@ impl Component for MenuModel {
             actions_rp,
             move || actions_rp
         ))());
+        actions_group.add_action(action_back_playback);
         actions_group.register_for_widget(&init.0);
 
         let model = MenuModel {
@@ -284,3 +300,10 @@ relm4::new_stateless_action!(ActionAbout, MainMenuActionGroup, "about");
 relm4::new_stateless_action!(ActionReloadLibrary, MainMenuActionGroup, "reload_library");
 relm4::new_stateless_action!(OpenDirectoryAction, MainMenuActionGroup, "open_directory");
 relm4::new_stateful_action!(ActionMonoMode, MainMenuActionGroup, "always_mono", (), bool);
+relm4::new_stateful_action!(
+    ActionBackgroundPlayback,
+    MainMenuActionGroup,
+    "background_playback",
+    (),
+    bool
+);

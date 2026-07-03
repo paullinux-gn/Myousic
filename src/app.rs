@@ -23,7 +23,7 @@ use crate::backend::cover_cache::CoverCache;
 use crate::backend::gst_audio_effects::ReplayGainMode;
 use crate::backend::player_state::PlayerState;
 use crate::backend::track_info::TrackInfo;
-use crate::backend::utils::{Settings, open_paths, read_txt, write_txt};
+use crate::backend::utils::{Settings, open_paths, portal_request_background, read_txt, write_txt};
 use crate::bottom_bar::{BottomBarModel, BottomBarMsg};
 use crate::drag_overlay::DragOverlayModel;
 use crate::i18n::I18N;
@@ -64,6 +64,7 @@ pub struct AppModel {
     player_state: PlayerState,
     #[tracker::no_eq]
     scroll_animation: Option<adw::Animation>,
+    access_to_back: bool,
     play_pause: &'static str,
     position: f64,
     duration: f64,
@@ -154,6 +155,11 @@ pub enum AppMsg {
     NextLineLyrics,
     PreviousLineLyrics,
     SetMonoSound(bool),
+    SetAccessToBackground(bool),
+    BackgroundGranted,
+    BackgroundDenied,
+    ShowWindow,
+    RequestCloseWindow,
 }
 
 #[derive(Debug)]
@@ -183,6 +189,10 @@ impl Component for AppModel {
                 )
             ) {
                 add_setter: (&split_view, "collapsed", Some(&true.to_value())),
+            },
+            connect_close_request[sender] => move |_| {
+                sender.input(AppMsg::RequestCloseWindow);
+                glib::Propagation::Stop
             },
             #[name(main_overlay)]
             gtk::Overlay {
@@ -760,7 +770,9 @@ impl Component for AppModel {
             settings.replay_gain,
             #[strong(rename_to=mono_mode)]
             settings.mono_mode,
-            move || init_controllers(root, sender, rp_mode, mono_mode)
+            #[strong(rename_to=background_playback)]
+            settings.background_playback,
+            move || init_controllers(root, sender, rp_mode, mono_mode, background_playback)
         )();
 
         let model = AppModel {
@@ -772,6 +784,7 @@ impl Component for AppModel {
             drag_overlay,
             toaster: Toaster::default(),
             scroll_animation: None,
+            access_to_back: settings.background_playback,
             tracker: 0,
             playlist,
             menu,
@@ -800,6 +813,14 @@ impl Component for AppModel {
         let lyrics_view = &model.lyrics.view;
         let toast_overlay = model.toaster.overlay_widget();
         let widgets = view_output!();
+
+        relm4::main_application().connect_activate(glib::clone!(
+            #[strong]
+            sender,
+            move |_| {
+                sender.input(AppMsg::ShowWindow);
+            }
+        ));
 
         register_shortcuts(&root, &sender);
 
@@ -858,6 +879,32 @@ impl Component for AppModel {
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
             AppMsg::SetDetailScan(active) => self.set_more_detail_tag_scan(active),
             AppMsg::OpenPrimaryMenu => self.menu.emit(MenuMsg::OpenPrimaryMenu),
+            AppMsg::RequestCloseWindow => {
+                if self.access_to_back {
+                    root.set_visible(false);
+                } else {
+                    sender.input(AppMsg::Quit);
+                }
+            }
+            AppMsg::ShowWindow => {
+                root.set_visible(true);
+                root.present();
+            }
+            AppMsg::BackgroundGranted => self.set_access_to_back(true),
+            AppMsg::BackgroundDenied => self.set_access_to_back(false),
+            AppMsg::SetAccessToBackground(access) => {
+                if access {
+                    glib::MainContext::default().spawn_local(glib::clone!(
+                        #[strong]
+                        sender,
+                        async move {
+                            portal_request_background(sender).await;
+                        }
+                    ));
+                } else {
+                    sender.input(AppMsg::BackgroundDenied);
+                }
+            }
             AppMsg::SetMonoSound(mono) => {
                 self.set_mono_mode(mono);
                 self.player_state.set_mono(self.mono_mode);
@@ -1523,6 +1570,7 @@ impl Component for AppModel {
         self.settings.separate_scan_covers = self.more_detail_tag_scan;
         self.settings.replay_gain = self.current_rp_mode;
         self.settings.mono_mode = self.mono_mode;
+        self.settings.background_playback = self.access_to_back;
         self.settings.save();
     }
 }
