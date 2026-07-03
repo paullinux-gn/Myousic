@@ -20,8 +20,10 @@ package = "i18n-embed"
 version = "0.16"
 features = ["desktop-requester", "fluent", "fluent-system"]
 
-[target.'cfg(any(target_os = "linux", target_os = "freebsd"))'.dependencies]
-ashpd = {version = "0.13.12", features = ["gtk4", "background"]}
+[dependencies.ashpd]
+package = "ashpd"
+version = "0.13.12"
+features = ["gtk4", "background"]
 
 [dependencies.mpris-server]
 package = "mpris-server"
