@@ -79,6 +79,13 @@
     </screenshot>
   </screenshots>
 
+  <display_length compare="ge">360</display_length>
+  <recommends>
+    <control>keyboard</control>
+    <control>pointing</control>
+    <control>touch</control>
+  </recommends>
+
   <releases>
   <release version="1.4.1" date="2026-06-10">
     <url type="details">https://codeberg.org/M23Snezhok/Vinyl/releases/tag/v1.4.1</url>
