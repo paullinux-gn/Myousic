@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Mikhail Kostin
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 use gtk::gdk::Texture;
 use gtk::prelude::*;
 use relm4::adw::prelude::ActionRowExt;
