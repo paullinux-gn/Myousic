@@ -179,7 +179,7 @@ impl Component for AppModel {
         #[name(main_window)]
         adw::ApplicationWindow {
             set_default_size: (750, 625),
-            set_size_request: (356, 625),
+            set_size_request: (360, 625),
             set_title: Some("Vinyl"),
             add_breakpoint = adw::Breakpoint::new(
                 adw::BreakpointCondition::new_length(
