@@ -1308,6 +1308,7 @@ impl Component for AppModel {
                     ))
                 } else {
                     self.set_position(value as f64);
+                    self.sheet_layout.emit(SheetMsg::GetPosition(value as f64));
                     self.player_state.seek_position(self.position);
                 }
             }
@@ -1380,6 +1381,7 @@ impl Component for AppModel {
                     self.player_state.set_current_track(0);
                     self.player_state.seek_position(0.0);
                     self.set_position(0.0);
+                    self.sheet_layout.emit(SheetMsg::GetPosition(0.0));
                 }
                 sender.oneshot_command(glib::clone!(
                     #[strong]
@@ -1482,6 +1484,7 @@ impl Component for AppModel {
                             self.set_vec_for_restore(vec);
                             self.player_state.set_current_track(current_track);
                             self.set_position(position);
+                            self.sheet_layout.emit(SheetMsg::GetPosition(position));
                             self.player_state.seek_position(position);
                             sender.input(AppMsg::RestorePlaylist);
                         }
