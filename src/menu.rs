@@ -59,8 +59,8 @@ impl Component for MenuModel {
                 &fl!(I18N, "reload-library") => ActionReloadLibrary,
             },
             section! {
-                "Mono Audio Mode" => ActionMonoMode,
-                "Background Playback" => ActionBackgroundPlayback,
+                &fl!(I18N, "mono-audio-mode") => ActionMonoMode,
+                &fl!(I18N, "background-playback") => ActionBackgroundPlayback,
                 &fl!(I18N, "replaygain") {
                     &fl!(I18N, "track") => SetReplayGainMode(0_u8),
                     &fl!(I18N, "album")  => SetReplayGainMode(1_u8),

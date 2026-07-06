@@ -21,8 +21,8 @@ use crate::shortcuts::{
     ChangeStackChildAction, CopyAction, FindAction, FullMuteVolumeAction, NextLineAction,
     NextSongAction, OpenPrimaryMenuAction, PlayPauseAction, PlaybackActionGroup,
     PositionBackwardAction, PositionForwardAction, PreviousLineAction, PreviousSongAction,
-    ShortcutsAction, ShortcutsView, ShortcutsViewActionGroup, ShuffleAction,
-    UIActionGroup, VolumeDownAction, VolumeUpAction,
+    ShortcutsAction, ShortcutsView, ShortcutsViewActionGroup, ShuffleAction, UIActionGroup,
+    VolumeDownAction, VolumeUpAction,
 };
 use crate::tracklist::PlaylistModel;
 

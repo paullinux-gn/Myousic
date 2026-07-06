@@ -270,7 +270,7 @@ impl Component for AppModel {
                         #[wrap(Some)]
                         set_sidebar = &adw::NavigationPage {
                             set_can_pop: false,
-                            set_title: "Now playing",
+                            set_title: &fl!(I18N, "now-playing"),
                             #[wrap(Some)]
                             set_child = &gtk::Box {
                             set_size_request: (350, 300),
