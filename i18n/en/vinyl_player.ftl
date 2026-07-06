@@ -65,3 +65,6 @@ seek-forward = Seek forward in the current song
 seek-backward = Seek backwards in the current song
 toggle-shuffle = Toggle shuffle
 unable-open-dir = Unable to open directory
+mono-audio-mode = Mono Audio Mode
+background-playback = Background Playback
+now-playing = Now playing
