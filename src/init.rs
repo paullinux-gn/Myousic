@@ -21,7 +21,7 @@ use crate::shortcuts::{
     ChangeStackChildAction, CopyAction, FindAction, FullMuteVolumeAction, NextLineAction,
     NextSongAction, OpenPrimaryMenuAction, PlayPauseAction, PlaybackActionGroup,
     PositionBackwardAction, PositionForwardAction, PreviousLineAction, PreviousSongAction,
-    ShortcutsAction, ShortcutsView, ShortcutsViewActionGroup, ShuffleAction, ToggleSidebarAction,
+    ShortcutsAction, ShortcutsView, ShortcutsViewActionGroup, ShuffleAction,
     UIActionGroup, VolumeDownAction, VolumeUpAction,
 };
 use crate::tracklist::PlaylistModel;
@@ -109,14 +109,6 @@ pub fn register_shortcuts(root: &adw::ApplicationWindow, sender: &ComponentSende
         }
     ));
 
-    let toggle_sidebar_action = RelmAction::<ToggleSidebarAction>::new_stateless(glib::clone!(
-        #[strong]
-        sender,
-        move |_| {
-            sender.input(AppMsg::ToggleSidebar);
-        }
-    ));
-
     let find_action = RelmAction::<FindAction>::new_stateless(glib::clone!(
         #[strong]
         sender,
@@ -133,7 +125,6 @@ pub fn register_shortcuts(root: &adw::ApplicationWindow, sender: &ComponentSende
         }
     ));
 
-    application_ui_group.add_action(toggle_sidebar_action);
     application_ui_group.add_action(toggle_primary_menu);
     application_ui_group.add_action(copy_action);
     application_ui_group.add_action(find_action);

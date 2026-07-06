@@ -27,7 +27,6 @@ relm4::new_stateless_action!(pub ShortcutsAction, ShortcutsViewActionGroup, "sho
 relm4::new_action_group!(pub UIActionGroup, "ui_action_group");
 relm4::new_stateless_action!(pub OpenPrimaryMenuAction, UIActionGroup, "open_primary_menu");
 relm4::new_stateless_action!(pub ChangeStackChildAction, UIActionGroup, "change_stack_child");
-relm4::new_stateless_action!(pub ToggleSidebarAction, UIActionGroup, "toggle_sidebar");
 relm4::new_stateless_action!(pub FindAction, UIActionGroup, "find_action");
 relm4::new_stateless_action!(pub CopyAction, UIActionGroup, "copy_action");
 
@@ -57,7 +56,6 @@ impl SimpleComponent for ShortcutsView {
 
             add = adw::ShortcutsSection::new(Some(&fl!(I18N, "ui"))) {
                 add = adw::ShortcutsItem::from_action(&fl!(I18N, "switch-tabs"), "ui_action_group.change_stack_child"),
-                add = adw::ShortcutsItem::from_action(&fl!(I18N, "toggle-sidebar"), "ui_action_group.toggle_sidebar"),
                 add = adw::ShortcutsItem::from_action(&fl!(I18N, "open-primary-menu"), "ui_action_group.open_primary_menu"),
             },
 
@@ -90,7 +88,6 @@ impl SimpleComponent for ShortcutsView {
         app.set_accelerators_for_action::<ShortcutsAction>(&["<primary>question"]);
         app.set_accelerators_for_action::<FindAction>(&["<primary>F"]);
         app.set_accelerators_for_action::<ChangeStackChildAction>(&["<primary>Tab"]);
-        app.set_accelerators_for_action::<ToggleSidebarAction>(&["F9"]);
         app.set_accelerators_for_action::<PlayPauseAction>(&["<primary>P"]);
         app.set_accelerators_for_action::<PreviousSongAction>(&["<primary>B"]);
         app.set_accelerators_for_action::<NextSongAction>(&["<primary>N"]);
