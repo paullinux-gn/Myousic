@@ -65,3 +65,6 @@ seek-forward = Перейти к следующему треку
 seek-backward = Перейти назад в текущей песне
 toggle-shuffle = Включить/выключить случайный порядок
 unable-open-dir = Не удается открыть каталог
+background-playback = Фоновое воспроизведение
+now-playing = Сейчас играет
+mono-audio-mode = Моно режим
