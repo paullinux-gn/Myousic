@@ -65,3 +65,6 @@ toggle-shuffle = Alternar la reproducción aleatoria
 unable-open-dir = No se puede abrir el directorio
 playback = Playback
 open-directory = Abrir directorio
+mono-audio-mode = Sonido en mono
+background-playback = Reproducción en segundo plano
+now-playing = Ahora en reproducción
