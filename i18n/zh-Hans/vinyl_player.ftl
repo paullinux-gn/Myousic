@@ -65,3 +65,6 @@ seek-forward = 在当前歌曲中快进
 seek-backward = 在当前歌曲中快退
 toggle-shuffle = 切换随机播放
 unable-open-dir = 无法打开目录
+mono-audio-mode = 单声道音频模式
+background-playback = 后台播放
+now-playing = 正在播放
