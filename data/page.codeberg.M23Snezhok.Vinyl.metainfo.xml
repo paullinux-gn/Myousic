@@ -48,6 +48,7 @@
 
   <requires>
     <internet>offline-only</internet>
+    <display_length compare="ge">360</display_length>
   </requires>
 
   <categories>
@@ -82,7 +83,6 @@
     </screenshot>
   </screenshots>
 
-  <display_length compare="ge">360</display_length>
   <recommends>
     <control>keyboard</control>
     <control>pointing</control>
