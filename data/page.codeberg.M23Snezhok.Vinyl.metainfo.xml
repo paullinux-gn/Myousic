@@ -16,11 +16,14 @@
 
     <p>Features include:</p>
     <ul>
-      <li>Very simple user-friendly interface inspired by amberol.</li>
-      <li>Play of music using GStreamer.</li>
-      <li>Viewing of lyrics like listview.</li>
-      <li>MPRIS support for controlling Vinyl from other applications.</li>
-      <li>A fully responsive interface using GTK and Libadwaita.</li>
+      <li>A very simple, user-friendly interface inspired by Amberol.</li>
+      <li>Music playback powered by GStreamer.</li>
+      <li>Lyrics displayed as a list, like a ListView.</li>
+      <li>MPRIS support to control Vinyl from other applications.</li>
+      <li>A fully responsive interface built with GTK and Libadwaita.</li>
+      <li>Full support for the mobile form factor.</li>
+      <li>Play music in the background.</li>
+      <li>Mono audio mode for music playback.</li>
     </ul>
   </description>
 
@@ -54,27 +57,27 @@
 
   <screenshots>
     <screenshot type="default">
-      <image>https://codeberg.org/M23Snezhok/Vinyl/raw/tag/v1.3.0/images/preview1.png</image>
-      <caption>Vinyl is playing Alpha Zulu</caption>
+      <image>https://codeberg.org/M23Snezhok/Vinyl/raw/tag/v1.5.0/images/preview1.png</image>
+      <caption>Vinyl is playing Color Your Night</caption>
     </screenshot>
 
     <screenshot>
-      <image>https://codeberg.org/M23Snezhok/Vinyl/raw/tag/v1.3.0/images/preview2.png</image>
+      <image>https://codeberg.org/M23Snezhok/Vinyl/raw/tag/v1.5.0/images/preview2.png</image>
       <caption>Vinyl shows lyrics for the currently playing track</caption>
     </screenshot>
 
     <screenshot>
-      <image>https://codeberg.org/M23Snezhok/Vinyl/raw/tag/v1.3.0/images/preview3.png</image>
+      <image>https://codeberg.org/M23Snezhok/Vinyl/raw/tag/v1.5.0/images/preview3.png</image>
       <caption>Resizable window Vinyl</caption>
     </screenshot>
 
     <screenshot>
-      <image>https://codeberg.org/M23Snezhok/Vinyl/raw/tag/v1.3.0/images/preview4.png</image>
+      <image>https://codeberg.org/M23Snezhok/Vinyl/raw/tag/v1.5.0/images/preview4.png</image>
       <caption>Resizable window Vinyl with lyrics</caption>
     </screenshot>
 
     <screenshot>
-      <image>https://codeberg.org/M23Snezhok/Vinyl/raw/tag/v1.3.0/images/preview5.png</image>
+      <image>https://codeberg.org/M23Snezhok/Vinyl/raw/tag/v1.5.0/images/preview5.png</image>
       <caption>Resizable window Vinyl with playlist</caption>
     </screenshot>
   </screenshots>
@@ -87,6 +90,22 @@
   </recommends>
 
   <releases>
+  <release version="1.5.0" date="2026-07-15">
+    <url type="details">https://codeberg.org/M23Snezhok/Vinyl/releases/tag/v1.5.0</url>
+    <description>
+      <p>Mobile form factor, Background playback, Mono Audio Mode and more!</p>
+        <ul>
+          <li>Updated lyrics view</li>
+          <li>Improved mobile support, reduced the minimum window size, added support for gestures in minimized mode</li>
+          <li>Added background playback, opportunity to hide Vinyl's window without stoping playback</li>
+          <li>Added mono audio mode, opportunity to play the same on both sides of the headphones</li>
+          <li>Added shortcuts for move through the lines of lyrics</li>
+          <li>Added ability to save preferences after Vinyl was closed</li>
+          <li>Fixed a bug when the user could restore the playist incorrectly several times</li>
+          <li>Minor changes in UI</li> 
+        </ul>
+    </description>
+  </release>
   <release version="1.4.1" date="2026-06-10">
     <url type="details">https://codeberg.org/M23Snezhok/Vinyl/releases/tag/v1.4.1</url>
     <description>
