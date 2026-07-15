@@ -63,3 +63,6 @@ mute-sound = Mettre en sourdine
 seek-forward = Avancer dans le morceau actuel
 seek-backward = Reculer dans le morceau actuel
 toggle-shuffle = Basculer le mode aléatoire
+now-playing = En cours de lecture
+mono-audio-mode = Mode audio mono
+background-playback = Lecture en arrière-plan

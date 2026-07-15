@@ -65,3 +65,6 @@ seek-forward = Keri praeguses loos edasi
 seek-backward = Keri praeguses loos tagasi
 toggle-shuffle = Lülita segamine sisse/välja
 unable-open-dir = Kausta avamine pole võimalik
+background-playback = Taasesitus taustal
+now-playing = Hetkel esitamisel
+mono-audio-mode = Monoheli
