@@ -280,7 +280,7 @@ impl Component for AppModel {
                                     #[name(window_sidebar_title)]
                                     #[wrap(Some)]
                                     set_title_widget = &adw::WindowTitle {
-                                        set_title: "Now playing",
+                                        set_title: &fl!(I18N, "now-playing"),
                                         set_subtitle: " "
                                     },
                                 },
