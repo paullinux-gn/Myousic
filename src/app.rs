@@ -161,6 +161,7 @@ pub enum AppMsg {
     ShowWindow,
     RequestCloseWindow,
     SelectionModeToggle,
+    TrackSelectedSelectionMode(u32),
 }
 
 #[derive(Debug)]
@@ -889,6 +890,9 @@ impl Component for AppModel {
             AppMsg::SetDetailScan(active) => self.set_more_detail_tag_scan(active),
             AppMsg::OpenPrimaryMenu => self.menu.emit(MenuMsg::OpenPrimaryMenu),
             AppMsg::SelectionModeToggle => self.playlist.emit(PlaylistMsg::SelectionModeToggle),
+            AppMsg::TrackSelectedSelectionMode(idx) => self
+                .playlist
+                .emit(PlaylistMsg::TrackSelectedSelectionMode(idx)),
             AppMsg::RequestCloseWindow => {
                 if self.access_to_back {
                     root.set_visible(false);

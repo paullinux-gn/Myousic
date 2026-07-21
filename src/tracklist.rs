@@ -36,6 +36,7 @@ pub enum PlaylistMsg {
     SelectionModeToggle,
     SelectionModeOn,
     SelectionModeOff,
+    TrackSelectedSelectionMode(u32),
 }
 
 #[relm4::component(pub)]
@@ -144,25 +145,30 @@ impl Component for PlaylistModel {
     ) {
         self.reset();
         match message {
+            PlaylistMsg::TrackSelectedSelectionMode(idx) => {
+                if let Some(item) = self.tracks.get(idx) {
+                    item.borrow_mut().selected();
+                }
+            }
             PlaylistMsg::SelectionModeToggle => {
                 if self.selection_mode {
                     sender.input(PlaylistMsg::SelectionModeOff);
                 } else {
                     sender.input(PlaylistMsg::SelectionModeOn);
                 }
-            },
+            }
             PlaylistMsg::SelectionModeOn => {
                 self.set_selection_mode(true);
                 for item in self.tracks.iter() {
                     item.borrow_mut().selected_mode();
                 }
-            },
+            }
             PlaylistMsg::SelectionModeOff => {
                 self.set_selection_mode(false);
                 for item in self.tracks.iter() {
                     item.borrow_mut().simple_mode();
                 }
-            },
+            }
             PlaylistMsg::ChangeStackChild(child) => self.set_stack_visible_child(child),
             PlaylistMsg::Clear => {
                 self.tracks.clear();

@@ -17,9 +17,12 @@ pub struct TrackItem {
     info: Arc<TrackInfo>,
     sender: ComponentSender<AppModel>,
     signal_handler: Option<SignalHandlerId>,
+    signal_handler_selection: Option<SignalHandlerId>,
     button_widget: Option<gtk::Button>,
     stack: Option<gtk::Stack>,
     selection_mode: bool,
+    selected: bool,
+    selection_button: Option<gtk::CheckButton>,
 }
 
 impl PartialEq for TrackItem {
@@ -50,8 +53,11 @@ impl TrackItem {
             sender,
             signal_handler: Default::default(),
             button_widget: None,
+            signal_handler_selection: Default::default(),
             stack: None,
             selection_mode: false,
+            selected: false,
+            selection_button: None,
         }
     }
 
@@ -86,6 +92,18 @@ impl TrackItem {
         self.selection_mode = false;
         if let Some(stack) = &self.stack {
             stack.set_visible_child_name("simple_row");
+        }
+    }
+
+    pub fn selected(&mut self) {
+        if let Some(selection_button) = &self.selection_button {
+            if self.selected {
+                self.selected = false;
+                selection_button.set_active(false);
+            } else {
+                self.selected = true;
+                selection_button.set_active(true);
+            }
         }
     }
 }
@@ -213,7 +231,7 @@ impl RelmGridItem for TrackItem {
                 set_name: "selected_row",
             },
         }
-            
+
         }
 
         let widgets = TrackWidgets {
@@ -226,7 +244,7 @@ impl RelmGridItem for TrackItem {
             selected_artist_label,
             selected_duration_label,
             selected_button,
-            check_button
+            check_button,
         };
 
         (root, widgets)
@@ -235,6 +253,7 @@ impl RelmGridItem for TrackItem {
     fn bind(&mut self, widgets: &mut TrackWidgets, root: &mut gtk::Stack) {
         if self.selection_mode {
             root.set_visible_child_name("selected_row");
+            widgets.check_button.set_active(self.selected);
         } else {
             root.set_visible_child_name("simple_row");
         }
@@ -263,6 +282,15 @@ impl RelmGridItem for TrackItem {
         ));
         self.signal_handler = Some(handler_id);
 
+        let signal_handler_selection = widgets.selected_button.connect_clicked(glib::clone!(
+            #[strong(rename_to = sender)]
+            self.sender,
+            move |_btn| {
+                sender.input(AppMsg::TrackSelectedSelectionMode(index as u32));
+            }
+        ));
+        self.signal_handler_selection = Some(signal_handler_selection);
+
         if let Some(uuid) = self.info.cover_uuid() {
             let mut cache = CoverCache::global().lock().unwrap();
             if let Some(texture) = cache.get_texture(uuid) {
@@ -277,10 +305,13 @@ impl RelmGridItem for TrackItem {
         glib::clone!(
             #[weak(rename_to=button)]
             widgets.button,
+            #[weak(rename_to=check_button)]
+            widgets.check_button,
             #[strong]
             root,
             move || {
                 self.button_widget = Some(button);
+                self.selection_button = Some(check_button);
                 self.stack = Some(root)
             }
         )();
@@ -291,6 +322,11 @@ impl RelmGridItem for TrackItem {
             widgets.image.set_icon_name(Some("Vinyl"));
             widgets.image.set_pixel_size(40);
             widgets.button.disconnect(id)
+        }
+
+        if let Some(id_selected) = self.signal_handler_selection.take() {
+            widgets.check_button.set_active(false);
+            widgets.selected_button.disconnect(id_selected);
         }
     }
 }
