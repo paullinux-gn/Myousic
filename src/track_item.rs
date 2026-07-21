@@ -29,7 +29,7 @@ pub struct TrackItem {
 
 impl PartialEq for TrackItem {
     fn eq(&self, other: &Self) -> bool {
-        self.position == other.position
+        self.position.get() == other.position.get()
     }
 }
 
