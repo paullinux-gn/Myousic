@@ -18,7 +18,7 @@ pub struct TrackItem {
     pub position: Rc<Cell<u32>>,
     info: Arc<TrackInfo>,
     sender: ComponentSender<AppModel>,
-    pub signal_handler: Option<SignalHandlerId>,
+    signal_handler: Option<SignalHandlerId>,
     signal_handler_selection: Option<SignalHandlerId>,
     button_widget: Option<gtk::Button>,
     stack: Option<gtk::Stack>,
