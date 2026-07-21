@@ -248,4 +248,8 @@ impl PlayerState {
             r.set_mono(self.player.pipeline(), mono);
         }
     }
+
+    pub fn remove_tracks_by_indices(&mut self, indices: Vec<usize>) {
+        self.playlist.remove_tracks_by_indices(indices);
+    }
 }
