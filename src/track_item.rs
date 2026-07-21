@@ -18,6 +18,8 @@ pub struct TrackItem {
     sender: ComponentSender<AppModel>,
     signal_handler: Option<SignalHandlerId>,
     button_widget: Option<gtk::Button>,
+    stack: Option<gtk::Stack>,
+    selection_mode: bool,
 }
 
 impl PartialEq for TrackItem {
@@ -48,6 +50,8 @@ impl TrackItem {
             sender,
             signal_handler: Default::default(),
             button_widget: None,
+            stack: None,
+            selection_mode: false,
         }
     }
 
@@ -70,6 +74,20 @@ impl TrackItem {
     pub fn info(&self) -> &Arc<TrackInfo> {
         &self.info
     }
+
+    pub fn selected_mode(&mut self) {
+        self.selection_mode = true;
+        if let Some(stack) = &self.stack {
+            stack.set_visible_child_name("selected_row");
+        }
+    }
+
+    pub fn simple_mode(&mut self) {
+        self.selection_mode = false;
+        if let Some(stack) = &self.stack {
+            stack.set_visible_child_name("simple_row");
+        }
+    }
 }
 
 #[derive(Debug)]
@@ -78,18 +96,24 @@ pub struct TrackWidgets {
     title_label: gtk::Label,
     artist_label: gtk::Label,
     duration_label: gtk::Label,
+    selected_title_label: gtk::Label,
+    selected_artist_label: gtk::Label,
+    selected_duration_label: gtk::Label,
+    selected_button: gtk::Button,
+    check_button: gtk::CheckButton,
     image: gtk::Image,
 }
 
 impl RelmGridItem for TrackItem {
-    type Root = gtk::Box;
+    type Root = gtk::Stack;
     type Widgets = TrackWidgets;
 
-    fn setup(item: &gtk::ListItem) -> (gtk::Box, TrackWidgets) {
+    fn setup(item: &gtk::ListItem) -> (gtk::Stack, TrackWidgets) {
         relm4::view! {
             item.set_activatable(false),
             item.set_focusable(false),
-            root = gtk::Box {
+            root = gtk::Stack {
+            add_child = &gtk::Box {
                 #[name(button)]
                 gtk::Button {
                     add_css_class: "flat",
@@ -135,7 +159,61 @@ impl RelmGridItem for TrackItem {
                         }
                     },
                 },
-            }
+            } -> {
+                set_name: "simple_row"
+            },
+            add_child = &gtk::Box {
+                #[name(selected_button)]
+                gtk::Button {
+                    add_css_class: "flat",
+                    gtk::Box {
+                        set_orientation: gtk::Orientation::Horizontal,
+                        #[name(check_button)]
+                        append = &gtk::CheckButton {
+                            set_halign: gtk::Align::Center,
+                            set_valign: gtk::Align::Center,
+                            add_css_class: "selection-mode",
+                            set_size_request: (40, 40),
+                            set_margin_end: 15,
+                        },
+
+                        gtk::Box {
+                            set_orientation: gtk::Orientation::Vertical,
+                            set_margin_top: 5,
+                            set_width_request: 200,
+
+                            #[name(selected_title_label)]
+                            gtk::Label {
+                                add_css_class: "large-title",
+                                set_halign: gtk::Align::Start,
+                                set_ellipsize: gtk::pango::EllipsizeMode::End,
+                            },
+
+                            #[name(selected_artist_label)]
+                            gtk::Label {
+                                add_css_class: "small-title",
+                                set_halign: gtk::Align::Start,
+                                set_ellipsize: gtk::pango::EllipsizeMode::End,
+                            },
+                        },
+                        gtk::Box {
+                            set_hexpand: true,
+                            set_margin_end: 15
+                        },
+                        #[name(selected_duration_label)]
+                        gtk::Label {
+                            add_css_class: "numeric",
+                            set_halign: gtk::Align::End,
+                            set_margin_end: 7,
+                            set_ellipsize: gtk::pango::EllipsizeMode::End,
+                        }
+                    },
+                }
+            } -> {
+                set_name: "selected_row",
+            },
+        }
+            
         }
 
         let widgets = TrackWidgets {
@@ -144,12 +222,22 @@ impl RelmGridItem for TrackItem {
             artist_label,
             duration_label,
             image,
+            selected_title_label,
+            selected_artist_label,
+            selected_duration_label,
+            selected_button,
+            check_button
         };
 
         (root, widgets)
     }
 
-    fn bind(&mut self, widgets: &mut TrackWidgets, _root: &mut gtk::Box) {
+    fn bind(&mut self, widgets: &mut TrackWidgets, root: &mut gtk::Stack) {
+        if self.selection_mode {
+            root.set_visible_child_name("selected_row");
+        } else {
+            root.set_visible_child_name("simple_row");
+        }
         widgets.title_label.set_label(self.info.title());
         widgets.artist_label.set_label(self.info.artist());
         let duration = format!(
@@ -158,6 +246,9 @@ impl RelmGridItem for TrackItem {
             &self.info.duration() % 60
         );
         widgets.duration_label.set_label(&duration);
+        widgets.selected_title_label.set_label(self.info.title());
+        widgets.selected_artist_label.set_label(self.info.artist());
+        widgets.selected_duration_label.set_label(&duration);
         widgets.image.set_has_tooltip(true);
         widgets.image.set_tooltip_text(Some(self.info.album()));
 
@@ -186,8 +277,11 @@ impl RelmGridItem for TrackItem {
         glib::clone!(
             #[weak(rename_to=button)]
             widgets.button,
+            #[strong]
+            root,
             move || {
                 self.button_widget = Some(button);
+                self.stack = Some(root)
             }
         )();
     }

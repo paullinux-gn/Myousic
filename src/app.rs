@@ -160,6 +160,7 @@ pub enum AppMsg {
     BackgroundDenied,
     ShowWindow,
     RequestCloseWindow,
+    SelectionModeToggle,
 }
 
 #[derive(Debug)]
@@ -677,6 +678,14 @@ impl Component for AppModel {
                                             set_margin_start: 3,
                                             set_margin_end: 3,
                                             set_align: gtk::Align::Center,
+                                            set_icon_name: "selection-mode-symbolic",
+                                            add_css_class: "flat",
+                                            connect_clicked => AppMsg::SelectionModeToggle,
+                                        },
+                                        append = &gtk::ToggleButton {
+                                            set_margin_start: 3,
+                                            set_margin_end: 3,
+                                            set_align: gtk::Align::Center,
                                             set_icon_name: "playlist-shuffle-symbolic",
                                             add_css_class: "flat",
                                             #[watch]
@@ -879,6 +888,7 @@ impl Component for AppModel {
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
             AppMsg::SetDetailScan(active) => self.set_more_detail_tag_scan(active),
             AppMsg::OpenPrimaryMenu => self.menu.emit(MenuMsg::OpenPrimaryMenu),
+            AppMsg::SelectionModeToggle => self.playlist.emit(PlaylistMsg::SelectionModeToggle),
             AppMsg::RequestCloseWindow => {
                 if self.access_to_back {
                     root.set_visible(false);

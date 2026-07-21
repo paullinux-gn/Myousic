@@ -21,6 +21,7 @@ pub struct PlaylistModel {
     visible_search: bool,
     miniplayer_visible: bool,
     play_pause_icon: &'static str,
+    selection_mode: bool,
 }
 
 #[derive(Debug)]
@@ -32,6 +33,9 @@ pub enum PlaylistMsg {
     ScrollTracklist(u32),
     SearchChanged(String),
     ToggleSearch,
+    SelectionModeToggle,
+    SelectionModeOn,
+    SelectionModeOff,
 }
 
 #[relm4::component(pub)]
@@ -123,6 +127,7 @@ impl Component for PlaylistModel {
             visible_search: false,
             miniplayer_visible: false,
             play_pause_icon: "",
+            selection_mode: false,
         };
         let tracks_view = &model.tracks.view;
         let widgets = view_output!();
@@ -139,6 +144,25 @@ impl Component for PlaylistModel {
     ) {
         self.reset();
         match message {
+            PlaylistMsg::SelectionModeToggle => {
+                if self.selection_mode {
+                    sender.input(PlaylistMsg::SelectionModeOff);
+                } else {
+                    sender.input(PlaylistMsg::SelectionModeOn);
+                }
+            },
+            PlaylistMsg::SelectionModeOn => {
+                self.set_selection_mode(true);
+                for item in self.tracks.iter() {
+                    item.borrow_mut().selected_mode();
+                }
+            },
+            PlaylistMsg::SelectionModeOff => {
+                self.set_selection_mode(false);
+                for item in self.tracks.iter() {
+                    item.borrow_mut().simple_mode();
+                }
+            },
             PlaylistMsg::ChangeStackChild(child) => self.set_stack_visible_child(child),
             PlaylistMsg::Clear => {
                 self.tracks.clear();
