@@ -18,6 +18,7 @@ pub struct TrackItem {
     pub position: Rc<Cell<u32>>,
     info: Arc<TrackInfo>,
     sender: ComponentSender<AppModel>,
+    gesture_widget: Option<gtk::GestureClick>,
     signal_handler: Option<SignalHandlerId>,
     signal_handler_selection: Option<SignalHandlerId>,
     button_widget: Option<gtk::Button>,
@@ -50,6 +51,7 @@ impl Ord for TrackItem {
 impl TrackItem {
     pub fn new(sender: ComponentSender<AppModel>, info: Arc<TrackInfo>, position: u32) -> Self {
         TrackItem {
+            gesture_widget: None,
             position: Rc::new(Cell::new(position)),
             info,
             sender,
@@ -277,15 +279,27 @@ impl RelmGridItem for TrackItem {
         widgets.image.set_has_tooltip(true);
         widgets.image.set_tooltip_text(Some(self.info.album()));
 
-        let handler_id = widgets.button.connect_clicked(glib::clone!(
+        let gesture = gtk::GestureClick::new();
+        gesture.set_button(gtk::gdk::BUTTON_PRIMARY);
+        let handler_id = gesture.connect_pressed(glib::clone!(
             #[strong(rename_to = sender)]
             self.sender,
             #[strong(rename_to = position)]
             self.position,
-            move |_btn| {
-                sender.input(AppMsg::TrackSelected(position.get() as usize));
+            move |gesture, _, _, _| {
+                if let Some(event) = gesture.current_event() {
+                    let modifiers = event.modifier_state();
+                    
+                    if modifiers.contains(gtk::gdk::ModifierType::CONTROL_MASK) {
+                        sender.input(AppMsg::SelectionModeToggleWithTrack(position.get()));
+                    } else {
+                        sender.input(AppMsg::TrackSelected(position.get() as usize));
+                    }
+                }
             }
         ));
+        widgets.button.add_controller(gesture.clone());
+        self.gesture_widget = Some(gesture);
         self.signal_handler = Some(handler_id);
 
         
@@ -327,10 +341,10 @@ impl RelmGridItem for TrackItem {
     }
 
     fn unbind(&mut self, widgets: &mut Self::Widgets, _root: &mut Self::Root) {
-        if let Some(id) = self.signal_handler.take() {
+        if let (Some(id), Some(gesture)) = (self.signal_handler.take(), self.gesture_widget.take()) {
             widgets.image.set_icon_name(Some("Vinyl"));
             widgets.image.set_pixel_size(40);
-            widgets.button.disconnect(id)
+            gesture.disconnect(id);
         }
 
         if let Some(id_selected) = self.signal_handler_selection.take() {

@@ -166,6 +166,7 @@ pub enum AppMsg {
     AddToVecForRemove(u32),
     RemoveFromVecForRemove(u32),
     RemoveTracks,
+    SelectionModeToggleWithTrack(u32)
 }
 
 #[derive(Debug)]
@@ -903,6 +904,10 @@ impl Component for AppModel {
             AppMsg::SetDetailScan(active) => self.set_more_detail_tag_scan(active),
             AppMsg::OpenPrimaryMenu => self.menu.emit(MenuMsg::OpenPrimaryMenu),
             AppMsg::SelectionModeToggle => self.playlist.emit(PlaylistMsg::SelectionModeToggle),
+            AppMsg::SelectionModeToggleWithTrack(idx) => {
+                self.playlist.emit(PlaylistMsg::SelectionModeOn);
+                sender.input(AppMsg::TrackSelectedSelectionMode(idx));
+            }
             AppMsg::TrackSelectedSelectionMode(idx) => {
                 self.playlist
                     .emit(PlaylistMsg::TrackSelectedSelectionMode(idx));
