@@ -285,7 +285,7 @@ impl Component for AppModel {
                                     },
                                 },
                                 #[name(view_switcher)]
-                                add_bottom_bar = &adw::WrapBox {
+                                add_bottom_bar = &gtk::Box {
                                     set_halign: gtk::Align::Center,
                                     set_margin_bottom: 5,
                                     adw::ViewSwitcher {
