@@ -9,14 +9,16 @@ use crate::{AppModel, backend::cover_cache::CoverCache};
 use gtk::glib::SignalHandlerId;
 use gtk::prelude::*;
 use relm4::{gtk::glib, prelude::*, typed_view::grid::RelmGridItem};
+use std::cell::Cell;
+use std::rc::Rc;
 use std::sync::Arc;
 
 #[derive(Debug)]
 pub struct TrackItem {
-    position: u32,
+    pub position: Rc<Cell<u32>>,
     info: Arc<TrackInfo>,
     sender: ComponentSender<AppModel>,
-    signal_handler: Option<SignalHandlerId>,
+    pub signal_handler: Option<SignalHandlerId>,
     signal_handler_selection: Option<SignalHandlerId>,
     button_widget: Option<gtk::Button>,
     stack: Option<gtk::Stack>,
@@ -41,14 +43,14 @@ impl PartialOrd for TrackItem {
 
 impl Ord for TrackItem {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
-        self.position.cmp(&other.position)
+        self.position.get().cmp(&other.position.get())
     }
 }
 
 impl TrackItem {
     pub fn new(sender: ComponentSender<AppModel>, info: Arc<TrackInfo>, position: u32) -> Self {
         TrackItem {
-            position,
+            position: Rc::new(Cell::new(position)),
             info,
             sender,
             signal_handler: Default::default(),
@@ -62,7 +64,7 @@ impl TrackItem {
     }
 
     pub fn position(&self) -> u32 {
-        self.position
+        self.position.get()
     }
 
     pub fn accent(&self) {
@@ -100,9 +102,12 @@ impl TrackItem {
             if self.selected {
                 self.selected = false;
                 selection_button.set_active(false);
+                self.sender
+                    .input(AppMsg::RemoveFromVecForRemove(self.position.get()))
             } else {
                 self.selected = true;
                 selection_button.set_active(true);
+                self.sender.input(AppMsg::AddToVecForRemove(self.position.get()))
             }
         }
     }
@@ -271,22 +276,25 @@ impl RelmGridItem for TrackItem {
         widgets.image.set_has_tooltip(true);
         widgets.image.set_tooltip_text(Some(self.info.album()));
 
-        let index = self.position as usize;
         let handler_id = widgets.button.connect_clicked(glib::clone!(
             #[strong(rename_to = sender)]
             self.sender,
+            #[strong(rename_to = position)]
+            self.position,
             move |_btn| {
-                // Use the cloned sender to send a message
-                sender.input(AppMsg::TrackSelected(index))
+                sender.input(AppMsg::TrackSelected(position.get() as usize));
             }
         ));
         self.signal_handler = Some(handler_id);
 
+        
         let signal_handler_selection = widgets.selected_button.connect_clicked(glib::clone!(
             #[strong(rename_to = sender)]
             self.sender,
+            #[strong(rename_to = position)]
+            self.position,
             move |_btn| {
-                sender.input(AppMsg::TrackSelectedSelectionMode(index as u32));
+                sender.input(AppMsg::TrackSelectedSelectionMode(position.get() as u32));
             }
         ));
         self.signal_handler_selection = Some(signal_handler_selection);

@@ -37,6 +37,7 @@ pub enum PlaylistMsg {
     SelectionModeOn,
     SelectionModeOff,
     TrackSelectedSelectionMode(u32),
+    RemoveTracks(Vec<usize>),
 }
 
 #[relm4::component(pub)]
@@ -167,6 +168,16 @@ impl Component for PlaylistModel {
                 self.set_selection_mode(false);
                 for item in self.tracks.iter() {
                     item.borrow_mut().simple_mode();
+                }
+            }
+            PlaylistMsg::RemoveTracks(mut vec) => {
+                vec.sort_unstable_by(|a, b| b.cmp(a));
+                for index in vec {
+                    self.tracks.remove(index as u32);
+                }
+                for (i, item) in self.tracks.iter().enumerate() {
+                    item.borrow_mut().position.replace(i as u32);
+                    
                 }
             }
             PlaylistMsg::ChangeStackChild(child) => self.set_stack_visible_child(child),

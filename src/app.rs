@@ -84,6 +84,7 @@ pub struct AppModel {
     is_scroll_lyrics: bool,
     more_detail_tag_scan: bool,
     settings: Settings,
+    vec_for_remove: Vec<usize>,
 }
 
 #[derive(Debug, PartialEq, Clone, Copy)]
@@ -162,6 +163,9 @@ pub enum AppMsg {
     RequestCloseWindow,
     SelectionModeToggle,
     TrackSelectedSelectionMode(u32),
+    AddToVecForRemove(u32),
+    RemoveFromVecForRemove(u32),
+    RemoveTracks,
 }
 
 #[derive(Debug)]
@@ -683,6 +687,14 @@ impl Component for AppModel {
                                             add_css_class: "flat",
                                             connect_clicked => AppMsg::SelectionModeToggle,
                                         },
+                                        append = &gtk::Button {
+                                            set_margin_start: 3,
+                                            set_margin_end: 3,
+                                            set_align: gtk::Align::Center,
+                                            set_icon_name: "user-trash-symbolic",
+                                            add_css_class: "flat",
+                                            connect_clicked => AppMsg::RemoveTracks,
+                                        },
                                         append = &gtk::ToggleButton {
                                             set_margin_start: 3,
                                             set_margin_end: 3,
@@ -819,6 +831,7 @@ impl Component for AppModel {
             is_scroll_lyrics: false,
             more_detail_tag_scan: settings.separate_scan_covers,
             settings,
+            vec_for_remove: vec![],
         };
         let lyrics_view = &model.lyrics.view;
         let toast_overlay = model.toaster.overlay_widget();
@@ -890,9 +903,27 @@ impl Component for AppModel {
             AppMsg::SetDetailScan(active) => self.set_more_detail_tag_scan(active),
             AppMsg::OpenPrimaryMenu => self.menu.emit(MenuMsg::OpenPrimaryMenu),
             AppMsg::SelectionModeToggle => self.playlist.emit(PlaylistMsg::SelectionModeToggle),
-            AppMsg::TrackSelectedSelectionMode(idx) => self
-                .playlist
-                .emit(PlaylistMsg::TrackSelectedSelectionMode(idx)),
+            AppMsg::TrackSelectedSelectionMode(idx) => {
+                self.playlist
+                    .emit(PlaylistMsg::TrackSelectedSelectionMode(idx));
+            }
+            AppMsg::AddToVecForRemove(idx) => {
+                self.vec_for_remove.push(idx as usize);
+            }
+            AppMsg::RemoveFromVecForRemove(idx) => {
+                if let Some(pos) = self.vec_for_remove.iter().position(|&x| x == idx as usize) {
+                    self.vec_for_remove.remove(pos);
+                }
+            }
+            AppMsg::RemoveTracks => {
+                if !self.vec_for_remove.is_empty() {
+                    self.player_state
+                        .remove_tracks_by_indices(self.vec_for_remove.clone());
+                    self.playlist
+                        .emit(PlaylistMsg::RemoveTracks(self.vec_for_remove.clone()));
+                    self.vec_for_remove.clear();
+                }
+            }
             AppMsg::RequestCloseWindow => {
                 if self.access_to_back {
                     root.set_visible(false);
