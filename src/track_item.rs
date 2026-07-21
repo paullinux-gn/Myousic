@@ -136,6 +136,7 @@ impl RelmGridItem for TrackItem {
             item.set_activatable(false),
             item.set_focusable(false),
             root = gtk::Stack {
+            set_transition_type: gtk::StackTransitionType::Crossfade,
             add_child = &gtk::Box {
                 #[name(button)]
                 gtk::Button {
