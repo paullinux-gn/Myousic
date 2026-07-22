@@ -102,19 +102,29 @@ impl TrackItem {
         }
     }
 
-    pub fn selected(&mut self) {
+    pub fn select(&mut self) {
+        self.selected = true;
         if let Some(selection_button) = &self.selection_button {
-            if self.selected {
-                self.selected = false;
-                selection_button.set_active(false);
-                self.sender
-                    .input(AppMsg::RemoveFromVecForRemove(self.position.get()))
-            } else {
-                self.selected = true;
-                selection_button.set_active(true);
-                self.sender
-                    .input(AppMsg::AddToVecForRemove(self.position.get()))
-            }
+            selection_button.set_active(true);
+        }
+        self.sender
+            .input(AppMsg::AddToVecForRemove(self.position.get()))
+    }
+
+    pub fn deselect(&mut self) {
+        self.selected = false;
+        if let Some(selection_button) = &self.selection_button {
+            selection_button.set_active(false);
+        }
+        self.sender
+            .input(AppMsg::RemoveFromVecForRemove(self.position.get()))
+    }
+
+    pub fn selected(&mut self) {
+        if self.selected {
+            self.deselect();
+        } else {
+            self.select();
         }
     }
 }

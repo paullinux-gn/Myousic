@@ -22,6 +22,7 @@ pub struct PlaylistModel {
     miniplayer_visible: bool,
     play_pause_icon: &'static str,
     pub selection_mode: bool,
+    all_tracks_selected: bool,
 }
 
 #[derive(Debug)]
@@ -39,6 +40,8 @@ pub enum PlaylistMsg {
     TrackSelectedSelectionMode(u32),
     RemoveTracks(Vec<usize>),
     SelectRangeTracks(u32, u32),
+    ToggleSelectAllTracks,
+    SetAllTracksSelect(bool),
 }
 
 #[relm4::component(pub)]
@@ -131,6 +134,7 @@ impl Component for PlaylistModel {
             miniplayer_visible: false,
             play_pause_icon: "",
             selection_mode: false,
+            all_tracks_selected: false,
         };
         let tracks_view = &model.tracks.view;
         let widgets = view_output!();
@@ -163,6 +167,17 @@ impl Component for PlaylistModel {
             PlaylistMsg::TrackSelectedSelectionMode(idx) => {
                 if let Some(item) = self.tracks.get(idx) {
                     item.borrow_mut().selected();
+                }
+            }
+            PlaylistMsg::SetAllTracksSelect(visible) => self.set_all_tracks_selected(visible),
+            PlaylistMsg::ToggleSelectAllTracks => {
+                sender.input(PlaylistMsg::SetAllTracksSelect(!self.all_tracks_selected));
+                for item in self.tracks.iter() {
+                    if self.all_tracks_selected {
+                        item.borrow_mut().deselect();
+                    } else {
+                        item.borrow_mut().select();
+                    }
                 }
             }
             PlaylistMsg::SelectionModeToggle => {

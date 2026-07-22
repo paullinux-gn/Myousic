@@ -170,6 +170,7 @@ pub enum AppMsg {
     SelectRangeTracks(u32),
     SetActionBarVisible(bool),
     ChangeBottomBar(bool),
+    ToggleSelectAllTracks,
 }
 
 #[derive(Debug)]
@@ -719,6 +720,7 @@ impl Component for AppModel {
                                     pack_start = &gtk::Button {
                                         set_icon_name: "edit-select-all-symbolic",
                                         set_tooltip_text: Some("Select All Songs"),
+                                        connect_clicked => AppMsg::ToggleSelectAllTracks,
                                     },
                                     pack_end = &gtk::Button {
                                         set_icon_name: "user-trash-symbolic",
@@ -895,6 +897,7 @@ impl Component for AppModel {
             AppMsg::OpenPrimaryMenu => self.menu.emit(MenuMsg::OpenPrimaryMenu),
             AppMsg::SelectionModeToggle => self.playlist.emit(PlaylistMsg::SelectionModeToggle),
             AppMsg::SetActionBarVisible(visible) => self.set_action_bar_revealed(visible),
+            AppMsg::ToggleSelectAllTracks => self.playlist.emit(PlaylistMsg::ToggleSelectAllTracks),
             AppMsg::SelectRangeTracks(end_pos) => {
                 if let Some(&start_pos) = self.vec_for_remove.last() {
                     for pos in self.vec_for_remove.iter() {
