@@ -693,29 +693,6 @@ impl Component for AppModel {
                                             add_css_class: "flat",
                                             connect_clicked => AppMsg::SelectionModeToggle,
                                         },
-                                        append = &gtk::ToggleButton {
-                                            set_margin_start: 3,
-                                            set_margin_end: 3,
-                                            set_align: gtk::Align::Center,
-                                            set_icon_name: "playlist-shuffle-symbolic",
-                                            add_css_class: "flat",
-                                            #[watch]
-                                            set_visible: !model.visible_sidebar,
-                                            #[watch]
-                                            set_active: model.is_shuffle,
-                                            connect_clicked => AppMsg::ShufflePlaylist,
-                                        },
-                                        append = &gtk::ToggleButton {
-                                            set_margin_end: 16,
-                                            set_align: gtk::Align::Center,
-                                            #[watch]
-                                            set_active: !matches!(&model.repeat_stage, RepeatStage::NotRepeat),
-                                            #[watch]
-                                            set_visible: !model.visible_sidebar,
-                                            #[watch]
-                                            set_icon_name: &model.repeat_icon,
-                                            connect_clicked => AppMsg::RepeatTrack,
-                                        },
                                     },
                                     pack_end = &gtk::Button {
                                         set_icon_name: "search-symbolic",
