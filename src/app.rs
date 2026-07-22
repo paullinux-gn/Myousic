@@ -721,7 +721,8 @@ impl Component for AppModel {
                                     #[name(select_all_button)]
                                     pack_start = &gtk::Button {
                                         set_icon_name: "edit-select-all-symbolic",
-                                        set_tooltip_text: Some("Select All Songs"),
+                                        set_has_tooltip: true,
+                                        set_tooltip_text: Some("Select All Tracks"),
                                         connect_clicked => AppMsg::ToggleSelectAllTracks,
                                     },
                                     pack_end = &gtk::Button {
@@ -922,6 +923,11 @@ impl Component for AppModel {
                     .emit(PlaylistMsg::TrackSelectedSelectionMode(idx));
             }
             AppMsg::ChangeSelectAllTracksIcon(icon) => {
+                if &icon == "edit-select-none-symbolic" {
+                    widgets.select_all_button.set_tooltip_text(Some("Unselect All Tracks"));
+                } else {
+                    widgets.select_all_button.set_tooltip_text(Some("Select All Tracks"));
+                }
                 widgets.select_all_button.set_icon_name(icon.as_ref())
             }
             AppMsg::AddToVecForRemove(idx) => {
