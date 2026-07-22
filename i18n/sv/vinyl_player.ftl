@@ -65,3 +65,6 @@ do-not-repeat = Upprepa inte
 repeat-current-song = Upprepa det aktuella spåret
 playback = Uppspelning
 toggle-shuffle = Växla mellan slumpvis uppspelning
+mono-audio-mode = Monoljudläge
+background-playback = Bakgrundsuppspelning
+now-playing = Spelas nu
