@@ -287,6 +287,7 @@ impl Component for AppModel {
                             set_orientation: gtk::Orientation::Vertical,
                             adw::ToolbarView {
                                 add_top_bar = &adw::HeaderBar {
+                                    pack_start = model.menu.widget(),
                                     #[name(window_sidebar_title)]
                                     #[wrap(Some)]
                                     set_title_widget = &adw::WindowTitle {
@@ -682,7 +683,6 @@ impl Component for AppModel {
                                     set_show_title: false,
                                     add_css_class: "menu",
                                         pack_start = &gtk::Box {
-                                        append = model.menu.widget(),
                                         append = &gtk::ToggleButton {
                                             set_margin_start: 3,
                                             set_margin_end: 3,
