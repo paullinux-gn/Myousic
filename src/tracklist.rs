@@ -173,12 +173,14 @@ impl Component for PlaylistModel {
                 }
             }
             PlaylistMsg::SelectionModeOn => {
+                sender.output(AppMsg::ChangeBottomBar(false)).ok();
                 self.set_selection_mode(true);
                 for item in self.tracks.iter() {
                     item.borrow_mut().selected_mode();
                 }
             }
             PlaylistMsg::SelectionModeOff => {
+                sender.output(AppMsg::ChangeBottomBar(true)).ok();
                 self.set_selection_mode(false);
                 for item in self.tracks.iter() {
                     item.borrow_mut().simple_mode();

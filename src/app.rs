@@ -84,6 +84,7 @@ pub struct AppModel {
     more_detail_tag_scan: bool,
     settings: Settings,
     vec_for_remove: Vec<usize>,
+    action_bar_revealed: bool,
 }
 
 #[derive(Debug, PartialEq, Clone, Copy)]
@@ -167,6 +168,8 @@ pub enum AppMsg {
     RemoveTracks,
     SelectionModeToggleWithTrack(u32),
     SelectRangeTracks(u32),
+    SetActionBarVisible(bool),
+    ChangeBottomBar(bool),
 }
 
 #[derive(Debug)]
@@ -690,14 +693,6 @@ impl Component for AppModel {
                                             add_css_class: "flat",
                                             connect_clicked => AppMsg::SelectionModeToggle,
                                         },
-                                        append = &gtk::Button {
-                                            set_margin_start: 3,
-                                            set_margin_end: 3,
-                                            set_align: gtk::Align::Center,
-                                            set_icon_name: "user-trash-symbolic",
-                                            add_css_class: "flat",
-                                            connect_clicked => AppMsg::RemoveTracks,
-                                        },
                                         append = &gtk::ToggleButton {
                                             set_margin_start: 3,
                                             set_margin_end: 3,
@@ -738,6 +733,21 @@ impl Component for AppModel {
                                         set_visible: false,
                                         add_css_class: "osd",
                                     },
+                                },
+                                #[name(bottom_action_bar)]
+                                add_bottom_bar = &gtk::ActionBar {
+                                    #[watch]
+                                    set_revealed: model.action_bar_revealed,
+                                    add_css_class: "flat",
+                                    pack_start = &gtk::Button {
+                                        set_icon_name: "edit-select-all-symbolic",
+                                        set_tooltip_text: Some("Select All Songs"),
+                                    },
+                                    pack_end = &gtk::Button {
+                                        set_icon_name: "user-trash-symbolic",
+                                        add_css_class: "flat",
+                                        connect_clicked => AppMsg::RemoveTracks,
+                                    }
                                 },
                             },
                         },
@@ -835,6 +845,7 @@ impl Component for AppModel {
             more_detail_tag_scan: settings.separate_scan_covers,
             settings,
             vec_for_remove: vec![],
+            action_bar_revealed: false,
         };
         let lyrics_view = &model.lyrics.view;
         let toast_overlay = model.toaster.overlay_widget();
@@ -906,6 +917,7 @@ impl Component for AppModel {
             AppMsg::SetDetailScan(active) => self.set_more_detail_tag_scan(active),
             AppMsg::OpenPrimaryMenu => self.menu.emit(MenuMsg::OpenPrimaryMenu),
             AppMsg::SelectionModeToggle => self.playlist.emit(PlaylistMsg::SelectionModeToggle),
+            AppMsg::SetActionBarVisible(visible) => self.set_action_bar_revealed(visible),
             AppMsg::SelectRangeTracks(end_pos) => {
                 if let Some(&start_pos) = self.vec_for_remove.last() {
                     for pos in self.vec_for_remove.iter() {
@@ -1091,10 +1103,19 @@ impl Component for AppModel {
                 self.set_visible_sidebar(!self.visible_sidebar);
                 self.bottom_bar.emit(BottomBarMsg::ToggleMiniPlayer);
             }
+            AppMsg::ChangeBottomBar(visible) => {
+                if !self.visible_sidebar {
+                    self.bottom_bar
+                        .emit(BottomBarMsg::SetMiniPlayerVisibile(visible))
+                }
+                sender.input(AppMsg::SetActionBarVisible(!visible));
+            }
             AppMsg::SetSidebarVisible(visible) => {
                 self.set_visible_sidebar(visible);
-                self.bottom_bar
-                    .emit(BottomBarMsg::SetMiniPlayerVisibile(!visible));
+                if !self.action_bar_revealed {
+                    self.bottom_bar
+                        .emit(BottomBarMsg::SetMiniPlayerVisibile(!visible));
+                }
             }
             AppMsg::ClearPlaylist => {
                 widgets.main_stack.set_visible_child_name("initial_view");
