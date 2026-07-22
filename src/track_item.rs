@@ -18,7 +18,6 @@ pub struct TrackItem {
     pub position: Rc<Cell<u32>>,
     info: Arc<TrackInfo>,
     sender: ComponentSender<AppModel>,
-    gesture_widget: Option<gtk::GestureClick>,
     signal_handler: Option<SignalHandlerId>,
     signal_handler_selection: Option<SignalHandlerId>,
     button_widget: Option<gtk::Button>,
@@ -51,7 +50,6 @@ impl Ord for TrackItem {
 impl TrackItem {
     pub fn new(sender: ComponentSender<AppModel>, info: Arc<TrackInfo>, position: u32) -> Self {
         TrackItem {
-            gesture_widget: None,
             position: Rc::new(Cell::new(position)),
             info,
             sender,
@@ -127,6 +125,8 @@ pub struct TrackWidgets {
     selected_button: gtk::Button,
     check_button: gtk::CheckButton,
     image: gtk::Image,
+    gesture_click_simple: gtk::GestureClick,
+    gesture_click_selected: gtk::GestureClick,
 }
 
 impl RelmGridItem for TrackItem {
@@ -253,6 +253,8 @@ impl RelmGridItem for TrackItem {
             selected_duration_label,
             selected_button,
             check_button,
+            gesture_click_selected: gtk::GestureClick::new(),
+            gesture_click_simple: gtk::GestureClick::new()
         };
 
         (root, widgets)
@@ -279,9 +281,8 @@ impl RelmGridItem for TrackItem {
         widgets.image.set_has_tooltip(true);
         widgets.image.set_tooltip_text(Some(self.info.album()));
 
-        let gesture = gtk::GestureClick::new();
-        gesture.set_button(gtk::gdk::BUTTON_PRIMARY);
-        let handler_id = gesture.connect_pressed(glib::clone!(
+        widgets.gesture_click_simple.set_button(gtk::gdk::BUTTON_PRIMARY);
+        let handler_id = widgets.gesture_click_simple.connect_pressed(glib::clone!(
             #[strong(rename_to = sender)]
             self.sender,
             #[strong(rename_to = position)]
@@ -298,8 +299,7 @@ impl RelmGridItem for TrackItem {
                 }
             }
         ));
-        widgets.button.add_controller(gesture.clone());
-        self.gesture_widget = Some(gesture);
+        widgets.button.add_controller(widgets.gesture_click_simple.clone());
         self.signal_handler = Some(handler_id);
 
         
@@ -341,10 +341,10 @@ impl RelmGridItem for TrackItem {
     }
 
     fn unbind(&mut self, widgets: &mut Self::Widgets, _root: &mut Self::Root) {
-        if let (Some(id), Some(gesture)) = (self.signal_handler.take(), self.gesture_widget.take()) {
+        if let Some(id) = self.signal_handler.take() {
             widgets.image.set_icon_name(Some("Vinyl"));
             widgets.image.set_pixel_size(40);
-            gesture.disconnect(id);
+            widgets.gesture_click_simple.disconnect(id);
         }
 
         if let Some(id_selected) = self.signal_handler_selection.take() {
