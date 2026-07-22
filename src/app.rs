@@ -921,10 +921,16 @@ impl Component for AppModel {
             }
             AppMsg::AddToVecForRemove(idx) => {
                 self.vec_for_remove.push(idx as usize);
+                self.playlist.emit(PlaylistMsg::SetAllTracksSelect(
+                    self.vec_for_remove.len() == self.player_state.len(),
+                ));
             }
             AppMsg::RemoveFromVecForRemove(idx) => {
                 if let Some(pos) = self.vec_for_remove.iter().position(|&x| x == idx as usize) {
                     self.vec_for_remove.remove(pos);
+                    self.playlist.emit(PlaylistMsg::SetAllTracksSelect(
+                        self.vec_for_remove.len() != 0,
+                    ));
                 }
             }
             AppMsg::RemoveTracks => {
