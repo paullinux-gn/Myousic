@@ -58,7 +58,6 @@ pub struct AppModel {
     lyrics: TypedListView<LyricsItem, gtk::NoSelection>,
     #[tracker::no_eq]
     toaster: Toaster,
-    #[tracker::no_eq]
     vec_for_restore: Vec<PathBuf>,
     #[tracker::no_eq]
     player_state: PlayerState,
@@ -910,10 +909,12 @@ impl Component for AppModel {
             AppMsg::SelectRangeTracks(end_pos) => {
                 if let Some(&start_pos) = self.vec_for_remove.last() {
                     for pos in self.vec_for_remove.iter() {
-                        self.playlist.emit(PlaylistMsg::TrackSelectedSelectionMode(*pos as u32))
+                        self.playlist
+                            .emit(PlaylistMsg::TrackSelectedSelectionMode(*pos as u32))
                     }
                     self.vec_for_remove.clear();
-                    self.playlist.emit(PlaylistMsg::TrackSelectedSelectionMode(start_pos as u32));
+                    self.playlist
+                        .emit(PlaylistMsg::TrackSelectedSelectionMode(start_pos as u32));
                     self.playlist
                         .emit(PlaylistMsg::SelectRangeTracks(start_pos as u32, end_pos))
                 }
@@ -940,6 +941,25 @@ impl Component for AppModel {
                         .remove_tracks_by_indices(self.vec_for_remove.clone());
                     self.playlist
                         .emit(PlaylistMsg::RemoveTracks(self.vec_for_remove.clone()));
+                    self.vec_for_remove.sort_unstable_by(|a, b| b.cmp(a));
+                    for idx in self.vec_for_remove.clone() {
+                        self.vec_for_restore.remove(idx);
+                    }
+                    if self.player_state.len() == 0 {
+                        self.player_state.stop();
+                        widgets.main_stack.set_visible_child_name("initial_view");
+                        sender.input(AppMsg::Clear);
+                    } else {
+                        for idx in self.vec_for_remove.iter() {
+                            if *idx == self.player_state.current_track() {
+                                self.player_state.set_current_track(0);
+                                sender.input(AppMsg::UpdateUiSimpleTrack);
+                                sender.input(AppMsg::UpdatePosition(0));
+                                self.player_state.play_track();
+                            }
+                        }
+                    }
+
                     self.vec_for_remove.clear();
                 }
             }
@@ -1108,6 +1128,8 @@ impl Component for AppModel {
                         self.position,
                     );
                     self.vec_for_restore.clear();
+                } else {
+                    write_txt(&self.vec_for_restore, 0, 0.0)
                 }
             }
             AppMsg::Play => {
@@ -1633,6 +1655,8 @@ impl Component for AppModel {
                 self.player_state.current_track(),
                 self.position,
             )
+        } else {
+            write_txt(&self.vec_for_restore, 0, 0.0)
         }
         self.settings.separate_scan_covers = self.more_detail_tag_scan;
         self.settings.replay_gain = self.current_rp_mode;
