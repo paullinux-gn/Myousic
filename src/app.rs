@@ -728,6 +728,8 @@ impl Component for AppModel {
                                     pack_end = &gtk::Button {
                                         set_icon_name: "user-trash-symbolic",
                                         add_css_class: "flat",
+                                        set_has_tooltip: true,
+                                        set_tooltip_text: Some("Remove Selected Tracks"),
                                         connect_clicked => AppMsg::RemoveTracks,
                                     }
                                 },
