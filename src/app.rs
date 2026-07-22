@@ -171,6 +171,7 @@ pub enum AppMsg {
     SetActionBarVisible(bool),
     ChangeBottomBar(bool),
     ToggleSelectAllTracks,
+    ChangeSelectAllTracksIcon(String),
 }
 
 #[derive(Debug)]
@@ -717,6 +718,7 @@ impl Component for AppModel {
                                     #[watch]
                                     set_revealed: model.action_bar_revealed,
                                     add_css_class: "flat",
+                                    #[name(select_all_button)]
                                     pack_start = &gtk::Button {
                                         set_icon_name: "edit-select-all-symbolic",
                                         set_tooltip_text: Some("Select All Songs"),
@@ -919,18 +921,27 @@ impl Component for AppModel {
                 self.playlist
                     .emit(PlaylistMsg::TrackSelectedSelectionMode(idx));
             }
+            AppMsg::ChangeSelectAllTracksIcon(icon) => {
+                widgets.select_all_button.set_icon_name(icon.as_ref())
+            }
             AppMsg::AddToVecForRemove(idx) => {
                 self.vec_for_remove.push(idx as usize);
-                self.playlist.emit(PlaylistMsg::SetAllTracksSelect(
-                    self.vec_for_remove.len() == self.player_state.len(),
-                ));
+                if self.vec_for_remove.len() == self.player_state.len() {
+                    self.playlist.emit(PlaylistMsg::SetAllTracksSelect(true));
+                    sender.input(AppMsg::ChangeSelectAllTracksIcon(
+                        "edit-select-none-symbolic".to_string(),
+                    ))
+                }
             }
             AppMsg::RemoveFromVecForRemove(idx) => {
                 if let Some(pos) = self.vec_for_remove.iter().position(|&x| x == idx as usize) {
                     self.vec_for_remove.remove(pos);
-                    self.playlist.emit(PlaylistMsg::SetAllTracksSelect(
-                        self.vec_for_remove.len() != 0,
-                    ));
+                    if !self.vec_for_remove.len() != 0 {
+                        self.playlist.emit(PlaylistMsg::SetAllTracksSelect(false));
+                        sender.input(AppMsg::ChangeSelectAllTracksIcon(
+                            "edit-select-all-symbolic".to_string(),
+                        ))
+                    }
                 }
             }
             AppMsg::RemoveTracks => {

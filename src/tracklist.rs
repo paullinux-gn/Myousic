@@ -172,6 +172,19 @@ impl Component for PlaylistModel {
             PlaylistMsg::SetAllTracksSelect(visible) => self.set_all_tracks_selected(visible),
             PlaylistMsg::ToggleSelectAllTracks => {
                 sender.input(PlaylistMsg::SetAllTracksSelect(!self.all_tracks_selected));
+                if self.all_tracks_selected {
+                    sender
+                        .output(AppMsg::ChangeSelectAllTracksIcon(
+                            "edit-select-none-symbolic".to_string(),
+                        ))
+                        .ok();
+                } else {
+                    sender
+                        .output(AppMsg::ChangeSelectAllTracksIcon(
+                            "edit-select-all-symbolic".to_string(),
+                        ))
+                        .ok();
+                }
                 for item in self.tracks.iter() {
                     if self.all_tracks_selected {
                         item.borrow_mut().deselect();
