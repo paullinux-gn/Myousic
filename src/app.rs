@@ -725,6 +725,11 @@ impl Component for AppModel {
                                         set_tooltip_text: Some("Select All Tracks"),
                                         connect_clicked => AppMsg::ToggleSelectAllTracks,
                                     },
+                                    #[wrap(Some)]
+                                    #[name(tracks_label)]
+                                    set_center_widget = &gtk::Label {
+                                        set_label: "No tracks selected",
+                                    },
                                     pack_end = &gtk::Button {
                                         set_icon_name: "user-trash-symbolic",
                                         add_css_class: "flat",
@@ -936,6 +941,11 @@ impl Component for AppModel {
             }
             AppMsg::AddToVecForRemove(idx) => {
                 self.vec_for_remove.push(idx as usize);
+                if self.vec_for_remove.len() == 1 {
+                    widgets.tracks_label.set_label("1 track selected");
+                } else {
+                    widgets.tracks_label.set_label(&format!("{} tracks selected", self.vec_for_remove.len()));
+                }
                 if self.vec_for_remove.len() == self.player_state.len() {
                     self.playlist.emit(PlaylistMsg::SetAllTracksSelect(true));
                     sender.input(AppMsg::ChangeSelectAllTracksIcon(
@@ -946,6 +956,13 @@ impl Component for AppModel {
             AppMsg::RemoveFromVecForRemove(idx) => {
                 if let Some(pos) = self.vec_for_remove.iter().position(|&x| x == idx as usize) {
                     self.vec_for_remove.remove(pos);
+                    if self.vec_for_remove.len() == 0 {
+                        widgets.tracks_label.set_label("No tracks selected");
+                    } else if self.vec_for_remove.len() == 1 {
+                        widgets.tracks_label.set_label("1 track selected");
+                    } else {
+                        widgets.tracks_label.set_label(&format!("{} tracks selected", self.vec_for_remove.len()));
+                    }
                     if !self.vec_for_remove.len() != 0 {
                         self.playlist.emit(PlaylistMsg::SetAllTracksSelect(false));
                         sender.input(AppMsg::ChangeSelectAllTracksIcon(
