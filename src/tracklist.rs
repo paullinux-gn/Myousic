@@ -21,7 +21,7 @@ pub struct PlaylistModel {
     visible_search: bool,
     miniplayer_visible: bool,
     play_pause_icon: &'static str,
-    selection_mode: bool,
+    pub selection_mode: bool,
 }
 
 #[derive(Debug)]

@@ -684,6 +684,8 @@ impl Component for AppModel {
                                             set_margin_start: 3,
                                             set_margin_end: 3,
                                             set_align: gtk::Align::Center,
+                                            #[watch]
+                                            set_active: model.playlist.model().selection_mode,
                                             set_icon_name: "selection-mode-symbolic",
                                             add_css_class: "flat",
                                             connect_clicked => AppMsg::SelectionModeToggle,
