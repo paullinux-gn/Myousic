@@ -1612,7 +1612,9 @@ impl Component for AppModel {
                         sender,
                         #[strong]
                         item,
-                        move || TrackItem::new(sender, item, position as u32)
+                        #[strong(rename_to=selection_mode)]
+                        self.playlist.model().selection_mode,
+                        move || TrackItem::new(sender, item, position as u32, selection_mode)
                     )();
                     items_front.push(track_item);
                 }

@@ -48,7 +48,12 @@ impl Ord for TrackItem {
 }
 
 impl TrackItem {
-    pub fn new(sender: ComponentSender<AppModel>, info: Arc<TrackInfo>, position: u32) -> Self {
+    pub fn new(
+        sender: ComponentSender<AppModel>,
+        info: Arc<TrackInfo>,
+        position: u32,
+        selection_mode: bool,
+    ) -> Self {
         TrackItem {
             position: Rc::new(Cell::new(position)),
             info,
@@ -57,7 +62,7 @@ impl TrackItem {
             button_widget: None,
             signal_handler_selection: Default::default(),
             stack: None,
-            selection_mode: false,
+            selection_mode,
             selected: false,
             selection_button: None,
         }
