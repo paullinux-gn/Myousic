@@ -730,6 +730,8 @@ impl Component for AppModel {
                                         add_css_class: "flat",
                                         set_has_tooltip: true,
                                         set_tooltip_text: Some("Remove Selected Tracks"),
+                                        #[watch]
+                                        set_sensitive: !model.vec_for_remove.is_empty(),
                                         connect_clicked => AppMsg::RemoveTracks,
                                     }
                                 },
