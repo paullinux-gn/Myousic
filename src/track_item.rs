@@ -23,7 +23,7 @@ pub struct TrackItem {
     button_widget: Option<gtk::Button>,
     stack: Option<gtk::Stack>,
     selection_mode: bool,
-    selected: bool,
+    pub selected: bool,
     selection_button: Option<gtk::CheckButton>,
 }
 
@@ -107,7 +107,8 @@ impl TrackItem {
             } else {
                 self.selected = true;
                 selection_button.set_active(true);
-                self.sender.input(AppMsg::AddToVecForRemove(self.position.get()))
+                self.sender
+                    .input(AppMsg::AddToVecForRemove(self.position.get()))
             }
         }
     }
@@ -122,7 +123,6 @@ pub struct TrackWidgets {
     selected_title_label: gtk::Label,
     selected_artist_label: gtk::Label,
     selected_duration_label: gtk::Label,
-    selected_button: gtk::Button,
     check_button: gtk::CheckButton,
     image: gtk::Image,
     gesture_click_simple: gtk::GestureClick,
@@ -242,6 +242,16 @@ impl RelmGridItem for TrackItem {
 
         }
 
+        let gesture_click_simple = gtk::GestureClick::new();
+        gesture_click_simple.set_button(gtk::gdk::BUTTON_PRIMARY);
+        gesture_click_simple.set_exclusive(true);
+        button.add_controller(gesture_click_simple.clone());
+
+        let gesture_click_selected = gtk::GestureClick::new();
+        gesture_click_selected.set_button(gtk::gdk::BUTTON_PRIMARY);
+        gesture_click_selected.set_exclusive(true);
+        selected_button.add_controller(gesture_click_selected.clone());
+
         let widgets = TrackWidgets {
             button,
             title_label,
@@ -251,10 +261,9 @@ impl RelmGridItem for TrackItem {
             selected_title_label,
             selected_artist_label,
             selected_duration_label,
-            selected_button,
             check_button,
-            gesture_click_selected: gtk::GestureClick::new(),
-            gesture_click_simple: gtk::GestureClick::new()
+            gesture_click_selected,
+            gesture_click_simple,
         };
 
         (root, widgets)
@@ -281,7 +290,6 @@ impl RelmGridItem for TrackItem {
         widgets.image.set_has_tooltip(true);
         widgets.image.set_tooltip_text(Some(self.info.album()));
 
-        widgets.gesture_click_simple.set_button(gtk::gdk::BUTTON_PRIMARY);
         let handler_id = widgets.gesture_click_simple.connect_pressed(glib::clone!(
             #[strong(rename_to = sender)]
             self.sender,
@@ -290,28 +298,36 @@ impl RelmGridItem for TrackItem {
             move |gesture, _, _, _| {
                 if let Some(event) = gesture.current_event() {
                     let modifiers = event.modifier_state();
-                    
+
                     if modifiers.contains(gtk::gdk::ModifierType::CONTROL_MASK) {
                         sender.input(AppMsg::SelectionModeToggleWithTrack(position.get()));
                     } else {
                         sender.input(AppMsg::TrackSelected(position.get() as usize));
                     }
                 }
+                gesture.set_state(gtk::EventSequenceState::Claimed);
             }
         ));
-        widgets.button.add_controller(widgets.gesture_click_simple.clone());
         self.signal_handler = Some(handler_id);
 
-        
-        let signal_handler_selection = widgets.selected_button.connect_clicked(glib::clone!(
-            #[strong(rename_to = sender)]
-            self.sender,
-            #[strong(rename_to = position)]
-            self.position,
-            move |_btn| {
-                sender.input(AppMsg::TrackSelectedSelectionMode(position.get() as u32));
-            }
-        ));
+        let signal_handler_selection =
+            widgets.gesture_click_selected.connect_pressed(glib::clone!(
+                #[strong(rename_to = sender)]
+                self.sender,
+                #[strong(rename_to = position)]
+                self.position,
+                move |gesture, _, _, _| {
+                    if let Some(event) = gesture.current_event() {
+                        let modifiers = event.modifier_state();
+                        if modifiers.contains(gtk::gdk::ModifierType::SHIFT_MASK) {
+                            sender.input(AppMsg::SelectRangeTracks(position.get()));
+                        } else {
+                            sender.input(AppMsg::TrackSelectedSelectionMode(position.get()));
+                        }
+                    }
+                    gesture.set_state(gtk::EventSequenceState::Claimed);
+                }
+            ));
         self.signal_handler_selection = Some(signal_handler_selection);
 
         if let Some(uuid) = self.info.cover_uuid() {
@@ -349,7 +365,7 @@ impl RelmGridItem for TrackItem {
 
         if let Some(id_selected) = self.signal_handler_selection.take() {
             widgets.check_button.set_active(false);
-            widgets.selected_button.disconnect(id_selected);
+            widgets.gesture_click_selected.disconnect(id_selected);
         }
     }
 }

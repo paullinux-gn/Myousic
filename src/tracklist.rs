@@ -38,6 +38,7 @@ pub enum PlaylistMsg {
     SelectionModeOff,
     TrackSelectedSelectionMode(u32),
     RemoveTracks(Vec<usize>),
+    SelectRangeTracks(u32, u32),
 }
 
 #[relm4::component(pub)]
@@ -146,6 +147,19 @@ impl Component for PlaylistModel {
     ) {
         self.reset();
         match message {
+            PlaylistMsg::SelectRangeTracks(start_pos, end_pos) => {
+                let (min, max) = if start_pos <= end_pos {
+                    (start_pos, end_pos)
+                } else {
+                    (end_pos, start_pos)
+                };
+
+                for pos in min..=max {
+                    if pos != start_pos {
+                        sender.input(PlaylistMsg::TrackSelectedSelectionMode(pos));
+                    }
+                }
+            }
             PlaylistMsg::TrackSelectedSelectionMode(idx) => {
                 if let Some(item) = self.tracks.get(idx) {
                     item.borrow_mut().selected();
@@ -177,7 +191,6 @@ impl Component for PlaylistModel {
                 }
                 for (i, item) in self.tracks.iter().enumerate() {
                     item.borrow_mut().position.replace(i as u32);
-                    
                 }
             }
             PlaylistMsg::ChangeStackChild(child) => self.set_stack_visible_child(child),
