@@ -211,11 +211,10 @@ impl RelmGridItem for TrackItem {
                         set_orientation: gtk::Orientation::Horizontal,
                         #[name(check_button)]
                         append = &gtk::CheckButton {
-                            set_halign: gtk::Align::Center,
+                            set_halign: gtk::Align::Fill,
                             set_valign: gtk::Align::Center,
                             add_css_class: "selection-mode",
-                            set_size_request: (40, 40),
-                            set_margin_end: 15,
+                            set_margin_end: 21,
                         },
 
                         gtk::Box {
