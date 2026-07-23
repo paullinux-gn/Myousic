@@ -1179,6 +1179,7 @@ impl Component for AppModel {
             }
             AppMsg::Play => {
                 if self.player_state.len() != 0 {
+                    self.playlist.emit(PlaylistMsg::SelectionModeOff);
                     self.player_state.play();
                     self.set_play_pause("playback-pause-symbolic");
                     self.bottom_bar.emit(BottomBarMsg::Play);
@@ -1187,6 +1188,7 @@ impl Component for AppModel {
             }
             AppMsg::Pause => {
                 if self.player_state.len() != 0 {
+                    self.playlist.emit(PlaylistMsg::SelectionModeOff);
                     self.player_state.pause();
                     self.set_play_pause("playback-start-symbolic");
                     self.bottom_bar.emit(BottomBarMsg::Pause);
@@ -1237,6 +1239,7 @@ impl Component for AppModel {
                 self.player_state.seek_position(0.0)
             }
             AppMsg::UpdateMusicBox => {
+                self.playlist.emit(PlaylistMsg::SelectionModeOff);
                 if let Some(track) = &self.player_state.get_track() {
                     self.menu.emit(MenuMsg::SetOpenDirActionEnabled(true));
                     self.playlist.emit(PlaylistMsg::AccentTrack(
