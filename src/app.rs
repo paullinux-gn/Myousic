@@ -962,7 +962,7 @@ impl Component for AppModel {
             AppMsg::RemoveFromVecForRemove(idx) => {
                 if let Some(pos) = self.vec_for_remove.iter().position(|&x| x == idx as usize) {
                     self.vec_for_remove.remove(pos);
-                    if self.vec_for_remove.len() == 0 {
+                    if self.vec_for_remove.is_empty() {
                         widgets.tracks_label.set_label("No tracks selected");
                     } else if self.vec_for_remove.len() == 1 {
                         widgets.tracks_label.set_label("1 track selected");
