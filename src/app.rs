@@ -933,9 +933,13 @@ impl Component for AppModel {
             }
             AppMsg::ChangeSelectAllTracksIcon(icon) => {
                 if &icon == "edit-select-none-symbolic" {
-                    widgets.select_all_button.set_tooltip_text(Some("Unselect All Tracks"));
+                    widgets
+                        .select_all_button
+                        .set_tooltip_text(Some("Unselect All Tracks"));
                 } else {
-                    widgets.select_all_button.set_tooltip_text(Some("Select All Tracks"));
+                    widgets
+                        .select_all_button
+                        .set_tooltip_text(Some("Select All Tracks"));
                 }
                 widgets.select_all_button.set_icon_name(icon.as_ref())
             }
@@ -944,7 +948,9 @@ impl Component for AppModel {
                 if self.vec_for_remove.len() == 1 {
                     widgets.tracks_label.set_label("1 track selected");
                 } else {
-                    widgets.tracks_label.set_label(&format!("{} tracks selected", self.vec_for_remove.len()));
+                    widgets
+                        .tracks_label
+                        .set_label(&format!("{} tracks selected", self.vec_for_remove.len()));
                 }
                 if self.vec_for_remove.len() == self.player_state.len() {
                     self.playlist.emit(PlaylistMsg::SetAllTracksSelect(true));
@@ -961,7 +967,9 @@ impl Component for AppModel {
                     } else if self.vec_for_remove.len() == 1 {
                         widgets.tracks_label.set_label("1 track selected");
                     } else {
-                        widgets.tracks_label.set_label(&format!("{} tracks selected", self.vec_for_remove.len()));
+                        widgets
+                            .tracks_label
+                            .set_label(&format!("{} tracks selected", self.vec_for_remove.len()));
                     }
                     if !self.vec_for_remove.len() != 0 {
                         self.playlist.emit(PlaylistMsg::SetAllTracksSelect(false));
