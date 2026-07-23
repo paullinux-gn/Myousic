@@ -211,7 +211,11 @@ impl Component for PlaylistModel {
                 sender.output(AppMsg::ChangeBottomBar(true)).ok();
                 self.set_selection_mode(false);
                 for item in self.tracks.iter() {
+                    item.borrow_mut().deselect();
                     item.borrow_mut().simple_mode();
+                    sender
+                        .output(AppMsg::RemoveFromVecForRemove(item.borrow().position.get()))
+                        .ok();
                 }
             }
             PlaylistMsg::RemoveTracks(mut vec) => {
