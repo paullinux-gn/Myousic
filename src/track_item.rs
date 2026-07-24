@@ -214,7 +214,8 @@ impl RelmGridItem for TrackItem {
                             set_halign: gtk::Align::Fill,
                             set_valign: gtk::Align::Center,
                             add_css_class: "selection-mode",
-                            set_margin_end: 21,
+                            set_margin_start: 4,
+                            set_margin_end: 17,
                         },
 
                         gtk::Box {
