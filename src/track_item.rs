@@ -106,7 +106,9 @@ impl TrackItem {
 
     pub fn select(&mut self) {
         self.selected = true;
-        if let Some(selection_button) = &self.selection_button && let Some(button) = &self.select_button_widget {
+        if let Some(selection_button) = &self.selection_button
+            && let Some(button) = &self.select_button_widget
+        {
             selection_button.set_active(true);
             button.remove_css_class("flat");
         }
@@ -116,7 +118,9 @@ impl TrackItem {
 
     pub fn deselect(&mut self) {
         self.selected = false;
-        if let Some(selection_button) = &self.selection_button && let Some(button) = &self.select_button_widget {
+        if let Some(selection_button) = &self.selection_button
+            && let Some(button) = &self.select_button_widget
+        {
             selection_button.set_active(false);
             button.add_css_class("flat");
         }
