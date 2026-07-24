@@ -119,7 +119,7 @@ impl PlayerState {
             gst_audio::StreamVolumeFormat::Linear,
             volume,
         );
-        debug!("Setting volume to: {}", &linear_volume);
+        debug!("Setting volume to: {}", linear_volume);
         self.player.set_volume(linear_volume);
     }
 
