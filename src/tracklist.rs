@@ -21,6 +21,8 @@ pub struct PlaylistModel {
     visible_search: bool,
     miniplayer_visible: bool,
     play_pause_icon: &'static str,
+    pub selection_mode: bool,
+    all_tracks_selected: bool,
 }
 
 #[derive(Debug)]
@@ -32,6 +34,14 @@ pub enum PlaylistMsg {
     ScrollTracklist(u32),
     SearchChanged(String),
     ToggleSearch,
+    SelectionModeToggle,
+    SelectionModeOn,
+    SelectionModeOff,
+    TrackSelectedSelectionMode(u32),
+    RemoveTracks(Vec<usize>),
+    SelectRangeTracks(u32, u32),
+    ToggleSelectAllTracks,
+    SetAllTracksSelect(bool),
 }
 
 #[relm4::component(pub)]
@@ -123,6 +133,8 @@ impl Component for PlaylistModel {
             visible_search: false,
             miniplayer_visible: false,
             play_pause_icon: "",
+            selection_mode: false,
+            all_tracks_selected: false,
         };
         let tracks_view = &model.tracks.view;
         let widgets = view_output!();
@@ -139,6 +151,82 @@ impl Component for PlaylistModel {
     ) {
         self.reset();
         match message {
+            PlaylistMsg::SelectRangeTracks(start_pos, end_pos) => {
+                let (min, max) = if start_pos <= end_pos {
+                    (start_pos, end_pos)
+                } else {
+                    (end_pos, start_pos)
+                };
+
+                for pos in min..=max {
+                    if pos != start_pos {
+                        sender.input(PlaylistMsg::TrackSelectedSelectionMode(pos));
+                    }
+                }
+            }
+            PlaylistMsg::TrackSelectedSelectionMode(idx) => {
+                if let Some(item) = self.tracks.get(idx) {
+                    item.borrow_mut().selected();
+                }
+            }
+            PlaylistMsg::SetAllTracksSelect(visible) => self.set_all_tracks_selected(visible),
+            PlaylistMsg::ToggleSelectAllTracks => {
+                sender.input(PlaylistMsg::SetAllTracksSelect(!self.all_tracks_selected));
+                if self.all_tracks_selected {
+                    sender
+                        .output(AppMsg::ChangeSelectAllTracksIcon(
+                            "edit-select-none-symbolic".to_string(),
+                        ))
+                        .ok();
+                } else {
+                    sender
+                        .output(AppMsg::ChangeSelectAllTracksIcon(
+                            "edit-select-all-symbolic".to_string(),
+                        ))
+                        .ok();
+                }
+                for item in self.tracks.iter() {
+                    if self.all_tracks_selected {
+                        item.borrow_mut().deselect();
+                    } else {
+                        item.borrow_mut().select();
+                    }
+                }
+            }
+            PlaylistMsg::SelectionModeToggle => {
+                if self.selection_mode {
+                    sender.input(PlaylistMsg::SelectionModeOff);
+                } else {
+                    sender.input(PlaylistMsg::SelectionModeOn);
+                }
+            }
+            PlaylistMsg::SelectionModeOn => {
+                sender.output(AppMsg::ChangeBottomBar(false)).ok();
+                self.set_selection_mode(true);
+                for item in self.tracks.iter() {
+                    item.borrow_mut().selected_mode();
+                }
+            }
+            PlaylistMsg::SelectionModeOff => {
+                sender.output(AppMsg::ChangeBottomBar(true)).ok();
+                self.set_selection_mode(false);
+                for item in self.tracks.iter() {
+                    item.borrow_mut().deselect();
+                    item.borrow_mut().simple_mode();
+                    sender
+                        .output(AppMsg::RemoveFromVecForRemove(item.borrow().position.get()))
+                        .ok();
+                }
+            }
+            PlaylistMsg::RemoveTracks(mut vec) => {
+                vec.sort_unstable_by(|a, b| b.cmp(a));
+                for index in vec {
+                    self.tracks.remove(index as u32);
+                }
+                for (i, item) in self.tracks.iter().enumerate() {
+                    item.borrow_mut().position.replace(i as u32);
+                }
+            }
             PlaylistMsg::ChangeStackChild(child) => self.set_stack_visible_child(child),
             PlaylistMsg::Clear => {
                 self.tracks.clear();

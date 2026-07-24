@@ -119,7 +119,7 @@ impl PlayerState {
             gst_audio::StreamVolumeFormat::Linear,
             volume,
         );
-        debug!("Setting volume to: {}", &linear_volume);
+        debug!("Setting volume to: {}", linear_volume);
         self.player.set_volume(linear_volume);
     }
 
@@ -247,5 +247,9 @@ impl PlayerState {
         if let Some(ref mut r) = self.audio_effects {
             r.set_mono(self.player.pipeline(), mono);
         }
+    }
+
+    pub fn remove_tracks_by_indices(&mut self, indices: Vec<usize>) {
+        self.playlist.remove_tracks_by_indices(indices);
     }
 }
