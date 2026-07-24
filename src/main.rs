@@ -21,10 +21,10 @@ use gtk::prelude::*;
 use relm4::{ComponentSender, RelmApp, adw};
 use std::{
     path::PathBuf,
-    sync::{LazyLock, Mutex, OnceLock},
+    sync::{Mutex, OnceLock},
 };
 
-use crate::{app::AppMsg, i18n::I18N};
+use crate::app::AppMsg;
 
 pub static APP_ID: &str = "page.codeberg.M23Snezhok.Vinyl";
 pub static OPEN_FILE: Mutex<Option<Vec<PathBuf>>> = Mutex::new(None);
@@ -33,8 +33,6 @@ pub static ATTRIBUTE_HOST_PATH: &str = "xattr::document-portal.host-path";
 
 fn main() {
     gst::init().unwrap();
-    LazyLock::force(&I18N);
-    LazyLock::force(&i18n::LANGUAGE_LOADER);
     let gtk_app = adw::Application::builder()
         .application_id(APP_ID)
         .flags(gtk::gio::ApplicationFlags::HANDLES_OPEN)

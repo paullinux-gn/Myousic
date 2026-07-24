@@ -2,12 +2,11 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use i18n_embed_fl::fl;
 use relm4::actions::AccelsPlus;
 use relm4::{ComponentParts, SimpleComponent, adw};
 
-use crate::I18N;
 use crate::app::AppMsg;
+use crate::fl;
 
 relm4::new_action_group!(pub PlaybackActionGroup, "playback_action_group");
 relm4::new_stateless_action!(pub PlayPauseAction, PlaybackActionGroup, "play_pause");
@@ -41,40 +40,40 @@ impl SimpleComponent for ShortcutsView {
     view! {
         #[name(dialog)]
         adw::ShortcutsDialog {
-            add = adw::ShortcutsSection::new(Some(&fl!(I18N, "general"))) {
-                add = adw::ShortcutsItem::from_action(&fl!(I18N, "open-folder-picker"), "main_menu_action_group.open_request"),
-                add = adw::ShortcutsItem::from_action(&fl!(I18N, "open-file-picker"), "main_menu_action_group.open_song"),
-                add = adw::ShortcutsItem::from_action(&fl!(I18N, "quit"), "main_menu_action_group.quit"),
-                add = adw::ShortcutsItem::from_action(&fl!(I18N, "open-current-directory"), "main_menu_action_group.open_directory"),
+            add = adw::ShortcutsSection::new(Some(&fl!("general"))) {
+                add = adw::ShortcutsItem::from_action(&fl!( "open-folder-picker"), "main_menu_action_group.open_request"),
+                add = adw::ShortcutsItem::from_action(&fl!("open-file-picker"), "main_menu_action_group.open_song"),
+                add = adw::ShortcutsItem::from_action(&fl!("quit"), "main_menu_action_group.quit"),
+                add = adw::ShortcutsItem::from_action(&fl!("open-current-directory"), "main_menu_action_group.open_directory"),
             },
 
-            add = adw::ShortcutsSection::new(Some(&fl!(I18N, "playlist"))) {
-                add = adw::ShortcutsItem::from_action(&fl!(I18N, "clear-playlist"), "main_menu_action_group.clear_playlist"),
-                add = adw::ShortcutsItem::from_action(&fl!(I18N, "reload-library"), "main_menu_action_group.reload_library"),
-                add = adw::ShortcutsItem::from_action(&fl!(I18N, "find-songs"), "ui_action_group.find_action"),
+            add = adw::ShortcutsSection::new(Some(&fl!("playlist"))) {
+                add = adw::ShortcutsItem::from_action(&fl!("clear-playlist"), "main_menu_action_group.clear_playlist"),
+                add = adw::ShortcutsItem::from_action(&fl!("reload-library"), "main_menu_action_group.reload_library"),
+                add = adw::ShortcutsItem::from_action(&fl!("find-songs"), "ui_action_group.find_action"),
             },
 
-            add = adw::ShortcutsSection::new(Some(&fl!(I18N, "ui"))) {
-                add = adw::ShortcutsItem::from_action(&fl!(I18N, "switch-tabs"), "ui_action_group.change_stack_child"),
-                add = adw::ShortcutsItem::from_action(&fl!(I18N, "open-primary-menu"), "ui_action_group.open_primary_menu"),
+            add = adw::ShortcutsSection::new(Some(&fl!("ui"))) {
+                add = adw::ShortcutsItem::from_action(&fl!("switch-tabs"), "ui_action_group.change_stack_child"),
+                add = adw::ShortcutsItem::from_action(&fl!("open-primary-menu"), "ui_action_group.open_primary_menu"),
             },
 
-            add = adw::ShortcutsSection::new(Some(&fl!(I18N, "lyrics"))) {
-                add = adw::ShortcutsItem::from_action(&fl!(I18N, "copy-line-lyrics"), "ui_action_group.copy_action"),
+            add = adw::ShortcutsSection::new(Some(&fl!("lyrics"))) {
+                add = adw::ShortcutsItem::from_action(&fl!("copy-line-lyrics"), "ui_action_group.copy_action"),
                 add = adw::ShortcutsItem::from_action("Move to the next line of lyrics", "playback_action_group.next_lyrics_line"),
                 add = adw::ShortcutsItem::from_action("Move to the previous line of lyrics", "playback_action_group.previous_lyrics_line"),
             },
 
-            add = adw::ShortcutsSection::new(Some(&fl!(I18N, "playback"))) {
-                add = adw::ShortcutsItem::from_action(&fl!(I18N, "toggle-play-pause"), "playback_action_group.play_pause"),
-                add = adw::ShortcutsItem::from_action(&fl!(I18N, "play-prev-track"), "playback_action_group.previous_song"),
-                add = adw::ShortcutsItem::from_action(&fl!(I18N, "play-next-track"), "playback_action_group.next_song"),
-                add = adw::ShortcutsItem::from_action(&fl!(I18N, "toggle-shuffle"), "playback_action_group.shuffle"),
-                add = adw::ShortcutsItem::from_action(&fl!(I18N, "increase-volume"), "playback_action_group.volume_up"),
-                add = adw::ShortcutsItem::from_action(&fl!(I18N, "decrease-volume"), "playback_action_group.volume_down"),
-                add = adw::ShortcutsItem::from_action(&fl!(I18N, "mute-sound"), "playback_action_group.volume_mute"),
-                add = adw::ShortcutsItem::from_action(&fl!(I18N, "seek-forward"), "playback_action_group.position_forward"),
-                add = adw::ShortcutsItem::from_action(&fl!(I18N, "seek-backward"), "playback_action_group.position_backward"),
+            add = adw::ShortcutsSection::new(Some(&fl!("playback"))) {
+                add = adw::ShortcutsItem::from_action(&fl!("toggle-play-pause"), "playback_action_group.play_pause"),
+                add = adw::ShortcutsItem::from_action(&fl!("play-prev-track"), "playback_action_group.previous_song"),
+                add = adw::ShortcutsItem::from_action(&fl!("play-next-track"), "playback_action_group.next_song"),
+                add = adw::ShortcutsItem::from_action(&fl!("toggle-shuffle"), "playback_action_group.shuffle"),
+                add = adw::ShortcutsItem::from_action(&fl!("increase-volume"), "playback_action_group.volume_up"),
+                add = adw::ShortcutsItem::from_action(&fl!("decrease-volume"), "playback_action_group.volume_down"),
+                add = adw::ShortcutsItem::from_action(&fl!("mute-sound"), "playback_action_group.volume_mute"),
+                add = adw::ShortcutsItem::from_action(&fl!("seek-forward"), "playback_action_group.position_forward"),
+                add = adw::ShortcutsItem::from_action(&fl!("seek-backward"), "playback_action_group.position_backward"),
             },
         },
     }
