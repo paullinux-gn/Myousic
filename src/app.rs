@@ -58,7 +58,6 @@ pub struct AppModel {
     lyrics: TypedListView<LyricsItem, gtk::NoSelection>,
     #[tracker::no_eq]
     toaster: Toaster,
-    #[tracker::no_eq]
     vec_for_restore: Vec<PathBuf>,
     #[tracker::no_eq]
     player_state: PlayerState,
@@ -84,6 +83,8 @@ pub struct AppModel {
     is_scroll_lyrics: bool,
     more_detail_tag_scan: bool,
     settings: Settings,
+    vec_for_remove: Vec<usize>,
+    action_bar_revealed: bool,
 }
 
 #[derive(Debug, PartialEq, Clone, Copy)]
@@ -160,6 +161,17 @@ pub enum AppMsg {
     BackgroundDenied,
     ShowWindow,
     RequestCloseWindow,
+    SelectionModeToggle,
+    TrackSelectedSelectionMode(u32),
+    AddToVecForRemove(u32),
+    RemoveFromVecForRemove(u32),
+    RemoveTracks,
+    SelectionModeToggleWithTrack(u32),
+    SelectRangeTracks(u32),
+    SetActionBarVisible(bool),
+    ChangeBottomBar(bool),
+    ToggleSelectAllTracks,
+    ChangeSelectAllTracksIcon(String),
 }
 
 #[derive(Debug)]
@@ -277,6 +289,7 @@ impl Component for AppModel {
                             set_orientation: gtk::Orientation::Vertical,
                             adw::ToolbarView {
                                 add_top_bar = &adw::HeaderBar {
+                                    pack_start = model.menu.widget(),
                                     #[name(window_sidebar_title)]
                                     #[wrap(Some)]
                                     set_title_widget = &adw::WindowTitle {
@@ -672,29 +685,15 @@ impl Component for AppModel {
                                     set_show_title: false,
                                     add_css_class: "menu",
                                         pack_start = &gtk::Box {
-                                        append = model.menu.widget(),
                                         append = &gtk::ToggleButton {
                                             set_margin_start: 3,
                                             set_margin_end: 3,
                                             set_align: gtk::Align::Center,
-                                            set_icon_name: "playlist-shuffle-symbolic",
+                                            #[watch]
+                                            set_active: model.playlist.model().selection_mode,
+                                            set_icon_name: "selection-mode-symbolic",
                                             add_css_class: "flat",
-                                            #[watch]
-                                            set_visible: !model.visible_sidebar,
-                                            #[watch]
-                                            set_active: model.is_shuffle,
-                                            connect_clicked => AppMsg::ShufflePlaylist,
-                                        },
-                                        append = &gtk::ToggleButton {
-                                            set_margin_end: 16,
-                                            set_align: gtk::Align::Center,
-                                            #[watch]
-                                            set_active: !matches!(&model.repeat_stage, RepeatStage::NotRepeat),
-                                            #[watch]
-                                            set_visible: !model.visible_sidebar,
-                                            #[watch]
-                                            set_icon_name: &model.repeat_icon,
-                                            connect_clicked => AppMsg::RepeatTrack,
+                                            connect_clicked => AppMsg::SelectionModeToggle,
                                         },
                                     },
                                     pack_end = &gtk::Button {
@@ -713,6 +712,33 @@ impl Component for AppModel {
                                         set_visible: false,
                                         add_css_class: "osd",
                                     },
+                                },
+                                #[name(bottom_action_bar)]
+                                add_bottom_bar = &gtk::ActionBar {
+                                    #[watch]
+                                    set_revealed: model.action_bar_revealed,
+                                    add_css_class: "flat",
+                                    #[name(select_all_button)]
+                                    pack_start = &gtk::Button {
+                                        set_icon_name: "edit-select-all-symbolic",
+                                        set_has_tooltip: true,
+                                        set_tooltip_text: Some("Select All Tracks"),
+                                        connect_clicked => AppMsg::ToggleSelectAllTracks,
+                                    },
+                                    #[wrap(Some)]
+                                    #[name(tracks_label)]
+                                    set_center_widget = &gtk::Label {
+                                        set_label: "No tracks selected",
+                                    },
+                                    pack_end = &gtk::Button {
+                                        set_icon_name: "user-trash-symbolic",
+                                        add_css_class: "flat",
+                                        set_has_tooltip: true,
+                                        set_tooltip_text: Some("Remove Selected Tracks"),
+                                        #[watch]
+                                        set_sensitive: !model.vec_for_remove.is_empty(),
+                                        connect_clicked => AppMsg::RemoveTracks,
+                                    }
                                 },
                             },
                         },
@@ -809,6 +835,8 @@ impl Component for AppModel {
             is_scroll_lyrics: false,
             more_detail_tag_scan: settings.separate_scan_covers,
             settings,
+            vec_for_remove: vec![],
+            action_bar_revealed: false,
         };
         let lyrics_view = &model.lyrics.view;
         let toast_overlay = model.toaster.overlay_widget();
@@ -879,6 +907,106 @@ impl Component for AppModel {
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
             AppMsg::SetDetailScan(active) => self.set_more_detail_tag_scan(active),
             AppMsg::OpenPrimaryMenu => self.menu.emit(MenuMsg::OpenPrimaryMenu),
+            AppMsg::SelectionModeToggle => self.playlist.emit(PlaylistMsg::SelectionModeToggle),
+            AppMsg::SetActionBarVisible(visible) => self.set_action_bar_revealed(visible),
+            AppMsg::ToggleSelectAllTracks => self.playlist.emit(PlaylistMsg::ToggleSelectAllTracks),
+            AppMsg::SelectRangeTracks(end_pos) => {
+                if let Some(&start_pos) = self.vec_for_remove.last() {
+                    for pos in self.vec_for_remove.iter() {
+                        self.playlist
+                            .emit(PlaylistMsg::TrackSelectedSelectionMode(*pos as u32))
+                    }
+                    self.vec_for_remove.clear();
+                    self.playlist
+                        .emit(PlaylistMsg::TrackSelectedSelectionMode(start_pos as u32));
+                    self.playlist
+                        .emit(PlaylistMsg::SelectRangeTracks(start_pos as u32, end_pos))
+                }
+            }
+            AppMsg::SelectionModeToggleWithTrack(idx) => {
+                self.playlist.emit(PlaylistMsg::SelectionModeOn);
+                sender.input(AppMsg::TrackSelectedSelectionMode(idx));
+            }
+            AppMsg::TrackSelectedSelectionMode(idx) => {
+                self.playlist
+                    .emit(PlaylistMsg::TrackSelectedSelectionMode(idx));
+            }
+            AppMsg::ChangeSelectAllTracksIcon(icon) => {
+                if &icon == "edit-select-none-symbolic" {
+                    widgets
+                        .select_all_button
+                        .set_tooltip_text(Some("Unselect All Tracks"));
+                } else {
+                    widgets
+                        .select_all_button
+                        .set_tooltip_text(Some("Select All Tracks"));
+                }
+                widgets.select_all_button.set_icon_name(icon.as_ref())
+            }
+            AppMsg::AddToVecForRemove(idx) => {
+                self.vec_for_remove.push(idx as usize);
+                if self.vec_for_remove.len() == 1 {
+                    widgets.tracks_label.set_label("1 track selected");
+                } else {
+                    widgets
+                        .tracks_label
+                        .set_label(&format!("{} tracks selected", self.vec_for_remove.len()));
+                }
+                if self.vec_for_remove.len() == self.player_state.len() {
+                    self.playlist.emit(PlaylistMsg::SetAllTracksSelect(true));
+                    sender.input(AppMsg::ChangeSelectAllTracksIcon(
+                        "edit-select-none-symbolic".to_string(),
+                    ))
+                }
+            }
+            AppMsg::RemoveFromVecForRemove(idx) => {
+                if let Some(pos) = self.vec_for_remove.iter().position(|&x| x == idx as usize) {
+                    self.vec_for_remove.remove(pos);
+                    if self.vec_for_remove.is_empty() {
+                        widgets.tracks_label.set_label("No tracks selected");
+                    } else if self.vec_for_remove.len() == 1 {
+                        widgets.tracks_label.set_label("1 track selected");
+                    } else {
+                        widgets
+                            .tracks_label
+                            .set_label(&format!("{} tracks selected", self.vec_for_remove.len()));
+                    }
+                    if !self.vec_for_remove.len() != 0 {
+                        self.playlist.emit(PlaylistMsg::SetAllTracksSelect(false));
+                        sender.input(AppMsg::ChangeSelectAllTracksIcon(
+                            "edit-select-all-symbolic".to_string(),
+                        ))
+                    }
+                }
+            }
+            AppMsg::RemoveTracks => {
+                if !self.vec_for_remove.is_empty() {
+                    self.player_state
+                        .remove_tracks_by_indices(self.vec_for_remove.clone());
+                    self.playlist
+                        .emit(PlaylistMsg::RemoveTracks(self.vec_for_remove.clone()));
+                    self.vec_for_remove.sort_unstable_by(|a, b| b.cmp(a));
+                    for idx in self.vec_for_remove.clone() {
+                        self.vec_for_restore.remove(idx);
+                    }
+                    if self.player_state.len() == 0 {
+                        self.player_state.stop();
+                        widgets.main_stack.set_visible_child_name("initial_view");
+                        sender.input(AppMsg::Clear);
+                    } else {
+                        for idx in self.vec_for_remove.iter() {
+                            if *idx == self.player_state.current_track() {
+                                self.player_state.set_current_track(0);
+                                sender.input(AppMsg::UpdateUiSimpleTrack);
+                                sender.input(AppMsg::UpdatePosition(0));
+                                self.player_state.play_track();
+                            }
+                        }
+                    }
+
+                    self.vec_for_remove.clear();
+                }
+            }
             AppMsg::RequestCloseWindow => {
                 if self.access_to_back {
                     root.set_visible(false);
@@ -1007,10 +1135,19 @@ impl Component for AppModel {
                 self.set_visible_sidebar(!self.visible_sidebar);
                 self.bottom_bar.emit(BottomBarMsg::ToggleMiniPlayer);
             }
+            AppMsg::ChangeBottomBar(visible) => {
+                if !self.visible_sidebar {
+                    self.bottom_bar
+                        .emit(BottomBarMsg::SetMiniPlayerVisibile(visible))
+                }
+                sender.input(AppMsg::SetActionBarVisible(!visible));
+            }
             AppMsg::SetSidebarVisible(visible) => {
                 self.set_visible_sidebar(visible);
-                self.bottom_bar
-                    .emit(BottomBarMsg::SetMiniPlayerVisibile(!visible));
+                if !self.action_bar_revealed {
+                    self.bottom_bar
+                        .emit(BottomBarMsg::SetMiniPlayerVisibile(!visible));
+                }
             }
             AppMsg::ClearPlaylist => {
                 widgets.main_stack.set_visible_child_name("initial_view");
@@ -1044,10 +1181,13 @@ impl Component for AppModel {
                         self.position,
                     );
                     self.vec_for_restore.clear();
+                } else {
+                    write_txt(&self.vec_for_restore, 0, 0.0)
                 }
             }
             AppMsg::Play => {
                 if self.player_state.len() != 0 {
+                    self.playlist.emit(PlaylistMsg::SelectionModeOff);
                     self.player_state.play();
                     self.set_play_pause("playback-pause-symbolic");
                     self.bottom_bar.emit(BottomBarMsg::Play);
@@ -1056,6 +1196,7 @@ impl Component for AppModel {
             }
             AppMsg::Pause => {
                 if self.player_state.len() != 0 {
+                    self.playlist.emit(PlaylistMsg::SelectionModeOff);
                     self.player_state.pause();
                     self.set_play_pause("playback-start-symbolic");
                     self.bottom_bar.emit(BottomBarMsg::Pause);
@@ -1106,6 +1247,7 @@ impl Component for AppModel {
                 self.player_state.seek_position(0.0)
             }
             AppMsg::UpdateMusicBox => {
+                self.playlist.emit(PlaylistMsg::SelectionModeOff);
                 if let Some(track) = &self.player_state.get_track() {
                     self.menu.emit(MenuMsg::SetOpenDirActionEnabled(true));
                     self.playlist.emit(PlaylistMsg::AccentTrack(
@@ -1526,7 +1668,9 @@ impl Component for AppModel {
                         sender,
                         #[strong]
                         item,
-                        move || TrackItem::new(sender, item, position as u32)
+                        #[strong(rename_to=selection_mode)]
+                        self.playlist.model().selection_mode,
+                        move || TrackItem::new(sender, item, position as u32, selection_mode)
                     )();
                     items_front.push(track_item);
                 }
@@ -1569,6 +1713,8 @@ impl Component for AppModel {
                 self.player_state.current_track(),
                 self.position,
             )
+        } else {
+            write_txt(&self.vec_for_restore, 0, 0.0)
         }
         self.settings.separate_scan_covers = self.more_detail_tag_scan;
         self.settings.replay_gain = self.current_rp_mode;

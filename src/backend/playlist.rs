@@ -45,6 +45,14 @@ impl Playlist {
         None
     }
 
+    pub fn remove_tracks_by_indices(&mut self, mut indices: Vec<usize>) {
+        indices.sort_unstable_by(|a, b| b.cmp(a));
+
+        for idx in indices {
+            self.main_list.remove(idx);
+        }
+    }
+
     pub fn set_current_track(&mut self, new_index: usize) {
         self.current_track = new_index
     }
