@@ -21,6 +21,7 @@ pub struct TrackItem {
     signal_handler: Option<SignalHandlerId>,
     signal_handler_selection: Option<SignalHandlerId>,
     button_widget: Option<gtk::Button>,
+    select_button_widget: Option<gtk::Button>,
     stack: Option<gtk::Stack>,
     selection_mode: bool,
     pub selected: bool,
@@ -60,6 +61,7 @@ impl TrackItem {
             sender,
             signal_handler: Default::default(),
             button_widget: None,
+            select_button_widget: None,
             signal_handler_selection: Default::default(),
             stack: None,
             selection_mode,
@@ -104,8 +106,9 @@ impl TrackItem {
 
     pub fn select(&mut self) {
         self.selected = true;
-        if let Some(selection_button) = &self.selection_button {
+        if let Some(selection_button) = &self.selection_button && let Some(button) = &self.select_button_widget {
             selection_button.set_active(true);
+            button.remove_css_class("flat");
         }
         self.sender
             .input(AppMsg::AddToVecForRemove(self.position.get()))
@@ -113,8 +116,9 @@ impl TrackItem {
 
     pub fn deselect(&mut self) {
         self.selected = false;
-        if let Some(selection_button) = &self.selection_button {
+        if let Some(selection_button) = &self.selection_button && let Some(button) = &self.select_button_widget {
             selection_button.set_active(false);
+            button.add_css_class("flat");
         }
         self.sender
             .input(AppMsg::RemoveFromVecForRemove(self.position.get()))
@@ -139,6 +143,7 @@ pub struct TrackWidgets {
     selected_artist_label: gtk::Label,
     selected_duration_label: gtk::Label,
     check_button: gtk::CheckButton,
+    selected_button: gtk::Button,
     image: gtk::Image,
     gesture_click_simple: gtk::GestureClick,
     gesture_click_selected: gtk::GestureClick,
@@ -276,6 +281,7 @@ impl RelmGridItem for TrackItem {
             selected_title_label,
             selected_artist_label,
             selected_duration_label,
+            selected_button,
             check_button,
             gesture_click_selected,
             gesture_click_simple,
@@ -361,9 +367,12 @@ impl RelmGridItem for TrackItem {
             widgets.button,
             #[weak(rename_to=check_button)]
             widgets.check_button,
+            #[weak(rename_to=select_button)]
+            widgets.selected_button,
             #[strong]
             root,
             move || {
+                self.select_button_widget = Some(select_button);
                 self.button_widget = Some(button);
                 self.selection_button = Some(check_button);
                 self.stack = Some(root)
