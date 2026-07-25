@@ -3,13 +3,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use gtk::{glib, prelude::*};
-use i18n_embed_fl::fl;
 use relm4::actions::*;
 use relm4::prelude::*;
 
-use crate::I18N;
 use crate::app::AppMsg;
 use crate::backend::gst_audio_effects::ReplayGainMode;
+use crate::fl;
 use crate::shortcuts::ShortcutsAction;
 
 #[derive(Debug)]
@@ -40,7 +39,7 @@ impl Component for MenuModel {
         gtk::MenuButton {
             set_icon_name: "open-menu-symbolic",
             set_has_tooltip: true,
-            set_tooltip_text: Some(&fl!(I18N, "main-menu")),
+            set_tooltip_text: Some(&fl!("main-menu")),
             set_halign: gtk::Align::Start,
             #[wrap(Some)]
             set_popover = &gtk::PopoverMenu::from_model(Some(&main_menu)),
@@ -50,29 +49,29 @@ impl Component for MenuModel {
     menu! {
         main_menu: {
             section! {
-                &fl!(I18N, "open-directory") => OpenDirectoryAction,
+                &fl!("open-directory") => OpenDirectoryAction,
             },
             section! {
-                &fl!(I18N, "add-folder") => ActionOpenRequest,
-                &fl!(I18N, "add-song") => ActionOpenSong,
-                &fl!(I18N, "clear") => ActionClearPlaylist,
-                &fl!(I18N, "reload-library") => ActionReloadLibrary,
+                &fl!("add-folder") => ActionOpenRequest,
+                &fl!("add-song") => ActionOpenSong,
+                &fl!("clear") => ActionClearPlaylist,
+                &fl!("reload-library") => ActionReloadLibrary,
             },
             section! {
-                &fl!(I18N, "mono-audio-mode") => ActionMonoMode,
-                &fl!(I18N, "background-playback") => ActionBackgroundPlayback,
-                &fl!(I18N, "replaygain") {
-                    &fl!(I18N, "track") => SetReplayGainMode(0_u8),
-                    &fl!(I18N, "album")  => SetReplayGainMode(1_u8),
-                    &fl!(I18N, "off")  => SetReplayGainMode(2_u8),
+                &fl!("mono-audio-mode") => ActionMonoMode,
+                &fl!("background-playback") => ActionBackgroundPlayback,
+                &fl!("replaygain") {
+                    &fl!("track") => SetReplayGainMode(0_u8),
+                    &fl!("album")  => SetReplayGainMode(1_u8),
+                    &fl!("off")  => SetReplayGainMode(2_u8),
                 }
             },
             section! {
-                &fl!(I18N, "about") => ActionAbout,
-                &fl!(I18N, "keyboard-shortcuts") => ShortcutsAction
+                &fl!("about") => ActionAbout,
+                &fl!("keyboard-shortcuts") => ShortcutsAction
             },
             section! {
-                &fl!(I18N, "quit") => ActionQuit
+                &fl!("quit") => ActionQuit
             },
         }
     }

@@ -3,13 +3,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use gtk::{ListScrollFlags, prelude::*};
-use i18n_embed_fl::fl;
 use relm4::prelude::*;
 use relm4::typed_view::grid::TypedGridView;
 use relm4::{ComponentParts, ComponentSender, adw};
 
-use crate::I18N;
 use crate::app::AppMsg;
+use crate::fl;
 use crate::track_item::TrackItem;
 
 #[derive(Debug)]
@@ -64,7 +63,7 @@ impl Component for PlaylistModel {
                 #[wrap(Some)]
                 set_child = &gtk::SearchEntry {
                     set_hexpand: true,
-                    set_placeholder_text: Some(&fl!(I18N, "search-tracks")),
+                    set_placeholder_text: Some(&fl!("search-tracks")),
                     set_width_request: 300,
 
                     connect_search_changed[sender] => move |entry| {
@@ -87,7 +86,7 @@ impl Component for PlaylistModel {
 
                     adw::StatusPage {
                         set_icon_name: Some("audio-x-generic-symbolic"),
-                        set_description: Some(&fl!(I18N, "tracks-listed-here")),
+                        set_description: Some(&fl!("tracks-listed-here")),
                     }
                 } -> {
                     set_name: "empty_playlist",
@@ -233,16 +232,16 @@ impl Component for PlaylistModel {
             }
             PlaylistMsg::OpenFiles(items) => {
                 let message = if items.is_empty() {
-                    fl!(I18N, "no-tracks-available").into()
+                    fl!("no-tracks-available").into()
                 } else {
                     let len = items.len();
                     self.tracks.extend_from_iter(items);
                     if len == 1 {
                         return sender
-                            .output(AppMsg::AdwToastTrackBuild(fl!(I18N, "added-track").into()))
+                            .output(AppMsg::AdwToastTrackBuild(fl!("added-track").into()))
                             .unwrap();
                     } else {
-                        fl!(I18N, "added-tracks", count = len).into()
+                        fl!("added-tracks", "count" = len).into()
                     }
                 };
                 sender.output(AppMsg::AdwToastBuild(message)).unwrap();
