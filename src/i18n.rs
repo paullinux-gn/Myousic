@@ -21,6 +21,8 @@ pub static LOCALE: LazyLock<LanguageIdentifier> = LazyLock::new(|| {
     current_locale
 });
 
+// Borrowed from:
+// https://codeberg.org/grinka/transition/src/commit/2056dd8bdcf022cbb7efa5ae789f5861f0856a90/src/i18n.rs#L23-L51
 #[macro_export]
 /// WARNING: This macro doesn't do compile time checks
 ///
