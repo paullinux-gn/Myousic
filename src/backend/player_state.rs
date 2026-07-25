@@ -10,15 +10,13 @@ use crate::backend::gst_audio_effects::ReplayGainMode;
 use crate::backend::mpris::MprisController;
 use crate::backend::playlist::Playlist;
 use crate::backend::track_info::TrackInfo;
+use crate::fl;
 use gst::glib;
 use gst::prelude::*;
 use gst_play::*;
-use i18n_embed_fl::fl;
 use log::{debug, error};
 use relm4::ComponentSender;
 use std::sync::Arc;
-
-use crate::I18N;
 
 #[derive(Debug)]
 pub struct PlayerState {
@@ -72,7 +70,7 @@ impl PlayerState {
             self.mpris.set_playing();
         } else {
             self.sender
-                .input(AppMsg::AdwToastBuild(fl!(I18N, "error-play-track").into()))
+                .input(AppMsg::AdwToastBuild(fl!("error-play-track").into()))
         }
     }
 
@@ -83,7 +81,7 @@ impl PlayerState {
             self.mpris.set_stopped();
         } else {
             self.sender
-                .input(AppMsg::AdwToastBuild(fl!(I18N, "error-set-track").into()))
+                .input(AppMsg::AdwToastBuild(fl!("error-set-track").into()))
         }
     }
 
@@ -94,7 +92,7 @@ impl PlayerState {
             self.sender.input(AppMsg::UpdateUiInitialTrack);
         } else {
             self.sender
-                .input(AppMsg::AdwToastBuild(fl!(I18N, "error-set-track").into()))
+                .input(AppMsg::AdwToastBuild(fl!("error-set-track").into()))
         }
     }
 

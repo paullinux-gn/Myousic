@@ -6,7 +6,6 @@ use gtk::gdk;
 use gtk::gdk::Texture;
 use gtk::glib;
 use gtk::prelude::*;
-use i18n_embed_fl::fl;
 use relm4::adw::prelude::AnimationExt;
 use relm4::adw::prelude::{ActionRowExt, PreferencesGroupExt, PreferencesPageExt};
 use relm4::prelude::*;
@@ -15,7 +14,7 @@ use relm4::{ComponentParts, ComponentSender, adw};
 
 use crate::app::AppModel;
 use crate::app::{AppMsg, RepeatStage};
-use crate::i18n::I18N;
+use crate::fl;
 use crate::lyrics_item::LyricsItem;
 
 #[derive(Debug)]
@@ -226,7 +225,7 @@ impl Component for SheetModel {
                                     add_css_class: "circular",
                                     set_icon_name: "skip-backward-symbolic",
                                     set_has_tooltip: true,
-                                    set_tooltip_text: Some(&fl!(I18N, "play-prev-track")),
+                                    set_tooltip_text: Some(&fl!("play-prev-track")),
                                     connect_clicked[sender] => move |_| {
                                         sender.output(AppMsg::TrackPrevious).ok();
                                     }
@@ -240,7 +239,7 @@ impl Component for SheetModel {
                                     set_icon_name: &model.play_pause_icon,
 
                                     set_has_tooltip: true,
-                                    set_tooltip_text: Some(&fl!(I18N, "toggle-play-pause")),
+                                    set_tooltip_text: Some(&fl!("toggle-play-pause")),
                                     connect_clicked[sender] => move |_| {
                                         sender.output(AppMsg::TrackPlayPause).ok();
                                     }
@@ -252,7 +251,7 @@ impl Component for SheetModel {
                                     add_css_class: "circular",
                                     set_icon_name: "skip-forward-symbolic",
                                     set_has_tooltip: true,
-                                    set_tooltip_text: Some(&fl!(I18N, "play-next-track")),
+                                    set_tooltip_text: Some(&fl!("play-next-track")),
                                     connect_clicked[sender] => move |_| {
                                         sender.output(AppMsg::TrackNext).ok();
                                     }
@@ -275,9 +274,8 @@ impl Component for SheetModel {
 
                                     #[watch]
                                     set_tooltip_text: Some(&fl!(
-                                        I18N,
                                         "current-volume",
-                                        volume = format!("{:.0}", model.volume_value.abs() * 100.0)
+                                        "volume" = format!("{:.0}", model.volume_value.abs() * 100.0)
                                     )),
 
                                     #[watch]
@@ -332,9 +330,9 @@ impl Component for SheetModel {
 
                                     #[watch]
                                     set_tooltip_text: Some(&(if model.is_shuffle {
-                                        fl!(I18N, "disable-shuffle")
+                                        fl!("disable-shuffle")
                                     } else {
-                                        fl!(I18N, "enable-shuffle")
+                                        fl!("enable-shuffle")
                                     })),
 
                                     #[watch]
@@ -360,9 +358,9 @@ impl Component for SheetModel {
 
                                     #[watch]
                                     set_tooltip_text: Some(&match &model.repeat_stage {
-                                        RepeatStage::NotRepeat => fl!(I18N, "do-not-repeat"),
-                                        RepeatStage::RepeatPlaylist => fl!(I18N, "repeat-playlist"),
-                                        RepeatStage::RepeatTrack => fl!(I18N, "repeat-current-song")
+                                        RepeatStage::NotRepeat => fl!("do-not-repeat"),
+                                        RepeatStage::RepeatPlaylist => fl!("repeat-playlist"),
+                                        RepeatStage::RepeatTrack => fl!("repeat-current-song")
                                     }),
 
                                     connect_clicked[sender] => move |_| {
@@ -513,7 +511,7 @@ impl Component for SheetModel {
             adw::StatusPage {
                 set_margin_start: 12,
                 set_margin_end: 12,
-                set_title: &fl!(I18N, "no-lyrics"),
+                set_title: &fl!("no-lyrics"),
                 set_icon_name: Some("search-symbolic"),
             }
         } -> {
@@ -530,8 +528,8 @@ impl Component for SheetModel {
             },
 
             view_stack = &adw::ViewStack {
-                add_titled_with_icon[Some("Player"), &fl!(I18N, "player"), "audio-generic-symbolic"]: &player,
-                add_titled_with_icon[Some("Lyrics"), &fl!(I18N, "lyrics"), "lyrics-symbolic"]: &lyrics_stack,
+                add_titled_with_icon[Some("Player"), &fl!("player"), "audio-generic-symbolic"]: &player,
+                add_titled_with_icon[Some("Lyrics"), &fl!("lyrics"), "lyrics-symbolic"]: &lyrics_stack,
             },
         }
 

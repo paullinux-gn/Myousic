@@ -3,18 +3,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use gtk::{glib, prelude::*};
-use i18n_embed_fl::fl;
 use relm4::ComponentSender;
 use relm4::actions::{RelmAction, RelmActionGroup};
 use relm4::adw::prelude::AdwDialogExt;
 use relm4::prelude::*;
 use relm4_components::open_dialog::*;
 
-use crate::I18N;
 use crate::app::{AppModel, AppMsg};
 use crate::backend::gst_audio_effects::ReplayGainMode;
 use crate::bottom_bar::BottomBarModel;
 use crate::drag_overlay::DragOverlayModel;
+use crate::fl;
 use crate::menu::MenuModel;
 use crate::sheet_layout::SheetModel;
 use crate::shortcuts::{
@@ -64,12 +63,8 @@ pub fn init_dialogs(
             })
     };
 
-    open_dialog_song
-        .widget()
-        .set_title(&fl!(I18N, "select-song"));
-    open_dialog_folder
-        .widget()
-        .set_title(&fl!(I18N, "select-folder"));
+    open_dialog_song.widget().set_title(&fl!("select-song"));
+    open_dialog_folder.widget().set_title(&fl!("select-folder"));
 
     (open_dialog_folder, open_dialog_song)
 }

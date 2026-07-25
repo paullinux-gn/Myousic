@@ -5,7 +5,6 @@
 use gtk::glib::GString;
 use gtk::prelude::WidgetExt;
 use gtk::{FileLauncher, gio, prelude::*};
-use i18n_embed_fl::fl;
 use rand::prelude::*;
 use relm4::abstractions::Toaster;
 use relm4::adw::prelude::*;
@@ -17,7 +16,6 @@ use std::path::PathBuf;
 use std::str::FromStr;
 use std::sync::Arc;
 
-use crate::ATTRIBUTE_HOST_PATH;
 use crate::about::About;
 use crate::backend::cover_cache::CoverCache;
 use crate::backend::gst_audio_effects::ReplayGainMode;
@@ -26,7 +24,6 @@ use crate::backend::track_info::TrackInfo;
 use crate::backend::utils::{Settings, open_paths, portal_request_background, read_txt, write_txt};
 use crate::bottom_bar::{BottomBarModel, BottomBarMsg};
 use crate::drag_overlay::DragOverlayModel;
-use crate::i18n::I18N;
 use crate::init::{
     init_controllers, init_dialogs, register_shortcuts, signals_from_enviroment, ui_signals_handler,
 };
@@ -36,6 +33,7 @@ use crate::sheet_layout::SheetMsg::SetLyrics;
 use crate::sheet_layout::{SheetModel, SheetMsg};
 use crate::track_item::TrackItem;
 use crate::tracklist::{PlaylistModel, PlaylistMsg};
+use crate::{ATTRIBUTE_HOST_PATH, fl};
 
 #[tracker::track]
 #[derive(Debug)]
@@ -224,9 +222,9 @@ impl Component for AppModel {
                             adw::StatusPage {
                                 set_margin_start: 12,
                                 set_margin_end: 12,
-                                set_icon_name: Some(&fl!(I18N, "title")),
+                                set_icon_name: Some(&fl!("title")),
                                 set_title: "Vinyl",
-                                set_description: Some(&fl!(I18N, "initial-description")),
+                                set_description: Some(&fl!("initial-description")),
                                 gtk::Box {
                                     set_orientation: gtk::Orientation::Vertical,
                                     set_halign: gtk::Align::Center,
@@ -237,17 +235,17 @@ impl Component for AppModel {
                                         set_halign: gtk::Align::Center,
                                         set_spacing: 12,
                                         gtk::Button {
-                                            set_label: &fl!(I18N, "restore-playlist"),
+                                            set_label: &fl!("restore-playlist"),
                                             set_css_classes: &["pill", "suggested-action"],
                                             connect_clicked => AppMsg::RestorePlaylist,
                                         },
                                         gtk::Button {
-                                            set_label: &fl!(I18N, "open-folder"),
+                                            set_label: &fl!("open-folder"),
                                             add_css_class: "pill",
                                             connect_clicked => AppMsg::OpenRequest,
                                         },
                                         gtk::Button {
-                                            set_label: &fl!(I18N, "add-song"),
+                                            set_label: &fl!("add-song"),
                                             add_css_class: "pill",
                                             connect_clicked => AppMsg::OpenSong,
                                         },
@@ -264,9 +262,9 @@ impl Component for AppModel {
                                             }
                                         },
                                         gtk::Label {
-                                            set_label: &fl!(I18N, "load-cover-per-track"),
+                                            set_label: &fl!("load-cover-per-track"),
                                             set_has_tooltip: true,
-                                            set_tooltip_text: Some(&fl!(I18N, "load-cover-tooltip")),
+                                            set_tooltip_text: Some(&fl!("load-cover-tooltip")),
                                         }
                                     }
                                 }
@@ -282,7 +280,7 @@ impl Component for AppModel {
                         #[wrap(Some)]
                         set_sidebar = &adw::NavigationPage {
                             set_can_pop: false,
-                            set_title: &fl!(I18N, "now-playing"),
+                            set_title: &fl!("now-playing"),
                             #[wrap(Some)]
                             set_child = &gtk::Box {
                             set_size_request: (350, 300),
@@ -293,7 +291,7 @@ impl Component for AppModel {
                                     #[name(window_sidebar_title)]
                                     #[wrap(Some)]
                                     set_title_widget = &adw::WindowTitle {
-                                        set_title: &fl!(I18N, "now-playing"),
+                                        set_title: &fl!("now-playing"),
                                         set_subtitle: " "
                                     },
                                 },
@@ -312,7 +310,7 @@ impl Component for AppModel {
                                     set_vexpand: true,
                                     set_enable_transitions: true,
                                     set_transition_duration: 100,
-                                    add_titled_with_icon[Some("Player"), &fl!(I18N, "player"), "audio-generic-symbolic"] = &gtk::Box {
+                                    add_titled_with_icon[Some("Player"), &fl!("player"), "audio-generic-symbolic"] = &gtk::Box {
                                         set_orientation: gtk::Orientation::Vertical,
                                         set_valign: gtk::Align::Center,
                                         set_halign: gtk::Align::Fill,
@@ -433,7 +431,7 @@ impl Component for AppModel {
                                                             add_css_class: "circular",
                                                             set_icon_name: "skip-backward-symbolic",
                                                             set_has_tooltip: true,
-                                                            set_tooltip_text: Some(&fl!(I18N, "play-prev-track")),
+                                                            set_tooltip_text: Some(&fl!("play-prev-track")),
                                                             connect_clicked => AppMsg::TrackPrevious
                                                         },
                                                         gtk::Button {
@@ -442,7 +440,7 @@ impl Component for AppModel {
                                                             #[watch]
                                                             set_icon_name: &model.play_pause,
                                                             set_has_tooltip: true,
-                                                            set_tooltip_text: Some(&fl!(I18N, "toggle-play-pause")),
+                                                            set_tooltip_text: Some(&fl!("toggle-play-pause")),
                                                             connect_clicked => AppMsg::TrackPlayPause
                                                         },
                                                         gtk::Button {
@@ -451,7 +449,7 @@ impl Component for AppModel {
                                                             add_css_class: "circular",
                                                             set_icon_name: "skip-forward-symbolic",
                                                             set_has_tooltip: true,
-                                                            set_tooltip_text: Some(&fl!(I18N, "play-next-track")),
+                                                            set_tooltip_text: Some(&fl!("play-next-track")),
                                                             connect_clicked => AppMsg::TrackNext
                                                         },
                                                     },
@@ -466,7 +464,7 @@ impl Component for AppModel {
                                                             set_icon_name: &model.volume_icon,
                                                             set_has_tooltip: true,
                                                             #[watch]
-                                                            set_tooltip_text: Some(&fl!(I18N, "current-volume", volume = format!("{:.0}", model.volume_value.abs() * 100.0))),
+                                                            set_tooltip_text: Some(&fl!("current-volume", "volume" = format!("{:.0}", model.volume_value.abs() * 100.0))),
                                                             #[watch]
                                                             set_class_active: ("accent", model.getting_volume),
                                                             add_css_class: "flat",
@@ -511,9 +509,9 @@ impl Component for AppModel {
                                                             set_has_tooltip: true,
                                                             #[watch]
                                                             set_tooltip_text: Some(&(if model.is_shuffle {
-                                                                fl!(I18N, "disable-shuffle")
+                                                                fl!("disable-shuffle")
                                                             } else {
-                                                                fl!(I18N, "enable-shuffle")
+                                                                fl!("enable-shuffle")
                                                             })),
                                                             #[watch]
                                                             set_active: model.is_shuffle,
@@ -530,9 +528,9 @@ impl Component for AppModel {
                                                             set_has_tooltip: true,
                                                             #[watch]
                                                             set_tooltip_text: Some(&match &model.repeat_stage {
-                                                                    RepeatStage::NotRepeat => fl!(I18N, "do-not-repeat"),
-                                                                    RepeatStage::RepeatPlaylist => fl!(I18N, "repeat-playlist"),
-                                                                    RepeatStage::RepeatTrack => fl!(I18N, "repeat-current-song")
+                                                                    RepeatStage::NotRepeat => fl!("do-not-repeat"),
+                                                                    RepeatStage::RepeatPlaylist => fl!("repeat-playlist"),
+                                                                    RepeatStage::RepeatTrack => fl!("repeat-current-song")
                                                                 }),
                                                             connect_clicked => AppMsg::RepeatTrack,
                                                         },
@@ -541,7 +539,7 @@ impl Component for AppModel {
                                             },
                                         }
                                     },
-                                    add_titled_with_icon[Some("Lyrics"), &fl!(I18N, "lyrics"), "lyrics-symbolic"] = &gtk::Overlay {
+                                    add_titled_with_icon[Some("Lyrics"), &fl!("lyrics"), "lyrics-symbolic"] = &gtk::Overlay {
                                         #[name(lyrics_stack)]
                                         gtk::Stack {
                                             set_transition_type: gtk::StackTransitionType::Crossfade,
@@ -654,7 +652,7 @@ impl Component for AppModel {
                                                 adw::StatusPage {
                                                     set_margin_start: 12,
                                                     set_margin_end: 12,
-                                                    set_title: &fl!(I18N, "no-lyrics"),
+                                                    set_title: &fl!("no-lyrics"),
                                                     set_icon_name: Some("search-symbolic"),
                                                 }
                                             } -> {
@@ -699,7 +697,7 @@ impl Component for AppModel {
                                     pack_end = &gtk::Button {
                                         set_icon_name: "search-symbolic",
                                         set_has_tooltip: true,
-                                        set_tooltip_text: Some(&fl!(I18N, "search-tooltip")),
+                                        set_tooltip_text: Some(&fl!("search-tooltip")),
                                         add_css_class: "flat",
                                         connect_clicked => AppMsg::ToggleSearch
                                     },
@@ -761,7 +759,7 @@ impl Component for AppModel {
                         set_icon_name: Some("attachment-symbolic"),
                         set_margin_start: 12,
                         set_margin_end: 12,
-                        set_title: &fl!(I18N, "drop-song-folder"),
+                        set_title: &fl!("drop-song-folder"),
                         set_width_request: 300,
                         set_hexpand: true,
                     }
@@ -1062,9 +1060,7 @@ impl Component for AppModel {
                     move || {
                         launcher.launch(Some(root), gio::Cancellable::NONE, move |result| {
                             if result.is_err() {
-                                sender.input(AppMsg::AdwToastBuild(
-                                    fl!(I18N, "unable-open-dir").into(),
-                                ));
+                                sender.input(AppMsg::AdwToastBuild(fl!("unable-open-dir").into()));
                             }
                         })
                     }
@@ -1101,7 +1097,7 @@ impl Component for AppModel {
                     let clipboard = gdk::Display::default().unwrap().clipboard();
                     clipboard.set_text(&self.current_lyrics[self.current_lyrics_index].1);
                     sender.input(AppMsg::AdwToastBuild(
-                        fl!(I18N, "successfully-lyrics-copied").into(),
+                        fl!("successfully-lyrics-copied").into(),
                     ))
                 }
             }
@@ -1171,7 +1167,7 @@ impl Component for AppModel {
                 widgets.title.set_label("Title");
                 widgets.artist.set_label("Artist");
                 widgets.album.set_label("Album");
-                widgets.main_window.set_title(Some(&fl!(I18N, "title")));
+                widgets.main_window.set_title(Some(&fl!("title")));
                 self.set_duration(100.0);
                 widgets.cover.set_icon_name(Some("Vinyl"));
                 if !self.vec_for_restore.is_empty() {
@@ -1262,7 +1258,7 @@ impl Component for AppModel {
                     widgets.artist_label.set_label(track.artist());
                     // Set window title as title and artist of current track
                     widgets.main_window.set_title(Some(
-                        &(title.to_string() + " - " + artist + " - " + &fl!(I18N, "title")),
+                        &(title.to_string() + " - " + artist + " - " + &fl!("title")),
                     ));
                     widgets.window_sidebar_title.set_subtitle(track.title());
                     self.lyrics.clear();
@@ -1345,9 +1341,7 @@ impl Component for AppModel {
                     self.set_current_lyrics(clone_lyrics);
                 } else {
                     self.menu.emit(MenuMsg::SetOpenDirActionEnabled(false));
-                    sender.input(AppMsg::AdwToastBuild(
-                        fl!(I18N, "error-update-music-box").into(),
-                    ))
+                    sender.input(AppMsg::AdwToastBuild(fl!("error-update-music-box").into()))
                 }
             }
             AppMsg::UpdateUiInitialTrack => {
@@ -1371,7 +1365,7 @@ impl Component for AppModel {
                 let toast = adw::Toast::builder()
                     .title(message)
                     .timeout(4)
-                    .button_label(fl!(I18N, "play"))
+                    .button_label(fl!("play"))
                     .build();
                 let index = self.player_state.len() - 1;
                 glib::clone!(
@@ -1445,9 +1439,7 @@ impl Component for AppModel {
             }
             AppMsg::SeekPositonLyrics(value) => {
                 if value > self.duration as i64 {
-                    sender.input(AppMsg::AdwToastBuild(
-                        fl!(I18N, "position-not-found").into(),
-                    ))
+                    sender.input(AppMsg::AdwToastBuild(fl!("position-not-found").into()))
                 } else {
                     self.set_position(value as f64);
                     self.sheet_layout.emit(SheetMsg::GetPosition(value as f64));
@@ -1620,7 +1612,7 @@ impl Component for AppModel {
                             vec.iter().filter(|path| path.exists()).collect();
                         if existing_path.is_empty() {
                             sender.input(AppMsg::AdwToastBuild(
-                                fl!(I18N, "playlist-restore-not-found").into(),
+                                fl!("playlist-restore-not-found").into(),
                             ));
                         } else {
                             self.set_vec_for_restore(vec);
@@ -1632,7 +1624,7 @@ impl Component for AppModel {
                         }
                     } else {
                         sender.input(AppMsg::AdwToastBuild(
-                            fl!(I18N, "playlist-restore-not-found").into(),
+                            fl!("playlist-restore-not-found").into(),
                         ));
                     }
                 } else {

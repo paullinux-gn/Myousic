@@ -32,8 +32,8 @@
             },
             "build-commands": [
                 "cargo fetch --manifest-path Cargo.toml --verbose",
-                "cargo build --release",
-                "install -Dm0755 target/release/vinyl-player ${FLATPAK_DEST}/bin/vinyl-player",
+                "cargo build",
+                "install -Dm0755 target/debug/vinyl-player ${FLATPAK_DEST}/bin/vinyl-player",
                 "install -Dm0644 data/hicolor/scalable/apps/page.codeberg.M23Snezhok.Vinyl.Devel.svg ${FLATPAK_DEST}/share/icons/hicolor/scalable/apps/${FLATPAK_ID}.svg",
                 "install -Dm0644 data/hicolor/symbolic/apps/page.codeberg.M23Snezhok.Vinyl.Devel-symbolic.svg ${FLATPAK_DEST}/share/icons/hicolor/symbolic/apps/${FLATPAK_ID}-symbolic.svg",
                 "install -Dm0644 data/page.codeberg.M23Snezhok.Vinyl.desktop ${FLATPAK_DEST}/share/applications/${FLATPAK_ID}.desktop",
