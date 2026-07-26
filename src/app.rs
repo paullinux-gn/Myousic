@@ -690,6 +690,7 @@ impl Component for AppModel {
                                             #[watch]
                                             set_active: model.playlist.model().selection_mode,
                                             set_icon_name: "selection-mode-symbolic",
+                                            set_tooltip_text: Some("Select the Tracks in the Playlist"),
                                             add_css_class: "flat",
                                             connect_clicked => AppMsg::SelectionModeToggle,
                                         },
