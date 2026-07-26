@@ -27,7 +27,6 @@ open-file-picker = Ouvrir le sélecteur de fichiers
 clear-playlist = Effacer la liste de lecture
 find-songs = Trouver des chansons
 switch-tabs = Changer d’onglet dans la barre latérale
-toggle-sidebar = Afficher ou masquer la barre latérale
 copy-line-lyrics = Copier une ligne des paroles
 playlist = Liste de lecture
 ui = Interface
