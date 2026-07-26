@@ -30,7 +30,6 @@ open-file-picker = Ava failivalija
 clear-playlist = Tühjenda esitusleond
 find-songs = Otsi lugusid
 switch-tabs = Vaheta vahekaarte külgpaanil
-toggle-sidebar = Lülita külgpaan sisse/välja
 copy-line-lyrics = Kopeeri laulusõnade rida
 playlist = Esitusloend
 ui = Kasutajaliides
