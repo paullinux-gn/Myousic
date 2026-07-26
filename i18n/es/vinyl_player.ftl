@@ -67,3 +67,7 @@ open-directory = Abrir directorio
 mono-audio-mode = Sonido en mono
 background-playback = Reproducción en segundo plano
 now-playing = Reproduciendo
+select-tracks-playlist = Selecciona las canciones de la lista de reproducción
+select-all-tracks = Seleccionar todas las pistas
+unselect-all-tracks = Desmarcar todas las pistas
+remove-selected-tracks = Eliminar las pistas seleccionadas
