@@ -27,7 +27,6 @@ open-file-picker = Dobrir lo selector de fichièrs
 clear-playlist = Escafar la lista de lectura
 find-songs = Trobar de cançons
 switch-tabs = Bascular los onglets sus la barra laterala
-toggle-sidebar = Afichar o amagar lo panèl lateral
 copy-line-lyrics = Copiar la linha de las paraulas
 playlist = Lista de lectura
 ui = Interfàcia utilizaire
