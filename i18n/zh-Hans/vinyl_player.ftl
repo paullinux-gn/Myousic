@@ -27,7 +27,6 @@ open-file-picker = 打开文件选择器
 clear-playlist = 清除播放列表
 find-songs = 查找歌曲
 switch-tabs = 切换侧边栏上的标签页
-toggle-sidebar = 切换侧边栏
 copy-line-lyrics = 复制歌词行
 playlist = 播放列表
 ui = 用户界面

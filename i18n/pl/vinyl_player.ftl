@@ -8,7 +8,6 @@ player = Gracz
 lyrics = Tekst piosenki
 playlist = Playlista
 copy-line-lyrics = Skopiuj wers tekstu piosenki
-toggle-sidebar = Przełącz pasek boczny
 switch-tabs = Przełączaj karty na pasku bocznym
 clear-playlist = Wyczyść playlistę
 open-file-picker = Otwórz okno wyboru plików

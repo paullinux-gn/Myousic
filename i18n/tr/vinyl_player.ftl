@@ -27,7 +27,6 @@ open-file-picker = Dosya seçiciyi aç
 clear-playlist = Çalma listesini temizle
 find-songs = Şarkıları bul
 switch-tabs = Kenar çubuğunda sekmeler arası geçiş yap
-toggle-sidebar = Kenar çubuğunu aç/kapat
 copy-line-lyrics = Şarkı sözü satırını kopyala
 playlist = Çalma Listesi
 ui = Arayüz

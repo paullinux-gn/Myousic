@@ -26,7 +26,6 @@ open-folder-picker = Avaa kansionvalitsin
 open-file-picker = Avaa tiedostonvalitsin
 clear-playlist = Tyhjennä soittolista
 find-songs = Etsi kappaleita
-toggle-sidebar = Sivupalkki päällä/pois
 copy-line-lyrics = Kopioi rivi sanoituksista
 playlist = Soittolista
 ui = Käyttöliittymä

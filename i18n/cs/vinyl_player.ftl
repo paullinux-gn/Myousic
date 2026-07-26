@@ -25,7 +25,6 @@ open-file-picker = Otevřít výběr souborů
 clear-playlist = Vymazat seznam skladeb
 find-songs = Najít skladby
 switch-tabs = Přepínání záložek na postranním panelu
-toggle-sidebar = Přepnout postranní panel
 copy-line-lyrics = Zkopíruj řádek textu písně
 lyrics = Text písně
 select-song = Vyberte skladbu

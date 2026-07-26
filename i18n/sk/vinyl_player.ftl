@@ -18,7 +18,6 @@ no-lyrics = Text piesne nie je k dispozícii
 keyboard-shortcuts = Klávesové skratky
 quit = Ukončiť
 switch-tabs = Prepínanie kariet na bočnom paneli
-toggle-sidebar = Zobraziť bočný panel
 track = Sledovať
 off = Vypnuté
 album = Album

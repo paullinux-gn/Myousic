@@ -27,7 +27,6 @@ open-file-picker = Fayl tanlovchisini oching
 clear-playlist = Pleylistni tozalash
 find-songs = Qo'shiqlarni toping
 switch-tabs = Taraflarda yorliqlarni almashtiring
-toggle-sidebar = Yon panelni almashtirish
 copy-line-lyrics = Qo'shiq matnining satrini nusxalash
 lyrics = Qo'shiq matnlari
 player = O'yinchi

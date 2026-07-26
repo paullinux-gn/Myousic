@@ -27,7 +27,6 @@ open-file-picker = फ़ाइल पिकर खोलें
 clear-playlist = प्लेलिस्ट साफ़ करें
 find-songs = गाने ढूँढें
 switch-tabs = साइडबार के टैब बदलें
-toggle-sidebar = साइडबार दिखाएँ/छिपाएँ
 copy-line-lyrics = बोल की पंक्ति कॉपी करें
 playlist = प्लेलिस्ट
 ui = यूज़र इंटरफेस

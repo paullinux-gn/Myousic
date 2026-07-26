@@ -27,7 +27,6 @@ open-file-picker = Файлды таңдаушыны ашу
 clear-playlist = Плейлистті тазалау
 find-songs = Әндерді іздеңіз
 switch-tabs = Жанбадағы қойындыларды ауыстыру
-toggle-sidebar = Жандық панельді қосу/өшіру
 copy-line-lyrics = Ән мәтінінің жолын көшіру
 playlist = Плейлист
 lyrics = Сөздер

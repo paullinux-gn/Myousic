@@ -27,7 +27,6 @@ open-file-picker = Abrir la selección de archivos
 clear-playlist = Borrar lista de reproducción
 find-songs = Buscar canciones
 switch-tabs = Cambiar de pestaña en la barra lateral
-toggle-sidebar = Alternar barra lateral
 copy-line-lyrics = Copia una línea de la letra de la canción
 playlist = Lista de reproducción
 ui = Interfaz de usuario

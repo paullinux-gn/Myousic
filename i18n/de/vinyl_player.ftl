@@ -28,7 +28,6 @@ tracks-listed-here = Deine Titel werden hier aufgelistet
 search-tracks = Titel suchen
 no-tracks-available = Es sind keine Titel verfügbar
 added-track = Titel hinzugefügt
-toggle-sidebar = Seitenleiste umschalten
 error-play-track = Fehler beim Abspielen des Titels
 clear-playlist = Wiedergabeliste löschen
 clear = Löschen
