@@ -83,3 +83,5 @@ tracks-selected =
         [few] Выбрано { $count } трека
        *[other] Выбрано { $count } треков
     }
+move-next-line = Перейти на следующую строку текста
+move-previous-line = Перейти на предыдущую строку текста
