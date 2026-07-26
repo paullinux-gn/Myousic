@@ -13,7 +13,12 @@ tracks-listed-here = Ваши треки будут показаны здесь
 search-tracks = Искать треки
 no-tracks-available = Нет доступных треков
 added-track = Добавлен трек
-added-tracks = Добавлены треки { $count }
+added-tracks =
+    { $count ->
+        [one] Добавлен { $count } трек
+        [few] Добавлено { $count } трека
+        *[other] Добавлено { $count } треков
+    }
 add-folder = Добавить папку
 add-song = Добавить трек
 clear = Очистить
@@ -67,3 +72,14 @@ unable-open-dir = Не удается открыть каталог
 background-playback = Фоновое воспроизведение
 now-playing = Сейчас играет
 mono-audio-mode = Моно режим
+select-tracks-playlist = Выбрать треки из плейлиста
+select-all-tracks = Выбрать все треки
+unselect-all-tracks = Снять выделение со всех треков
+remove-selected-tracks = Удалить выбранные треки
+no-tracks-selected = Нет выбранных треков
+tracks-selected =
+    { $count ->
+        [one] Выбран { $count } трек
+        [few] Выбрано { $count } трека
+       *[other] Выбрано { $count } треков
+    }
