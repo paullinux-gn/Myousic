@@ -71,3 +71,9 @@ select-tracks-playlist = Selecciona las canciones de la lista de reproducción
 select-all-tracks = Seleccionar todas las pistas
 unselect-all-tracks = Desmarcar todas las pistas
 remove-selected-tracks = Eliminar las pistas seleccionadas
+no-tracks-selected = No hay pistas seleccionadas
+tracks-selected =
+    { $count ->
+        [1] { $count } pista seleccionada
+       *[other] { $count } pistas seleccionadas
+    }
