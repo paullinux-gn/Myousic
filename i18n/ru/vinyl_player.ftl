@@ -14,11 +14,11 @@ search-tracks = Искать треки
 no-tracks-available = Нет доступных треков
 added-track = Добавлен трек
 added-tracks =
-	    { $count ->
-	        [one] Добавлен { $count } трек
-	        [few] Добавлено { $count } трека
-	       *[other] Добавлено { $count } треков
-	    }
+    { $count ->
+        [one] Добавлен { $count } трек
+        [few] Добавлено { $count } трека
+        *[other] Добавлено { $count } треков
+    }
 add-folder = Добавить папку
 add-song = Добавить трек
 clear = Очистить
@@ -79,7 +79,7 @@ remove-selected-tracks = Удалить выбранные треки
 no-tracks-selected = Нет выбранных треков
 tracks-selected =
     { $count ->
-        [one] { $count } трек выбран
+        [one] Выбран { $count } трек
         [few] Выбрано { $count } трека
        *[other] Выбрано { $count } треков
     }
