@@ -27,7 +27,6 @@ open-file-picker = Open file picker
 clear-playlist = Clear playlist
 find-songs = Find songs
 switch-tabs = Switch tabs on sidebar
-toggle-sidebar = Toggle sidebar
 copy-line-lyrics = Copy line of lyrics
 playlist = Playlist
 ui = UI
