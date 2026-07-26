@@ -690,7 +690,7 @@ impl Component for AppModel {
                                             #[watch]
                                             set_active: model.playlist.model().selection_mode,
                                             set_icon_name: "selection-mode-symbolic",
-                                            set_tooltip_text: Some("Select the Tracks in the Playlist"),
+                                            set_tooltip_text: Some(&fl!("select-tracks-playlist")),
                                             add_css_class: "flat",
                                             connect_clicked => AppMsg::SelectionModeToggle,
                                         },
@@ -721,7 +721,7 @@ impl Component for AppModel {
                                     pack_start = &gtk::Button {
                                         set_icon_name: "edit-select-all-symbolic",
                                         set_has_tooltip: true,
-                                        set_tooltip_text: Some("Select All Tracks"),
+                                        set_tooltip_text: Some(&fl!("select-all-tracks")),
                                         connect_clicked => AppMsg::ToggleSelectAllTracks,
                                     },
                                     #[wrap(Some)]
@@ -733,7 +733,7 @@ impl Component for AppModel {
                                         set_icon_name: "user-trash-symbolic",
                                         add_css_class: "flat",
                                         set_has_tooltip: true,
-                                        set_tooltip_text: Some("Remove Selected Tracks"),
+                                        set_tooltip_text: Some(&fl!("remove-selected-tracks")),
                                         #[watch]
                                         set_sensitive: !model.vec_for_remove.is_empty(),
                                         connect_clicked => AppMsg::RemoveTracks,
@@ -934,23 +934,19 @@ impl Component for AppModel {
                 if &icon == "edit-select-none-symbolic" {
                     widgets
                         .select_all_button
-                        .set_tooltip_text(Some("Unselect All Tracks"));
+                        .set_tooltip_text(Some(&fl!("unselect-all-tracks")));
                 } else {
                     widgets
                         .select_all_button
-                        .set_tooltip_text(Some("Select All Tracks"));
+                        .set_tooltip_text(Some(&fl!("select-all-tracks")));
                 }
                 widgets.select_all_button.set_icon_name(icon.as_ref())
             }
             AppMsg::AddToVecForRemove(idx) => {
                 self.vec_for_remove.push(idx as usize);
-                if self.vec_for_remove.len() == 1 {
-                    widgets.tracks_label.set_label("1 track selected");
-                } else {
-                    widgets
-                        .tracks_label
-                        .set_label(&format!("{} tracks selected", self.vec_for_remove.len()));
-                }
+                widgets
+                    .tracks_label
+                    .set_label(&fl!("tracks-selected", "count" = self.vec_for_remove.len()));
                 if self.vec_for_remove.len() == self.player_state.len() {
                     self.playlist.emit(PlaylistMsg::SetAllTracksSelect(true));
                     sender.input(AppMsg::ChangeSelectAllTracksIcon(
@@ -962,13 +958,12 @@ impl Component for AppModel {
                 if let Some(pos) = self.vec_for_remove.iter().position(|&x| x == idx as usize) {
                     self.vec_for_remove.remove(pos);
                     if self.vec_for_remove.is_empty() {
-                        widgets.tracks_label.set_label("No tracks selected");
-                    } else if self.vec_for_remove.len() == 1 {
-                        widgets.tracks_label.set_label("1 track selected");
+                        widgets.tracks_label.set_label(&fl!("no-tracks-selected"));
                     } else {
-                        widgets
-                            .tracks_label
-                            .set_label(&format!("{} tracks selected", self.vec_for_remove.len()));
+                        widgets.tracks_label.set_label(&fl!(
+                            "tracks-selected",
+                            "count" = self.vec_for_remove.len()
+                        ));
                     }
                     if !self.vec_for_remove.len() != 0 {
                         self.playlist.emit(PlaylistMsg::SetAllTracksSelect(false));

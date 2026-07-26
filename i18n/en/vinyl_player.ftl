@@ -67,3 +67,13 @@ unable-open-dir = Unable to open directory
 mono-audio-mode = Mono Audio Mode
 background-playback = Background Playback
 now-playing = Now playing
+select-tracks-playlist = Select the Tracks in the Playlist
+select-all-tracks = Select All Tracks
+unselect-all-tracks = Unselect All Tracks
+remove-selected-tracks = Remove Selected Tracks
+no-tracks-selected = No tracks selected
+tracks-selected =
+    { $count ->
+        [1] { $count } track selected
+       *[other] { $count } tracks selected
+    }
