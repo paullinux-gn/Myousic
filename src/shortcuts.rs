@@ -60,8 +60,8 @@ impl SimpleComponent for ShortcutsView {
 
             add = adw::ShortcutsSection::new(Some(&fl!("lyrics"))) {
                 add = adw::ShortcutsItem::from_action(&fl!("copy-line-lyrics"), "ui_action_group.copy_action"),
-                add = adw::ShortcutsItem::from_action("Move to the next line of lyrics", "playback_action_group.next_lyrics_line"),
-                add = adw::ShortcutsItem::from_action("Move to the previous line of lyrics", "playback_action_group.previous_lyrics_line"),
+                add = adw::ShortcutsItem::from_action(&fl!("move-next-line"), "playback_action_group.next_lyrics_line"),
+                add = adw::ShortcutsItem::from_action(&fl!("move-previous-line"), "playback_action_group.previous_lyrics_line"),
             },
 
             add = adw::ShortcutsSection::new(Some(&fl!("playback"))) {

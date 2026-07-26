@@ -77,3 +77,5 @@ tracks-selected =
         [1] { $count } track selected
        *[other] { $count } tracks selected
     }
+move-next-line = Move to the next line of lyrics
+move-previous-line = Move to the previous line of lyrics
