@@ -373,15 +373,16 @@ impl RelmGridItem for TrackItem {
         ));
         self.signal_handler_check_button = Some(signal_handler_check_button);
 
-        let signal_handler_selection_button = widgets.selected_button.connect_clicked(glib::clone!(
-            #[strong(rename_to=sender)]
-            self.sender,
-            #[strong(rename_to=position)]
-            self.position,
-            move |_| {
-                sender.input(AppMsg::TrackSelectedSelectionMode(position.get()));
-            }
-        ));
+        let signal_handler_selection_button =
+            widgets.selected_button.connect_clicked(glib::clone!(
+                #[strong(rename_to=sender)]
+                self.sender,
+                #[strong(rename_to=position)]
+                self.position,
+                move |_| {
+                    sender.input(AppMsg::TrackSelectedSelectionMode(position.get()));
+                }
+            ));
         self.signal_handler_selection_button = Some(signal_handler_selection_button);
 
         let signal_handler_simple_button = widgets.button.connect_clicked(glib::clone!(
