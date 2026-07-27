@@ -115,8 +115,6 @@ pub async fn open_paths(
     sort: bool,
     detail_scan: bool,
 ) -> Vec<Arc<TrackInfo>> {
-    sender.input(AppMsg::Progress(0.0));
-
     if let Err(e) = sender.input_sender().send(AppMsg::Progress(0.0)) {
         error!("Failed to send Progress: {:?}", e);
     }
