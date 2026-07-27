@@ -333,7 +333,6 @@ impl RelmGridItem for TrackItem {
                     if modifiers.contains(gtk::gdk::ModifierType::CONTROL_MASK) {
                         sender.input(AppMsg::SelectionModeToggleWithTrack(position.get()));
                     } else {
-                        println!("{:?}", position);
                         sender.input(AppMsg::TrackSelected(position.get() as usize));
                     }
                 }
