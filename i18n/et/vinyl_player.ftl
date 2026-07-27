@@ -67,3 +67,15 @@ unable-open-dir = Kausta avamine pole võimalik
 background-playback = Taasesitus taustal
 now-playing = Hetkel esitamisel
 mono-audio-mode = Monoheli
+select-tracks-playlist = Vali esitusloendi lood
+select-all-tracks = Vali kõik lood
+unselect-all-tracks = Eemalda kõikide lugude valik
+remove-selected-tracks = Eemalda valitud lood
+no-tracks-selected = Sa pole ühtegi lugu valinud
+tracks-selected =
+    { $count ->
+        [1] { $count } lugu on valitud
+       *[other] { $count } lugu on valitud
+    }
+move-next-line = Mine laulusõnade järgmise rea juurde
+move-previous-line = Mine laulusõnade eelmise rea juurde
