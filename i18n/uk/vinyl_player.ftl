@@ -1,7 +1,7 @@
 title = Vinyl
 restore-playlist = Відновити список відтворення
 open-folder = Додати теку
-initial-description = Виберіть файл чи теку або перетягніть файли з вашого файлового менеджеру до вікна програми
+initial-description = Оберіть файл чи теку або перетягніть файли з вашого файлового менеджеру до вікна програми
 no-lyrics = Текст пісні відсутній
 drop-song-folder = Перетягніть композицію або теку сюди
 successfully-lyrics-copied = Текст скопійовано до буферу обміну
@@ -72,3 +72,14 @@ load-cover-tooltip = Завантажити обкладинки для кожн
 mono-audio-mode = Монофонічний звук
 background-playback = Фонове відтворення
 now-playing = Зараз грає
+select-tracks-playlist = Оберіть композиції у списку відтворення
+select-all-tracks = Обрати усі композиції
+unselect-all-tracks = Зняти вибір усіх композицій
+remove-selected-tracks = Вилучити обрані композиції
+no-tracks-selected = Не обрано жодної композиції
+tracks-selected =
+    { $count ->
+        [one] Обрано { $count } композицію
+        [few] Обрано { $count } композиції
+       *[other] Обрано { $count } композицій
+    }

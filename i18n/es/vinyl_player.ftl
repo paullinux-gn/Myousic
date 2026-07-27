@@ -22,10 +22,10 @@ about = Acerca de
 keyboard-shortcuts = Atajos de teclado
 quit = Salir
 general = General
-open-folder-picker = Abrir la selección de carpetas
-open-file-picker = Abrir la selección de archivos
+open-folder-picker = Abrir el explorador de archivos
+open-file-picker = Abrir selección de archivos
 clear-playlist = Borrar lista de reproducción
-find-songs = Buscar canciones
+find-songs = Encuentra canciones
 switch-tabs = Cambiar de pestaña en la barra lateral
 copy-line-lyrics = Copia una línea de la letra de la canción
 playlist = Lista de reproducción
@@ -36,7 +36,7 @@ select-song = Elige una canción
 select-folder = Elige una carpeta
 error-play-track = Error al reproducir la canción
 error-set-track = Error al configurar la canción
-replaygain = ReplayGain
+replaygain = Normalización del volumen
 album = Álbum
 off = Apagado
 track = Pista
@@ -66,4 +66,16 @@ playback = Playback
 open-directory = Abrir directorio
 mono-audio-mode = Sonido en mono
 background-playback = Reproducción en segundo plano
-now-playing = Ahora en reproducción
+now-playing = Reproduciendo
+select-tracks-playlist = Selecciona las canciones de la lista de reproducción
+select-all-tracks = Seleccionar todas las pistas
+unselect-all-tracks = Desmarcar todas las pistas
+remove-selected-tracks = Eliminar las pistas seleccionadas
+no-tracks-selected = No hay pistas seleccionadas
+tracks-selected =
+    { $count ->
+        [1] { $count } pista seleccionada
+       *[other] { $count } pistas seleccionadas
+    }
+move-next-line = Avanza a la siguiente línea de la canción
+move-previous-line = Retrocede a la línea anterior

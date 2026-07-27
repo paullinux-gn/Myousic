@@ -67,3 +67,15 @@ unable-open-dir = 无法打开目录
 mono-audio-mode = 单声道音频模式
 background-playback = 后台播放
 now-playing = 正在播放
+select-tracks-playlist = 在播放列表中选择曲目
+select-all-tracks = 选择所有曲目
+unselect-all-tracks = 取消选择所有曲目
+remove-selected-tracks = 移除所选曲目
+no-tracks-selected = 未选择任何曲目
+tracks-selected =
+    { $count ->
+        [1] 已选择 { $count } 首曲目
+       *[other] 已选择 { $count } 首曲目
+    }
+move-next-line = 移动到下一行歌词
+move-previous-line = 移动到上一行歌词
