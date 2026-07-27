@@ -286,6 +286,7 @@ pub fn ui_signals_handler(
         move |sv| {
             let sidebar_visible = !sv.shows_content();
             sender.input(AppMsg::SetSidebarVisible(sidebar_visible));
+            sender.input(AppMsg::MoveMenuWidget);
         }
     ));
 
@@ -299,6 +300,7 @@ pub fn ui_signals_handler(
 
     split_view.connect_collapsed_notify(move |sv| {
         sender.input(AppMsg::SetSidebarVisible(!sv.is_collapsed()));
+        sender.input(AppMsg::MoveMenuWidget);
         if !sv.is_collapsed() {
             bottom_sheet.set_open(false);
         }

@@ -170,6 +170,7 @@ pub enum AppMsg {
     ChangeBottomBar(bool),
     ToggleSelectAllTracks,
     ChangeSelectAllTracksIcon(String),
+    MoveMenuWidget,
 }
 
 #[derive(Debug)]
@@ -286,6 +287,7 @@ impl Component for AppModel {
                             set_size_request: (350, 300),
                             set_orientation: gtk::Orientation::Vertical,
                             adw::ToolbarView {
+                                #[name(header_bar_sidebar)]
                                 add_top_bar = &adw::HeaderBar {
                                     pack_start = model.menu.widget(),
                                     #[name(window_sidebar_title)]
@@ -682,7 +684,9 @@ impl Component for AppModel {
                                     set_show_back_button: false,
                                     set_show_title: false,
                                     add_css_class: "menu",
-                                        pack_start = &gtk::Box {
+                                    #[name(main_header_start_box)]
+                                    pack_start = &gtk::Box {
+                                        set_orientation: gtk::Orientation::Horizontal,
                                         append = &gtk::ToggleButton {
                                             set_margin_start: 3,
                                             set_margin_end: 3,
@@ -1123,6 +1127,15 @@ impl Component for AppModel {
             }
             AppMsg::DragEnter => self.set_is_drag(true),
             AppMsg::DragLeave => self.set_is_drag(false),
+            AppMsg::MoveMenuWidget => {
+                let menu = self.menu.widget();
+                menu.unparent();
+                if self.visible_sidebar {
+                    widgets.header_bar_sidebar.pack_start(menu);
+                } else {
+                    widgets.main_header_start_box.prepend(menu);
+                }
+            }
             AppMsg::ToggleSidebar => {
                 self.set_visible_sidebar(!self.visible_sidebar);
                 self.bottom_bar.emit(BottomBarMsg::ToggleMiniPlayer);
