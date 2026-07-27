@@ -20,6 +20,9 @@ pub struct TrackItem {
     sender: ComponentSender<AppModel>,
     signal_handler: Option<SignalHandlerId>,
     signal_handler_selection: Option<SignalHandlerId>,
+    signal_handler_check_button: Option<SignalHandlerId>,
+    signal_handler_selection_button: Option<SignalHandlerId>,
+    signal_handler_simple_button: Option<SignalHandlerId>,
     button_widget: Option<gtk::Button>,
     select_button_widget: Option<gtk::Button>,
     stack: Option<gtk::Stack>,
@@ -63,6 +66,9 @@ impl TrackItem {
             button_widget: None,
             select_button_widget: None,
             signal_handler_selection: Default::default(),
+            signal_handler_check_button: Default::default(),
+            signal_handler_selection_button: Default::default(),
+            signal_handler_simple_button: Default::default(),
             stack: None,
             selection_mode,
             selected: false,
@@ -327,6 +333,7 @@ impl RelmGridItem for TrackItem {
                     if modifiers.contains(gtk::gdk::ModifierType::CONTROL_MASK) {
                         sender.input(AppMsg::SelectionModeToggleWithTrack(position.get()));
                     } else {
+                        println!("{:?}", position);
                         sender.input(AppMsg::TrackSelected(position.get() as usize));
                     }
                 }
@@ -354,6 +361,39 @@ impl RelmGridItem for TrackItem {
                 }
             ));
         self.signal_handler_selection = Some(signal_handler_selection);
+
+        let signal_handler_check_button = widgets.check_button.connect_activate(glib::clone!(
+            #[strong(rename_to=sender)]
+            self.sender,
+            #[strong(rename_to=position)]
+            self.position,
+            move |_| {
+                sender.input(AppMsg::TrackSelectedSelectionMode(position.get()));
+            }
+        ));
+        self.signal_handler_check_button = Some(signal_handler_check_button);
+
+        let signal_handler_selection_button = widgets.selected_button.connect_clicked(glib::clone!(
+            #[strong(rename_to=sender)]
+            self.sender,
+            #[strong(rename_to=position)]
+            self.position,
+            move |_| {
+                sender.input(AppMsg::TrackSelectedSelectionMode(position.get()));
+            }
+        ));
+        self.signal_handler_selection_button = Some(signal_handler_selection_button);
+
+        let signal_handler_simple_button = widgets.button.connect_clicked(glib::clone!(
+            #[strong(rename_to=sender)]
+            self.sender,
+            #[strong(rename_to=position)]
+            self.position,
+            move |_| {
+                sender.input(AppMsg::TrackSelected(position.get() as usize));
+            }
+        ));
+        self.signal_handler_simple_button = Some(signal_handler_simple_button);
 
         if let Some(uuid) = self.info.cover_uuid() {
             let mut cache = CoverCache::global().lock().unwrap();
@@ -394,6 +434,21 @@ impl RelmGridItem for TrackItem {
         if let Some(id_selected) = self.signal_handler_selection.take() {
             widgets.check_button.set_active(false);
             widgets.gesture_click_selected.disconnect(id_selected);
+        }
+
+        if let Some(id_selected) = self.signal_handler_check_button.take() {
+            widgets.check_button.set_active(false);
+            widgets.check_button.disconnect(id_selected);
+        }
+
+        if let Some(id_selected) = self.signal_handler_selection_button.take() {
+            widgets.check_button.set_active(false);
+            widgets.selected_button.disconnect(id_selected);
+        }
+
+        if let Some(id_selected) = self.signal_handler_simple_button.take() {
+            widgets.button.add_css_class("flat");
+            widgets.button.disconnect(id_selected);
         }
     }
 }
