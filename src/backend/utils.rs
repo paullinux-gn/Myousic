@@ -144,7 +144,24 @@ pub async fn open_paths(
     let total = received_paths.len();
     let mut items_backend = Vec::new();
 
-    for (process, path) in received_paths.into_iter().enumerate() {
+    for (process, mut path) in received_paths.into_iter().enumerate() {
+        // Try to gest host path only for path from xdg-portal
+        if path.starts_with("/run/") {
+            path = match xattr::get(&path, "user.document-portal.host-path") {
+                Ok(o) => match o {
+                    Some(p) => match str::from_utf8(&p) {
+                        Ok(s) => {
+                            let host_path = PathBuf::from(s);
+                            // Store host path only if app has access to read
+                            if host_path.exists() { host_path } else { path }
+                        }
+                        Err(_) => path,
+                    },
+                    None => path,
+                },
+                Err(_) => path,
+            };
+        }
         let info = Arc::new(TrackInfo::new(&path, detail_scan));
         items_backend.push(info);
         let progress = (process + 1) as f64 / total as f64;
