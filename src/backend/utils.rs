@@ -46,6 +46,7 @@ impl Settings {
     }
 
     pub fn save(&self) {
+        fs::create_dir_all(&*USER_CONFIG_PATH).ok();
         let path = USER_CONFIG_PATH.join("settings.toml");
 
         if let Ok(toml_string) = toml::to_string_pretty(self) {
