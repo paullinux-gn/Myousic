@@ -19,7 +19,6 @@ pub struct PlaylistModel {
     stack_visible_child: String,
     visible_search: bool,
     miniplayer_visible: bool,
-    play_pause_icon: &'static str,
     pub selection_mode: bool,
     all_tracks_selected: bool,
 }
@@ -131,7 +130,6 @@ impl Component for PlaylistModel {
             stack_visible_child: "empty_playlist".to_string(),
             visible_search: false,
             miniplayer_visible: false,
-            play_pause_icon: "",
             selection_mode: false,
             all_tracks_selected: false,
         };
