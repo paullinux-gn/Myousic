@@ -169,16 +169,16 @@ impl CoverCache {
                 .flat_map(|&b| ext_cover_ext.iter().map(move |&e| format!("{}.{}", b, e)))
                 .collect();
 
-            get_covers(&ext_covers, path);
-
             for dir in ext_dir_basename {
                 let mut dir_path = PathBuf::from(path);
                 dir_path.push(dir);
 
                 if dir_path.is_dir() {
-                    get_covers(&ext_covers, path);
+                    return get_covers(&ext_covers, path);
                 }
             }
+
+            return get_covers(&ext_covers, path);
         }
 
         None
