@@ -67,3 +67,15 @@ toggle-shuffle = Växla mellan slumpvis uppspelning
 mono-audio-mode = Monoljudläge
 background-playback = Bakgrundsuppspelning
 now-playing = Spelas nu
+select-tracks-playlist = Välj spåren i spellistan
+select-all-tracks = Välj alla spår
+unselect-all-tracks = Avmarkera alla spår
+remove-selected-tracks = Ta borta valda spår
+no-tracks-selected = Inga spår valda
+tracks-selected =
+    { $count ->
+        [1] { $count } spår valt
+       *[other] { $count } spår valda
+    }
+move-next-line = Gå till nästa rad med låttext
+move-previous-line = Gå till föregående rad med låttext
