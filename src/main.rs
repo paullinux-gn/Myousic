@@ -15,6 +15,7 @@ mod sheet_layout;
 mod shortcuts;
 mod track_item;
 mod tracklist;
+mod preferences;
 
 use app::AppModel;
 use gtk::prelude::*;
