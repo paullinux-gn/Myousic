@@ -10,22 +10,27 @@ use relm4::{ComponentParts, ComponentSender, adw};
 
 use crate::app::AppMsg;
 use crate::backend::gst_audio_effects::ReplayGainMode;
+use crate::preferences::PreferencesMsg::SetAccessToBackground;
 
 #[derive(Debug)]
 #[tracker::track]
 pub struct PreferencesModel {
-   
+    // TODO: Move fields from AppModel to PreferencesModel
+    background_playback: bool,
+    mono_sound_mode: bool,
+    rp_mode: ReplayGainMode,
 }
 
 #[derive(Debug)]
-pub enum PreferncesMsg {
-
+pub enum PreferencesMsg {
+    SetAccessToBackground(bool),
+    SetReplayGainMode(ReplayGainMode),
 }
 
 #[relm4::component(pub)]
 impl Component for PreferencesModel {
-    type Init = ();
-    type Input = PreferencesModel;
+    type Init = (ReplayGainMode, bool, bool);
+    type Input = PreferencesMsg;
     type Output = AppMsg;
     type CommandOutput = ();
 
@@ -39,7 +44,10 @@ impl Component for PreferencesModel {
                         add_prefix = &gtk::Image {
                             set_align: gtk::Align::Center,
                             set_icon_name: Some("audio-only-symbolic"),
-                        }
+                        },
+                        connect_activate[sender] => move |btn| {
+                            sender.input(SetAccessToBackground(btn.is_active()))
+                        },
                     },
                     add = &adw::SwitchRow {
                         set_title: "Mono Audio Mode",
@@ -51,16 +59,21 @@ impl Component for PreferencesModel {
                     add = &adw::ComboRow {
                         set_title: "ReplayGainMode",
                         set_model: Some(&gtk::StringList::new(&[
-                            "Album",
                             "Track",
+                            "Album",
                             "Off",
                         ])),
-                        set_selected: 2,
+                        #[watch]
+                        set_selected: match model.rp_mode {
+                            ReplayGainMode::Track => 0,
+                            ReplayGainMode::Album => 1,
+                            ReplayGainMode::Off => 2,
+                        },
                         connect_selected_notify[sender] => move |s| {
                             match s.selected() {
-                                0 => sender.output(AppMsg::SetReplayGainMode(ReplayGainMode::Album)).unwrap(),
-                                1 => sender.output(AppMsg::SetReplayGainMode(ReplayGainMode::Track)).unwrap(),
-                                2 => sender.output(AppMsg::SetReplayGainMode(ReplayGainMode::Off)).unwrap(),
+                                0 => sender.input(PreferencesMsg::SetReplayGainMode(ReplayGainMode::Track)),
+                                1 => sender.input(PreferencesMsg::SetReplayGainMode(ReplayGainMode::Album)),
+                                2 => sender.input(PreferencesMsg::SetReplayGainMode(ReplayGainMode::Off)),
                                 _ => {},
                             }
                         },
@@ -71,11 +84,16 @@ impl Component for PreferencesModel {
     }
 
     fn init(
-        _: Self::Init,
+        init: Self::Init,
         root: Self::Root,
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
-        let model = PreferencesModel { tracker: 0 };
+        let model = PreferencesModel { 
+            tracker: 0,
+            background_playback: init.1,
+            mono_sound_mode: init.2,
+            rp_mode: init.0,
+        };
 
         let widgets = view_output!();
 
@@ -88,5 +106,16 @@ impl Component for PreferencesModel {
         message: Self::Input,
         sender: ComponentSender<Self>,
         _root: &Self::Root,
-    ) {}
+    ) {
+        match message {
+            PreferencesMsg::SetReplayGainMode(rp) => {
+                self.set_rp_mode(rp);
+                sender.output(AppMsg::SetReplayGainMode(rp)).ok();
+            }, 
+            PreferencesMsg::SetAccessToBackground(access) => {
+                self.set_background_playback(access);
+                sender.output(AppMsg::SetAccessToBackground(access)).ok();
+            }
+        }
+    }
 }
