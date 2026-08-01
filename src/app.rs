@@ -29,6 +29,7 @@ use crate::init::{
 };
 use crate::lyrics_item::LyricsItem;
 use crate::menu::{MenuModel, MenuMsg};
+use crate::preferences::PreferencesModel;
 use crate::sheet_layout::SheetMsg::SetLyrics;
 use crate::sheet_layout::{SheetModel, SheetMsg};
 use crate::track_item::TrackItem;
@@ -52,6 +53,8 @@ pub struct AppModel {
     menu: Controller<MenuModel>,
     #[tracker::no_eq]
     drag_overlay: Controller<DragOverlayModel>,
+    #[tracker::no_eq]
+    preferences: Controller<PreferencesModel>,
     #[tracker::no_eq]
     lyrics: TypedListView<LyricsItem, gtk::NoSelection>,
     #[tracker::no_eq]
@@ -790,7 +793,7 @@ impl Component for AppModel {
             move || PlayerState::new(Vec::new(), sender)
         )();
 
-        let (playlist, drag_overlay, menu, bottom_bar, sheet_layout) = glib::clone!(
+        let (playlist, drag_overlay, menu, bottom_bar, sheet_layout, preferences) = glib::clone!(
             #[strong]
             root,
             #[strong]
@@ -819,6 +822,7 @@ impl Component for AppModel {
             menu,
             bottom_bar,
             sheet_layout,
+            preferences,
             play_pause: "playback-start-symbolic",
             position: 0.0,
             duration: 100.0,

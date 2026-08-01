@@ -10,6 +10,7 @@ use relm4::{ComponentParts, ComponentSender, adw};
 
 use crate::app::AppMsg;
 use crate::backend::gst_audio_effects::ReplayGainMode;
+use crate::backend::utils::Settings;
 use crate::preferences::PreferencesMsg::SetAccessToBackground;
 
 #[derive(Debug)]
@@ -17,8 +18,8 @@ use crate::preferences::PreferencesMsg::SetAccessToBackground;
 pub struct PreferencesModel {
     // TODO: Move fields from AppModel to PreferencesModel
     background_playback: bool,
-    mono_sound_mode: bool,
-    rp_mode: ReplayGainMode,
+    mono_mode: bool,
+    current_rp_mode: ReplayGainMode,
 }
 
 #[derive(Debug)]
@@ -29,7 +30,7 @@ pub enum PreferencesMsg {
 
 #[relm4::component(pub)]
 impl Component for PreferencesModel {
-    type Init = (ReplayGainMode, bool, bool);
+    type Init = ();
     type Input = PreferencesMsg;
     type Output = AppMsg;
     type CommandOutput = ();
@@ -64,7 +65,7 @@ impl Component for PreferencesModel {
                             "Off",
                         ])),
                         #[watch]
-                        set_selected: match model.rp_mode {
+                        set_selected: match model.current_rp_mode {
                             ReplayGainMode::Track => 0,
                             ReplayGainMode::Album => 1,
                             ReplayGainMode::Off => 2,
@@ -84,15 +85,17 @@ impl Component for PreferencesModel {
     }
 
     fn init(
-        init: Self::Init,
+        _: Self::Init,
         root: Self::Root,
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
+        let settings = Settings::load();
+
         let model = PreferencesModel { 
             tracker: 0,
-            background_playback: init.1,
-            mono_sound_mode: init.2,
-            rp_mode: init.0,
+            background_playback: settings.background_playback,
+            mono_mode: settings.mono_mode,
+            current_rp_mode: settings.replay_gain,
         };
 
         let widgets = view_output!();
@@ -109,7 +112,7 @@ impl Component for PreferencesModel {
     ) {
         match message {
             PreferencesMsg::SetReplayGainMode(rp) => {
-                self.set_rp_mode(rp);
+                self.set_current_rp_mode(rp);
                 sender.output(AppMsg::SetReplayGainMode(rp)).ok();
             }, 
             PreferencesMsg::SetAccessToBackground(access) => {

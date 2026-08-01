@@ -15,6 +15,7 @@ use crate::bottom_bar::BottomBarModel;
 use crate::drag_overlay::DragOverlayModel;
 use crate::fl;
 use crate::menu::MenuModel;
+use crate::preferences::PreferencesModel;
 use crate::sheet_layout::SheetModel;
 use crate::shortcuts::{
     ChangeStackChildAction, CopyAction, FindAction, FullMuteVolumeAction, NextLineAction,
@@ -244,6 +245,7 @@ pub fn init_controllers(
     Controller<MenuModel>,
     Controller<BottomBarModel>,
     Controller<SheetModel>,
+    Controller<PreferencesModel>
 ) {
     let playlist = PlaylistModel::builder()
         .launch(())
@@ -261,6 +263,10 @@ pub fn init_controllers(
         .launch(())
         .forward(sender.input_sender(), |msg| msg);
 
+    let preferences = PreferencesModel::builder()
+        .launch(())
+        .forward(sender.input_sender(), |msg| msg);
+
     let menu = glib::clone!(
         #[strong]
         sender,
@@ -271,7 +277,7 @@ pub fn init_controllers(
             .forward(sender.input_sender(), |msg| msg)
     )();
 
-    (playlist, drag_overlay, menu, bottom_bar, sheet_layout)
+    (playlist, drag_overlay, menu, bottom_bar, sheet_layout, preferences)
 }
 
 pub fn ui_signals_handler(
