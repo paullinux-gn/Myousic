@@ -98,7 +98,8 @@ impl Component for MenuModel {
                 sender,
                 move |_, state: &mut bool| {
                     *state = !*state;
-                    sender.output(AppMsg::SetAccessToBackground(*state)).ok();
+                    // TODO: Remove this action
+                    // sender.output(AppMsg::SetAccessToBackground(*state)).ok();
                 }
             ),
         );

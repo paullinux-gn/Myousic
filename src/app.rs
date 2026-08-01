@@ -21,7 +21,7 @@ use crate::backend::cover_cache::CoverCache;
 use crate::backend::gst_audio_effects::ReplayGainMode;
 use crate::backend::player_state::PlayerState;
 use crate::backend::track_info::TrackInfo;
-use crate::backend::utils::{Settings, open_paths, portal_request_background, read_txt, write_txt};
+use crate::backend::utils::{Settings, open_paths, read_txt, write_txt};
 use crate::bottom_bar::{BottomBarModel, BottomBarMsg};
 use crate::drag_overlay::DragOverlayModel;
 use crate::init::{
@@ -156,9 +156,6 @@ pub enum AppMsg {
     NextLineLyrics,
     PreviousLineLyrics,
     SetMonoSound(bool),
-    SetAccessToBackground(bool),
-    BackgroundGranted,
-    BackgroundDenied,
     ShowWindow,
     RequestCloseWindow,
     SelectionModeToggle,
@@ -1017,25 +1014,6 @@ impl Component for AppModel {
             AppMsg::ShowWindow => {
                 root.set_visible(true);
                 root.present();
-            }
-            AppMsg::BackgroundGranted => self
-                .preferences
-                .emit(PreferencesMsg::SetAccessToBackground(true)),
-            AppMsg::BackgroundDenied => self
-                .preferences
-                .emit(PreferencesMsg::SetAccessToBackground(false)),
-            AppMsg::SetAccessToBackground(access) => {
-                if access {
-                    glib::MainContext::default().spawn_local(glib::clone!(
-                        #[strong]
-                        sender,
-                        async move {
-                            portal_request_background(sender).await;
-                        }
-                    ));
-                } else {
-                    sender.input(AppMsg::BackgroundDenied);
-                }
             }
             AppMsg::SetMonoSound(mono) => {
                 self.set_mono_mode(mono);

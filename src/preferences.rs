@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use gtk::{ListScrollFlags, prelude::*};
+use gtk::{ListScrollFlags, glib, prelude::*};
 use relm4::adw::prelude::{
     ActionRowExt, ComboRowExt, PreferencesDialogExt, PreferencesGroupExt, PreferencesPageExt,
     PreferencesRowExt,
@@ -13,7 +13,7 @@ use relm4::{ComponentParts, ComponentSender, adw};
 
 use crate::app::AppMsg;
 use crate::backend::gst_audio_effects::ReplayGainMode;
-use crate::backend::utils::Settings;
+use crate::backend::utils::{Settings, portal_request_background};
 use crate::preferences::PreferencesMsg::SetAccessToBackground;
 
 #[derive(Debug)]
@@ -27,7 +27,8 @@ pub struct PreferencesModel {
 
 #[derive(Debug)]
 pub enum PreferencesMsg {
-    SetBackgroundPlayback(bool),
+    BackgroundGranted,
+    BackgroundDenied,
     SetAccessToBackground(bool),
     SetReplayGainMode(ReplayGainMode),
 }
@@ -119,10 +120,20 @@ impl Component for PreferencesModel {
                 self.set_current_rp_mode(rp);
                 sender.output(AppMsg::SetReplayGainMode(rp)).ok();
             }
-            PreferencesMsg::SetBackgroundPlayback(bool) => self.set_background_playback(bool),
+            PreferencesMsg::BackgroundGranted => self.set_background_playback(true),
+            PreferencesMsg::BackgroundDenied => self.set_background_playback(false),
             PreferencesMsg::SetAccessToBackground(access) => {
-                sender.input(PreferencesMsg::SetBackgroundPlayback(access));
-                sender.output(AppMsg::SetAccessToBackground(access)).ok();
+                if access {
+                    glib::MainContext::default().spawn_local(glib::clone!(
+                        #[strong]
+                        sender,
+                        async move {
+                            portal_request_background(sender).await;
+                        }
+                    ));
+                } else {
+                    sender.input(PreferencesMsg::BackgroundDenied);
+                }
             }
         }
     }
