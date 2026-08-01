@@ -3,7 +3,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use gtk::{ListScrollFlags, prelude::*};
-use relm4::adw::prelude::{ActionRowExt, ComboRowExt, PreferencesDialogExt, PreferencesGroupExt, PreferencesPageExt, PreferencesRowExt};
+use relm4::adw::prelude::{
+    ActionRowExt, ComboRowExt, PreferencesDialogExt, PreferencesGroupExt, PreferencesPageExt,
+    PreferencesRowExt,
+};
 use relm4::prelude::*;
 use relm4::typed_view::grid::TypedGridView;
 use relm4::{ComponentParts, ComponentSender, adw};
@@ -17,13 +20,14 @@ use crate::preferences::PreferencesMsg::SetAccessToBackground;
 #[tracker::track]
 pub struct PreferencesModel {
     // TODO: Move fields from AppModel to PreferencesModel
-    background_playback: bool,
+    pub background_playback: bool,
     mono_mode: bool,
     current_rp_mode: ReplayGainMode,
 }
 
 #[derive(Debug)]
 pub enum PreferencesMsg {
+    SetBackgroundPlayback(bool),
     SetAccessToBackground(bool),
     SetReplayGainMode(ReplayGainMode),
 }
@@ -91,7 +95,7 @@ impl Component for PreferencesModel {
     ) -> ComponentParts<Self> {
         let settings = Settings::load();
 
-        let model = PreferencesModel { 
+        let model = PreferencesModel {
             tracker: 0,
             background_playback: settings.background_playback,
             mono_mode: settings.mono_mode,
@@ -114,9 +118,10 @@ impl Component for PreferencesModel {
             PreferencesMsg::SetReplayGainMode(rp) => {
                 self.set_current_rp_mode(rp);
                 sender.output(AppMsg::SetReplayGainMode(rp)).ok();
-            }, 
+            }
+            PreferencesMsg::SetBackgroundPlayback(bool) => self.set_background_playback(bool),
             PreferencesMsg::SetAccessToBackground(access) => {
-                self.set_background_playback(access);
+                sender.input(PreferencesMsg::SetBackgroundPlayback(access));
                 sender.output(AppMsg::SetAccessToBackground(access)).ok();
             }
         }

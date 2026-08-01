@@ -29,7 +29,7 @@ use crate::init::{
 };
 use crate::lyrics_item::LyricsItem;
 use crate::menu::{MenuModel, MenuMsg};
-use crate::preferences::PreferencesModel;
+use crate::preferences::{PreferencesModel, PreferencesMsg};
 use crate::sheet_layout::SheetMsg::SetLyrics;
 use crate::sheet_layout::{SheetModel, SheetMsg};
 use crate::track_item::TrackItem;
@@ -64,7 +64,6 @@ pub struct AppModel {
     player_state: PlayerState,
     #[tracker::no_eq]
     scroll_animation: Option<adw::Animation>,
-    access_to_back: bool,
     play_pause: &'static str,
     position: f64,
     duration: f64,
@@ -816,7 +815,6 @@ impl Component for AppModel {
             drag_overlay,
             toaster: Toaster::default(),
             scroll_animation: None,
-            access_to_back: settings.background_playback,
             tracker: 0,
             playlist,
             menu,
@@ -1010,7 +1008,7 @@ impl Component for AppModel {
                 }
             }
             AppMsg::RequestCloseWindow => {
-                if self.access_to_back {
+                if self.preferences.model().background_playback {
                     root.set_visible(false);
                 } else {
                     sender.input(AppMsg::Quit);
@@ -1020,8 +1018,12 @@ impl Component for AppModel {
                 root.set_visible(true);
                 root.present();
             }
-            AppMsg::BackgroundGranted => self.set_access_to_back(true),
-            AppMsg::BackgroundDenied => self.set_access_to_back(false),
+            AppMsg::BackgroundGranted => self
+                .preferences
+                .emit(PreferencesMsg::SetAccessToBackground(true)),
+            AppMsg::BackgroundDenied => self
+                .preferences
+                .emit(PreferencesMsg::SetAccessToBackground(false)),
             AppMsg::SetAccessToBackground(access) => {
                 if access {
                     glib::MainContext::default().spawn_local(glib::clone!(
@@ -1722,7 +1724,7 @@ impl Component for AppModel {
         self.settings.separate_scan_covers = self.more_detail_tag_scan;
         self.settings.replay_gain = self.current_rp_mode;
         self.settings.mono_mode = self.mono_mode;
-        self.settings.background_playback = self.access_to_back;
+        self.settings.background_playback = self.preferences.model().background_playback;
         self.settings.save();
     }
 }

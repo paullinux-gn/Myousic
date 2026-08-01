@@ -245,7 +245,7 @@ pub fn init_controllers(
     Controller<MenuModel>,
     Controller<BottomBarModel>,
     Controller<SheetModel>,
-    Controller<PreferencesModel>
+    Controller<PreferencesModel>,
 ) {
     let playlist = PlaylistModel::builder()
         .launch(())
@@ -277,7 +277,14 @@ pub fn init_controllers(
             .forward(sender.input_sender(), |msg| msg)
     )();
 
-    (playlist, drag_overlay, menu, bottom_bar, sheet_layout, preferences)
+    (
+        playlist,
+        drag_overlay,
+        menu,
+        bottom_bar,
+        sheet_layout,
+        preferences,
+    )
 }
 
 pub fn ui_signals_handler(

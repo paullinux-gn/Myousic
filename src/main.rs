@@ -11,11 +11,11 @@ mod i18n;
 mod init;
 mod lyrics_item;
 mod menu;
+mod preferences;
 mod sheet_layout;
 mod shortcuts;
 mod track_item;
 mod tracklist;
-mod preferences;
 
 use app::AppModel;
 use gtk::prelude::*;
