@@ -16,7 +16,6 @@ pub struct MenuModel {
     action_clear_playlist: RelmAction<ActionClearPlaylist>,
     action_reload_library: RelmAction<ActionReloadLibrary>,
     action_open_directory: RelmAction<OpenDirectoryAction>,
-    actions_rp: RelmAction<SetReplayGainMode>,
 }
 
 #[derive(Debug)]
@@ -88,67 +87,6 @@ impl Component for MenuModel {
         app.set_accelerators_for_action::<ActionQuit>(&["<primary>Q"]);
         app.set_accelerators_for_action::<ActionReloadLibrary>(&["<primary>R"]);
         app.set_accelerators_for_action::<OpenDirectoryAction>(&["<primary>D"]);
-
-        let background_playback_from_settings = init.3;
-
-        let action_back_playback: RelmAction<ActionBackgroundPlayback> = RelmAction::new_stateful(
-            &background_playback_from_settings,
-            glib::clone!(
-                #[strong]
-                sender,
-                move |_, state: &mut bool| {
-                    *state = !*state;
-                    // TODO: Remove this action
-                    // sender.output(AppMsg::SetAccessToBackground(*state)).ok();
-                }
-            ),
-        );
-
-        let mono_mode_from_settings = init.2;
-
-        let always_mono_action: RelmAction<ActionMonoMode> = RelmAction::new_stateful(
-            &mono_mode_from_settings,
-            glib::clone!(
-                #[strong]
-                sender,
-                move |_, state: &mut bool| {
-                    *state = !*state;
-                    // TODO: Remove this action
-                    // sender.output(AppMsg::SetMonoSound(*state)).ok();
-                }
-            ),
-        );
-
-        // sender
-        //     .output(AppMsg::SetMonoSound(mono_mode_from_settings))
-        //     .ok();
-
-        let rp_mode_from_settings: u8 = match init.1 {
-            ReplayGainMode::Off => 2,
-            ReplayGainMode::Track => 0,
-            ReplayGainMode::Album => 1,
-        };
-
-        // We can't use ReplayGainMode directly, because glib requires to implement a bunch of useless traits
-        let actions_rp: RelmAction<SetReplayGainMode> = RelmAction::new_stateful_with_target_value(
-            &rp_mode_from_settings,
-            glib::clone!(
-                #[strong]
-                sender,
-                move |_, state: &mut u8, value: u8| {
-                    *state = value;
-                    let mode = match value {
-                        0 => ReplayGainMode::Track,
-                        1 => ReplayGainMode::Album,
-                        _ => ReplayGainMode::Off,
-                    };
-
-                    // sender.output(AppMsg::SetReplayGainMode(mode)).ok();
-                }
-            ),
-        );
-
-        // sender.output(AppMsg::SetReplayGainMode(init.1)).ok();
 
         let action_reload_library: RelmAction<ActionReloadLibrary> = {
             RelmAction::new_stateless(glib::clone!(
@@ -224,7 +162,6 @@ impl Component for MenuModel {
         let mut actions_group = RelmActionGroup::<MainMenuActionGroup>::new();
         actions_group.add_action(action_open_request);
         actions_group.add_action(action_open_song);
-        actions_group.add_action(always_mono_action);
         actions_group.add_action((glib::clone!(
             #[strong]
             action_clear_playlist,
@@ -242,18 +179,11 @@ impl Component for MenuModel {
             action_reload_library,
             move || action_reload_library
         ))());
-        actions_group.add_action((glib::clone!(
-            #[strong]
-            actions_rp,
-            move || actions_rp
-        ))());
-        actions_group.add_action(action_back_playback);
         actions_group.register_for_widget(&init.0);
 
         let model = MenuModel {
             action_clear_playlist,
             action_reload_library,
-            actions_rp,
             action_open_directory,
         };
 
@@ -279,7 +209,8 @@ impl Component for MenuModel {
                 self.action_open_directory.set_enabled(enabled);
             }
             MenuMsg::SetRpActionEnabled(enabled) => {
-                self.actions_rp.set_enabled(enabled);
+                // Change this action on PreferencesEnabled
+                // self.actions_rp.set_enabled(enabled);
             }
             MenuMsg::OpenPrimaryMenu => {
                 widgets.menu_button.popup();
