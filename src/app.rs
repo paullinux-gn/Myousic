@@ -18,7 +18,6 @@ use std::sync::Arc;
 
 use crate::about::About;
 use crate::backend::cover_cache::CoverCache;
-use crate::backend::gst_audio_effects::ReplayGainMode;
 use crate::backend::player_state::PlayerState;
 use crate::backend::track_info::TrackInfo;
 use crate::backend::utils::{Settings, open_paths, read_txt, write_txt};
@@ -79,7 +78,6 @@ pub struct AppModel {
     current_lyrics: Vec<(Option<f64>, String)>,
     current_lyrics_index: usize,
     is_scroll_lyrics: bool,
-    more_detail_tag_scan: bool,
     settings: Settings,
     vec_for_remove: Vec<usize>,
     action_bar_revealed: bool,
@@ -255,7 +253,7 @@ impl Component for AppModel {
                                         set_spacing: 5,
                                         gtk::CheckButton {
                                             #[watch]
-                                            set_active: model.more_detail_tag_scan,
+                                            set_active: model.preferences.model().separate_covers,
                                             connect_active_notify[sender] => move |btn| {
                                                 sender.input(AppMsg::SetDetailScan(btn.is_active()));
                                             }
@@ -830,7 +828,6 @@ impl Component for AppModel {
             current_lyrics: vec![],
             current_lyrics_index: 0,
             is_scroll_lyrics: false,
-            more_detail_tag_scan: settings.separate_scan_covers,
             settings,
             vec_for_remove: vec![],
             action_bar_revealed: false,
@@ -902,7 +899,7 @@ impl Component for AppModel {
             AppMsg::ToggleSearch => self.playlist.emit(PlaylistMsg::ToggleSearch),
             AppMsg::OpenRequest => self.open_dialog_folder.emit(OpenDialogMsg::Open),
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
-            AppMsg::SetDetailScan(active) => self.set_more_detail_tag_scan(active),
+            AppMsg::SetDetailScan(active) => self.preferences.emit(PreferencesMsg::SetSeparateCovers(active)),
             AppMsg::OpenPrimaryMenu => self.menu.emit(MenuMsg::OpenPrimaryMenu),
             AppMsg::SelectionModeToggle => self.playlist.emit(PlaylistMsg::SelectionModeToggle),
             AppMsg::SetActionBarVisible(visible) => self.set_action_bar_revealed(visible),
@@ -1509,11 +1506,11 @@ impl Component for AppModel {
                 sender.oneshot_command(glib::clone!(
                     #[strong]
                     sender,
-                    #[strong(rename_to=more_detail_tag_scan)]
-                    self.more_detail_tag_scan,
+                    #[strong(rename_to=separate_covers)]
+                    self.preferences.model().separate_covers,
                     async move {
                         let items_backend =
-                            open_paths(paths, sender, sort, more_detail_tag_scan).await;
+                            open_paths(paths, sender, sort, separate_covers).await;
                         CommandMsg::AddFiles(items_backend)
                     }
                 ));
@@ -1622,11 +1619,11 @@ impl Component for AppModel {
                         sender,
                         #[strong(rename_to=vec_for_restore)]
                         self.vec_for_restore,
-                        #[strong(rename_to=more_detail_tag_scan)]
-                        self.more_detail_tag_scan,
+                        #[strong(rename_to=separate_covers)]
+                        self.preferences.model().separate_covers,
                         async move {
                             let items_backend =
-                                open_paths(vec_for_restore, sender, false, more_detail_tag_scan)
+                                open_paths(vec_for_restore, sender, false, separate_covers)
                                     .await;
                             CommandMsg::RestoreFiles(items_backend)
                         }
@@ -1695,7 +1692,7 @@ impl Component for AppModel {
         } else {
             write_txt(&self.vec_for_restore, 0, 0.0)
         }
-        self.settings.separate_scan_covers = self.more_detail_tag_scan;
+        self.settings.separate_scan_covers = self.preferences.model().separate_covers;
         self.settings.replay_gain = self.preferences.model().current_rp_mode;
         self.settings.mono_mode = self.preferences.model().mono_mode;
         self.settings.background_playback = self.preferences.model().background_playback;

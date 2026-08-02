@@ -32,6 +32,7 @@ pub enum PreferencesMsg {
     SetAccessToBackground(bool),
     SetReplayGainMode(ReplayGainMode),
     SetMonoSound(bool),
+    SetSeparateCovers(bool)
 }
 
 #[relm4::component(pub)]
@@ -127,6 +128,9 @@ impl Component for PreferencesModel {
             PreferencesMsg::SetMonoSound(mono) => {
                 self.set_mono_mode(mono);
                 sender.output(AppMsg::SetMonoSound).ok();
+            }
+            PreferencesMsg::SetSeparateCovers(separate) => {
+                self.set_separate_covers(separate);
             }
             PreferencesMsg::BackgroundGranted => self.set_background_playback(true),
             PreferencesMsg::BackgroundDenied => self.set_background_playback(false),
