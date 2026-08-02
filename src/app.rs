@@ -153,7 +153,7 @@ pub enum AppMsg {
     OpenCurrentDirectory,
     NextLineLyrics,
     PreviousLineLyrics,
-    SetMonoSound(bool),
+    SetMonoSound,
     ShowWindow,
     RequestCloseWindow,
     SelectionModeToggle,
@@ -1009,8 +1009,7 @@ impl Component for AppModel {
                 root.set_visible(true);
                 root.present();
             }
-            AppMsg::SetMonoSound(mono) => {
-                self.preferences.emit(PreferencesMsg::SetMonoSound(mono));
+            AppMsg::SetMonoSound => {
                 self.player_state
                     .set_mono(self.preferences.model().mono_mode);
             }

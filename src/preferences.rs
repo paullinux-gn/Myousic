@@ -53,7 +53,7 @@ impl Component for PreferencesModel {
                             set_icon_name: Some("audio-only-symbolic"),
                         },
                         connect_activate[sender] => move |btn| {
-                            sender.input(SetAccessToBackground(btn.is_active()))
+                            sender.input(PreferencesMsg::SetAccessToBackground(btn.is_active()))
                         },
                     },
                     add = &adw::SwitchRow {
@@ -61,7 +61,10 @@ impl Component for PreferencesModel {
                         add_prefix = &gtk::Image {
                             set_align: gtk::Align::Center,
                             set_icon_name: Some("audio-only-symbolic"),
-                        }
+                        },
+                        connect_activate[sender] => move |btn| {
+                            sender.input(PreferencesMsg::SetMonoSound(btn.is_active()))
+                        },
                     },
                     add = &adw::ComboRow {
                         set_title: "ReplayGainMode",
@@ -121,7 +124,10 @@ impl Component for PreferencesModel {
                 self.set_current_rp_mode(rp);
                 sender.output(AppMsg::SetReplayGainMode).ok();
             }
-            PreferencesMsg::SetMonoSound(mono) => self.set_mono_mode(mono),
+            PreferencesMsg::SetMonoSound(mono) => {
+                self.set_mono_mode(mono);
+                sender.output(AppMsg::SetMonoSound).ok();
+            }
             PreferencesMsg::BackgroundGranted => self.set_background_playback(true),
             PreferencesMsg::BackgroundDenied => self.set_background_playback(false),
             PreferencesMsg::SetAccessToBackground(access) => {
