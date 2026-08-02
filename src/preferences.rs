@@ -21,7 +21,7 @@ use crate::preferences::PreferencesMsg::SetAccessToBackground;
 pub struct PreferencesModel {
     // TODO: Move fields from AppModel to PreferencesModel
     pub background_playback: bool,
-    mono_mode: bool,
+    pub mono_mode: bool,
     current_rp_mode: ReplayGainMode,
 }
 
@@ -31,6 +31,7 @@ pub enum PreferencesMsg {
     BackgroundDenied,
     SetAccessToBackground(bool),
     SetReplayGainMode(ReplayGainMode),
+    SetMonoSound(bool),
 }
 
 #[relm4::component(pub)]
@@ -120,6 +121,7 @@ impl Component for PreferencesModel {
                 self.set_current_rp_mode(rp);
                 sender.output(AppMsg::SetReplayGainMode(rp)).ok();
             }
+            PreferencesMsg::SetMonoSound(mono) => self.set_mono_mode(mono),
             PreferencesMsg::BackgroundGranted => self.set_background_playback(true),
             PreferencesMsg::BackgroundDenied => self.set_background_playback(false),
             PreferencesMsg::SetAccessToBackground(access) => {

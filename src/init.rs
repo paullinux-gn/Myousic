@@ -237,7 +237,6 @@ pub fn init_controllers(
     root: adw::ApplicationWindow,
     sender: ComponentSender<AppModel>,
     rp_mode: ReplayGainMode,
-    mono_mode: bool,
     background_playback: bool,
 ) -> (
     Controller<PlaylistModel>,
@@ -273,7 +272,8 @@ pub fn init_controllers(
         #[strong(rename_to=main_window)]
         root,
         move || MenuModel::builder()
-            .launch((main_window, rp_mode, mono_mode, background_playback))
+            // false is stub, need to delete
+            .launch((main_window, rp_mode, false, background_playback))
             .forward(sender.input_sender(), |msg| msg)
     )();
 

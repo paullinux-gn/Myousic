@@ -71,7 +71,6 @@ pub struct AppModel {
     repeat_stage: RepeatStage,
     repeat_icon: &'static str,
     current_rp_mode: ReplayGainMode,
-    mono_mode: bool,
     is_shuffle: bool,
     volume_value: f64,
     volume_icon: &'static str,
@@ -796,11 +795,9 @@ impl Component for AppModel {
             sender,
             #[strong(rename_to=rp_mode)]
             settings.replay_gain,
-            #[strong(rename_to=mono_mode)]
-            settings.mono_mode,
             #[strong(rename_to=background_playback)]
             settings.background_playback,
-            move || init_controllers(root, sender, rp_mode, mono_mode, background_playback)
+            move || init_controllers(root, sender, rp_mode, background_playback)
         )();
 
         let model = AppModel {
@@ -826,7 +823,6 @@ impl Component for AppModel {
             repeat_stage: RepeatStage::NotRepeat,
             repeat_icon: "playlist-consecutive-symbolic",
             current_rp_mode: settings.replay_gain,
-            mono_mode: settings.mono_mode,
             is_shuffle: false,
             volume_value: 1.0,
             volume_icon: "volume-high-symbolic",
@@ -1016,8 +1012,9 @@ impl Component for AppModel {
                 root.present();
             }
             AppMsg::SetMonoSound(mono) => {
-                self.set_mono_mode(mono);
-                self.player_state.set_mono(self.mono_mode);
+                self.preferences.emit(PreferencesMsg::SetMonoSound(mono));
+                self.player_state
+                    .set_mono(self.preferences.model().mono_mode);
             }
             AppMsg::SetReplayGainMode(mode) => {
                 self.set_current_rp_mode(mode);
@@ -1701,7 +1698,7 @@ impl Component for AppModel {
         }
         self.settings.separate_scan_covers = self.more_detail_tag_scan;
         self.settings.replay_gain = self.current_rp_mode;
-        self.settings.mono_mode = self.mono_mode;
+        self.settings.mono_mode = self.preferences.model().mono_mode;
         self.settings.background_playback = self.preferences.model().background_playback;
         self.settings.save();
     }
