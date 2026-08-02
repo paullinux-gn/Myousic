@@ -52,7 +52,7 @@ impl Component for PreferencesModel {
                             set_align: gtk::Align::Center,
                             set_icon_name: Some("audio-only-symbolic"),
                         },
-                        connect_activate[sender] => move |btn| {
+                        connect_active_notify[sender] => move |btn| {
                             sender.input(PreferencesMsg::SetAccessToBackground(btn.is_active()))
                         },
                     },
@@ -62,7 +62,7 @@ impl Component for PreferencesModel {
                             set_align: gtk::Align::Center,
                             set_icon_name: Some("audio-only-symbolic"),
                         },
-                        connect_activate[sender] => move |btn| {
+                        connect_active_notify[sender] => move |btn| {
                             sender.input(PreferencesMsg::SetMonoSound(btn.is_active()))
                         },
                     },
