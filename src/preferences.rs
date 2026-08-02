@@ -14,7 +14,6 @@ use relm4::{ComponentParts, ComponentSender, adw};
 use crate::app::AppMsg;
 use crate::backend::gst_audio_effects::ReplayGainMode;
 use crate::backend::utils::{Settings, portal_request_background};
-use crate::preferences::PreferencesMsg::SetAccessToBackground;
 
 #[derive(Debug)]
 #[tracker::track]
@@ -23,6 +22,7 @@ pub struct PreferencesModel {
     pub background_playback: bool,
     pub mono_mode: bool,
     pub current_rp_mode: ReplayGainMode,
+    pub separate_covers: bool,
 }
 
 #[derive(Debug)]
@@ -105,6 +105,7 @@ impl Component for PreferencesModel {
             background_playback: settings.background_playback,
             mono_mode: settings.mono_mode,
             current_rp_mode: settings.replay_gain,
+            separate_covers: settings.separate_scan_covers,
         };
 
         let widgets = view_output!();
@@ -112,9 +113,8 @@ impl Component for PreferencesModel {
         ComponentParts { model, widgets }
     }
 
-    fn update_with_view(
+    fn update(
         &mut self,
-        widgets: &mut Self::Widgets,
         message: Self::Input,
         sender: ComponentSender<Self>,
         _root: &Self::Root,
