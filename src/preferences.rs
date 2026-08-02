@@ -14,6 +14,7 @@ use relm4::{ComponentParts, ComponentSender, adw};
 use crate::app::AppMsg;
 use crate::backend::gst_audio_effects::ReplayGainMode;
 use crate::backend::utils::{Settings, portal_request_background};
+use crate::fl;
 
 #[derive(Debug)]
 #[tracker::track]
@@ -65,6 +66,16 @@ impl Component for PreferencesModel {
                         },
                         connect_active_notify[sender] => move |btn| {
                             sender.input(PreferencesMsg::SetMonoSound(btn.is_active()))
+                        },
+                    },
+                    add = &adw::SwitchRow {
+                        set_title: &fl!("load-cover-per-track"),
+                        add_prefix = &gtk::Image {
+                            set_align: gtk::Align::Center,
+                            set_icon_name: Some("audio-only-symbolic"),
+                        },
+                        connect_active_notify[sender] => move |btn| {
+                            sender.input(PreferencesMsg::SetSeparateCovers(btn.is_active()))
                         },
                     },
                     add = &adw::ComboRow {
