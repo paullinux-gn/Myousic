@@ -142,12 +142,12 @@ impl Component for MenuModel {
                         _ => ReplayGainMode::Off,
                     };
 
-                    sender.output(AppMsg::SetReplayGainMode(mode)).ok();
+                    // sender.output(AppMsg::SetReplayGainMode(mode)).ok();
                 }
             ),
         );
 
-        sender.output(AppMsg::SetReplayGainMode(init.1)).ok();
+        // sender.output(AppMsg::SetReplayGainMode(init.1)).ok();
 
         let action_reload_library: RelmAction<ActionReloadLibrary> = {
             RelmAction::new_stateless(glib::clone!(

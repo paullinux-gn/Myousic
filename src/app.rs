@@ -70,7 +70,6 @@ pub struct AppModel {
     getting_position: bool,
     repeat_stage: RepeatStage,
     repeat_icon: &'static str,
-    current_rp_mode: ReplayGainMode,
     is_shuffle: bool,
     volume_value: f64,
     volume_icon: &'static str,
@@ -148,7 +147,7 @@ pub enum AppMsg {
     StartLyricsScroll,
     EndLyricsScroll,
     CopyLyricsLine,
-    SetReplayGainMode(ReplayGainMode),
+    SetReplayGainMode,
     SetDetailScan(bool),
     OpenPrimaryMenu,
     OpenCurrentDirectory,
@@ -822,7 +821,6 @@ impl Component for AppModel {
             getting_volume: false,
             repeat_stage: RepeatStage::NotRepeat,
             repeat_icon: "playlist-consecutive-symbolic",
-            current_rp_mode: settings.replay_gain,
             is_shuffle: false,
             volume_value: 1.0,
             volume_icon: "volume-high-symbolic",
@@ -1016,9 +1014,9 @@ impl Component for AppModel {
                 self.player_state
                     .set_mono(self.preferences.model().mono_mode);
             }
-            AppMsg::SetReplayGainMode(mode) => {
-                self.set_current_rp_mode(mode);
-                self.player_state.set_replaygain(self.current_rp_mode);
+            AppMsg::SetReplayGainMode => {
+                self.player_state
+                    .set_replaygain(self.preferences.model().current_rp_mode);
             }
             AppMsg::OpenCurrentDirectory => {
                 let file = gio::File::for_path(self.player_state.get_track().unwrap().path());
@@ -1697,7 +1695,7 @@ impl Component for AppModel {
             write_txt(&self.vec_for_restore, 0, 0.0)
         }
         self.settings.separate_scan_covers = self.more_detail_tag_scan;
-        self.settings.replay_gain = self.current_rp_mode;
+        self.settings.replay_gain = self.preferences.model().current_rp_mode;
         self.settings.mono_mode = self.preferences.model().mono_mode;
         self.settings.background_playback = self.preferences.model().background_playback;
         self.settings.save();

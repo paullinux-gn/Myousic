@@ -22,7 +22,7 @@ pub struct PreferencesModel {
     // TODO: Move fields from AppModel to PreferencesModel
     pub background_playback: bool,
     pub mono_mode: bool,
-    current_rp_mode: ReplayGainMode,
+    pub current_rp_mode: ReplayGainMode,
 }
 
 #[derive(Debug)]
@@ -119,7 +119,7 @@ impl Component for PreferencesModel {
         match message {
             PreferencesMsg::SetReplayGainMode(rp) => {
                 self.set_current_rp_mode(rp);
-                sender.output(AppMsg::SetReplayGainMode(rp)).ok();
+                sender.output(AppMsg::SetReplayGainMode).ok();
             }
             PreferencesMsg::SetMonoSound(mono) => self.set_mono_mode(mono),
             PreferencesMsg::BackgroundGranted => self.set_background_playback(true),
