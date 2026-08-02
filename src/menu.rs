@@ -57,15 +57,7 @@ impl Component for MenuModel {
                 &fl!("reload-library") => ActionReloadLibrary,
             },
             section! {
-                &fl!("mono-audio-mode") => ActionMonoMode,
-                &fl!("background-playback") => ActionBackgroundPlayback,
-                &fl!("replaygain") {
-                    &fl!("track") => SetReplayGainMode(0_u8),
-                    &fl!("album")  => SetReplayGainMode(1_u8),
-                    &fl!("off")  => SetReplayGainMode(2_u8),
-                }
-            },
-            section! {
+                "Preferences" => PreferencesAction,
                 &fl!("about") => ActionAbout,
                 &fl!("keyboard-shortcuts") => ShortcutsAction
             },
@@ -87,6 +79,16 @@ impl Component for MenuModel {
         app.set_accelerators_for_action::<ActionQuit>(&["<primary>Q"]);
         app.set_accelerators_for_action::<ActionReloadLibrary>(&["<primary>R"]);
         app.set_accelerators_for_action::<OpenDirectoryAction>(&["<primary>D"]);
+
+        let action_preferences: RelmAction<PreferencesAction> = {
+            RelmAction::new_stateless(glib::clone!(
+                #[strong]
+                sender,
+                move |_| {
+                    sender.output(AppMsg::ShowPreferencesDialog).ok();
+                }
+            ))
+        };
 
         let action_reload_library: RelmAction<ActionReloadLibrary> = {
             RelmAction::new_stateless(glib::clone!(
@@ -174,6 +176,7 @@ impl Component for MenuModel {
             move || action_open_directory
         ))());
         actions_group.add_action(about_action);
+        actions_group.add_action(action_preferences);
         actions_group.add_action((glib::clone!(
             #[strong]
             action_reload_library,
@@ -231,11 +234,4 @@ relm4::new_stateless_action!(ActionQuit, MainMenuActionGroup, "quit");
 relm4::new_stateless_action!(ActionAbout, MainMenuActionGroup, "about");
 relm4::new_stateless_action!(ActionReloadLibrary, MainMenuActionGroup, "reload_library");
 relm4::new_stateless_action!(OpenDirectoryAction, MainMenuActionGroup, "open_directory");
-relm4::new_stateful_action!(ActionMonoMode, MainMenuActionGroup, "always_mono", (), bool);
-relm4::new_stateful_action!(
-    ActionBackgroundPlayback,
-    MainMenuActionGroup,
-    "background_playback",
-    (),
-    bool
-);
+relm4::new_stateless_action!(PreferencesAction, MainMenuActionGroup, "preferences_dialog");

@@ -168,6 +168,7 @@ pub enum AppMsg {
     ToggleSelectAllTracks,
     ChangeSelectAllTracksIcon(String),
     MoveMenuWidget,
+    ShowPreferencesDialog,
 }
 
 #[derive(Debug)]
@@ -906,6 +907,7 @@ impl Component for AppModel {
             AppMsg::SelectionModeToggle => self.playlist.emit(PlaylistMsg::SelectionModeToggle),
             AppMsg::SetActionBarVisible(visible) => self.set_action_bar_revealed(visible),
             AppMsg::ToggleSelectAllTracks => self.playlist.emit(PlaylistMsg::ToggleSelectAllTracks),
+            AppMsg::ShowPreferencesDialog => self.preferences.widget().present(Some(root)),
             AppMsg::SelectRangeTracks(end_pos) => {
                 if let Some(&start_pos) = self.vec_for_remove.last() {
                     for pos in self.vec_for_remove.iter() {
