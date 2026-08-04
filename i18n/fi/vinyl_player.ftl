@@ -62,3 +62,19 @@ unable-open-dir = Kansion avaaminen ei onnistu
 switch-tabs = Vaihda sivupalkin välilehtiä
 off = Pois
 load-cover-per-track = Lataa kansikuvitus kappalekohtaisesti
+load-cover-tooltip = Lataa kansikuvan jokaiselle kappaleelle erikseen. Saattaa käyttää enemmän muistia.
+mono-audio-mode = Mono-äänitila
+background-playback = Taustatoisto
+now-playing = Nyt toistetaan
+select-tracks-playlist = Valitse kappaleet soittolistalta
+select-all-tracks = Valitse kaikki kappaleet
+unselect-all-tracks = Poista kaikkien kappaleiden valinta
+remove-selected-tracks = Poista valitut kappaleet
+no-tracks-selected = Kappaleita ei ole valittu
+tracks-selected =
+    { $count ->
+        [1] { $count } kappale valittu
+       *[other] { $count } kappaletta valittu
+    }
+move-next-line = Siirry seuraavalle riville sanoituksessa
+move-previous-line = Siirry edelliselle riville sanoituksessa
