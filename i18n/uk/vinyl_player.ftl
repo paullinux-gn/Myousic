@@ -56,8 +56,8 @@ repeat-playlist = Повторити усі композиції
 repeat-current-song = Повторювати поточну композицію
 search-tooltip = Шукати композиції у списку відтворення
 main-menu = Головне меню
-open-directory = Додати теку
-open-current-directory = Додати поточну теку
+open-directory = Відкрити теку
+open-current-directory = Відкрити поточну теку
 open-primary-menu = Відкрити головне меню
 playback = Відтворення
 increase-volume = Підвищити гучність
@@ -66,7 +66,7 @@ mute-sound = Вимкнути звук
 seek-forward = Перемотати вперед
 seek-backward = Перемотати назад
 toggle-shuffle = Перемкнути перемішування списку відтворення
-unable-open-dir = Не вдалося додати теку
+unable-open-dir = Не вдалося відкрити теку
 load-cover-per-track = Завантажити обкладинки індивідуально
 load-cover-tooltip = Завантажити обкладинки для кожної композиції окремо. Використовує більше оперативної пам'яті.
 mono-audio-mode = Монофонічний звук
@@ -83,3 +83,5 @@ tracks-selected =
         [few] Обрано { $count } композиції
        *[other] Обрано { $count } композицій
     }
+move-next-line = Перейти до наступного рядка тексту пісні
+move-previous-line = Перейти до минулого рядка тексту пісні
