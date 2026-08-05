@@ -16,12 +16,13 @@ pub struct MenuModel {
     action_clear_playlist: RelmAction<ActionClearPlaylist>,
     action_reload_library: RelmAction<ActionReloadLibrary>,
     action_open_directory: RelmAction<OpenDirectoryAction>,
+    action_preferences: RelmAction<PreferencesAction>,
 }
 
 #[derive(Debug)]
 pub enum MenuMsg {
     SetActionsEnabled(bool),
-    SetRpActionEnabled(bool),
+    SetPreferencesActionEnabled(bool),
     SetOpenDirActionEnabled(bool),
     OpenPrimaryMenu,
 }
@@ -176,7 +177,11 @@ impl Component for MenuModel {
             move || action_open_directory
         ))());
         actions_group.add_action(about_action);
-        actions_group.add_action(action_preferences);
+        actions_group.add_action((glib::clone!(
+            #[strong]
+            action_preferences,
+            move || action_preferences
+        ))());
         actions_group.add_action((glib::clone!(
             #[strong]
             action_reload_library,
@@ -188,6 +193,7 @@ impl Component for MenuModel {
             action_clear_playlist,
             action_reload_library,
             action_open_directory,
+            action_preferences,
         };
 
         let widgets = view_output!();
@@ -211,9 +217,8 @@ impl Component for MenuModel {
             MenuMsg::SetOpenDirActionEnabled(enabled) => {
                 self.action_open_directory.set_enabled(enabled);
             }
-            MenuMsg::SetRpActionEnabled(enabled) => {
-                // Change this action on PreferencesEnabled
-                // self.actions_rp.set_enabled(enabled);
+            MenuMsg::SetPreferencesActionEnabled(enabled) => {
+                self.action_preferences.set_enabled(enabled);
             }
             MenuMsg::OpenPrimaryMenu => {
                 widgets.menu_button.popup();

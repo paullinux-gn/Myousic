@@ -899,7 +899,9 @@ impl Component for AppModel {
             AppMsg::ToggleSearch => self.playlist.emit(PlaylistMsg::ToggleSearch),
             AppMsg::OpenRequest => self.open_dialog_folder.emit(OpenDialogMsg::Open),
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
-            AppMsg::SetDetailScan(active) => self.preferences.emit(PreferencesMsg::SetSeparateCovers(active)),
+            AppMsg::SetDetailScan(active) => self
+                .preferences
+                .emit(PreferencesMsg::SetSeparateCovers(active)),
             AppMsg::OpenPrimaryMenu => self.menu.emit(MenuMsg::OpenPrimaryMenu),
             AppMsg::SelectionModeToggle => self.playlist.emit(PlaylistMsg::SelectionModeToggle),
             AppMsg::SetActionBarVisible(visible) => self.set_action_bar_revealed(visible),
@@ -1194,14 +1196,14 @@ impl Component for AppModel {
                 widgets.progress_bar.set_visible(true);
                 widgets.progress_bar.set_fraction(process);
                 self.menu.emit(MenuMsg::SetActionsEnabled(false));
-                self.menu.emit(MenuMsg::SetRpActionEnabled(false));
+                self.menu.emit(MenuMsg::SetPreferencesActionEnabled(false));
             }
             AppMsg::ProgressFinished => {
                 widgets.progress_bar.set_visible(false);
                 self.playlist
                     .emit(PlaylistMsg::ChangeStackChild("full_playlist".to_string()));
                 self.menu.emit(MenuMsg::SetActionsEnabled(true));
-                self.menu.emit(MenuMsg::SetRpActionEnabled(
+                self.menu.emit(MenuMsg::SetPreferencesActionEnabled(
                     self.player_state.replaygain_available(),
                 ));
             }
@@ -1509,8 +1511,7 @@ impl Component for AppModel {
                     #[strong(rename_to=separate_covers)]
                     self.preferences.model().separate_covers,
                     async move {
-                        let items_backend =
-                            open_paths(paths, sender, sort, separate_covers).await;
+                        let items_backend = open_paths(paths, sender, sort, separate_covers).await;
                         CommandMsg::AddFiles(items_backend)
                     }
                 ));
@@ -1623,8 +1624,7 @@ impl Component for AppModel {
                         self.preferences.model().separate_covers,
                         async move {
                             let items_backend =
-                                open_paths(vec_for_restore, sender, false, separate_covers)
-                                    .await;
+                                open_paths(vec_for_restore, sender, false, separate_covers).await;
                             CommandMsg::RestoreFiles(items_backend)
                         }
                     ));
