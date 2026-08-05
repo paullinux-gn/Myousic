@@ -2,13 +2,12 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use gtk::{ListScrollFlags, glib, prelude::*};
+use gtk::glib;
 use relm4::adw::prelude::{
     ActionRowExt, ComboRowExt, PreferencesDialogExt, PreferencesGroupExt, PreferencesPageExt,
     PreferencesRowExt,
 };
 use relm4::prelude::*;
-use relm4::typed_view::grid::TypedGridView;
 use relm4::{ComponentParts, ComponentSender, adw};
 
 use crate::app::AppMsg;
@@ -50,6 +49,7 @@ impl Component for PreferencesModel {
                     set_title: "Playback",
                     add = &adw::SwitchRow {
                         set_title: "Background Playback",
+                        set_active: model.background_playback,
                         add_prefix = &gtk::Image {
                             set_align: gtk::Align::Center,
                             set_icon_name: Some("audio-only-symbolic"),
@@ -60,6 +60,7 @@ impl Component for PreferencesModel {
                     },
                     add = &adw::SwitchRow {
                         set_title: "Mono Audio Mode",
+                        set_active: model.mono_mode,
                         add_prefix = &gtk::Image {
                             set_align: gtk::Align::Center,
                             set_icon_name: Some("audio-only-symbolic"),
@@ -70,6 +71,9 @@ impl Component for PreferencesModel {
                     },
                     add = &adw::SwitchRow {
                         set_title: &fl!("load-cover-per-track"),
+                        // Here we don't need #[watch]
+                        // It's only init value
+                        set_active: model.separate_covers,
                         add_prefix = &gtk::Image {
                             set_align: gtk::Align::Center,
                             set_icon_name: Some("audio-only-symbolic"),
@@ -85,7 +89,6 @@ impl Component for PreferencesModel {
                             "Album",
                             "Off",
                         ])),
-                        #[watch]
                         set_selected: match model.current_rp_mode {
                             ReplayGainMode::Track => 0,
                             ReplayGainMode::Album => 1,
