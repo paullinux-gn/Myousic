@@ -46,14 +46,14 @@ impl Component for PreferencesModel {
                 add = &adw::PreferencesGroup {
                     set_title: "Playback",
                     add = &adw::SwitchRow {
-                        set_title: "Background Playback",
+                        set_title: &fl!("background-playback"),
                         set_active: model.background_playback,
                         connect_active_notify[sender] => move |btn| {
                             sender.input(PreferencesMsg::SetAccessToBackground(btn.is_active()))
                         },
                     },
                     add = &adw::SwitchRow {
-                        set_title: "Mono Audio Mode",
+                        set_title: &fl!("mono-audio-mode"),
                         set_active: model.mono_mode,
                         connect_active_notify[sender] => move |btn| {
                             sender.input(PreferencesMsg::SetMonoSound(btn.is_active()))
@@ -69,11 +69,11 @@ impl Component for PreferencesModel {
                         },
                     },
                     add = &adw::ComboRow {
-                        set_title: "ReplayGainMode",
+                        set_title: &fl!("replaygain"),
                         set_model: Some(&gtk::StringList::new(&[
-                            "Track",
-                            "Album",
-                            "Off",
+                            &fl!("track"),
+                            &fl!("album"),
+                            &fl!("off"),
                         ])),
                         set_selected: match model.current_rp_mode {
                             ReplayGainMode::Track => 0,
