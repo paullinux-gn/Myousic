@@ -10,7 +10,6 @@ use relm4::prelude::*;
 use relm4_components::open_dialog::*;
 
 use crate::app::{AppModel, AppMsg};
-use crate::backend::gst_audio_effects::ReplayGainMode;
 use crate::bottom_bar::BottomBarModel;
 use crate::drag_overlay::DragOverlayModel;
 use crate::fl;
@@ -236,8 +235,6 @@ pub fn register_shortcuts(root: &adw::ApplicationWindow, sender: &ComponentSende
 pub fn init_controllers(
     root: adw::ApplicationWindow,
     sender: ComponentSender<AppModel>,
-    rp_mode: ReplayGainMode,
-    background_playback: bool,
 ) -> (
     Controller<PlaylistModel>,
     Controller<DragOverlayModel>,
@@ -272,8 +269,7 @@ pub fn init_controllers(
         #[strong(rename_to=main_window)]
         root,
         move || MenuModel::builder()
-            // false is stub, need to delete
-            .launch((main_window, rp_mode, false, background_playback))
+            .launch(main_window)
             .forward(sender.input_sender(), |msg| msg)
     )();
 

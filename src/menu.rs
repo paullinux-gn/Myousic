@@ -7,7 +7,6 @@ use relm4::actions::*;
 use relm4::prelude::*;
 
 use crate::app::AppMsg;
-use crate::backend::gst_audio_effects::ReplayGainMode;
 use crate::fl;
 use crate::shortcuts::ShortcutsAction;
 
@@ -29,7 +28,7 @@ pub enum MenuMsg {
 
 #[relm4::component(pub)]
 impl Component for MenuModel {
-    type Init = (adw::ApplicationWindow, ReplayGainMode, bool, bool);
+    type Init = adw::ApplicationWindow;
     type Input = MenuMsg;
     type Output = AppMsg;
     type CommandOutput = ();
@@ -187,7 +186,7 @@ impl Component for MenuModel {
             action_reload_library,
             move || action_reload_library
         ))());
-        actions_group.register_for_widget(&init.0);
+        actions_group.register_for_widget(&init);
 
         let model = MenuModel {
             action_clear_playlist,

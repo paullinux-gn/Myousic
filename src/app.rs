@@ -791,11 +791,7 @@ impl Component for AppModel {
             root,
             #[strong]
             sender,
-            #[strong(rename_to=rp_mode)]
-            settings.replay_gain,
-            #[strong(rename_to=background_playback)]
-            settings.background_playback,
-            move || init_controllers(root, sender, rp_mode, background_playback)
+            move || init_controllers(root, sender)
         )();
 
         let model = AppModel {
