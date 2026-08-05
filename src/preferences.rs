@@ -134,6 +134,7 @@ impl Component for PreferencesModel {
         sender: ComponentSender<Self>,
         _root: &Self::Root,
     ) {
+        self.reset();
         match message {
             PreferencesMsg::SetReplayGainMode(rp) => {
                 self.set_current_rp_mode(rp);
