@@ -50,10 +50,6 @@ impl Component for PreferencesModel {
                     add = &adw::SwitchRow {
                         set_title: "Background Playback",
                         set_active: model.background_playback,
-                        add_prefix = &gtk::Image {
-                            set_align: gtk::Align::Center,
-                            set_icon_name: Some("audio-only-symbolic"),
-                        },
                         connect_active_notify[sender] => move |btn| {
                             sender.input(PreferencesMsg::SetAccessToBackground(btn.is_active()))
                         },
@@ -61,10 +57,6 @@ impl Component for PreferencesModel {
                     add = &adw::SwitchRow {
                         set_title: "Mono Audio Mode",
                         set_active: model.mono_mode,
-                        add_prefix = &gtk::Image {
-                            set_align: gtk::Align::Center,
-                            set_icon_name: Some("audio-only-symbolic"),
-                        },
                         connect_active_notify[sender] => move |btn| {
                             sender.input(PreferencesMsg::SetMonoSound(btn.is_active()))
                         },
@@ -74,10 +66,6 @@ impl Component for PreferencesModel {
                         // Here we don't need #[watch]
                         // It's only init value
                         set_active: model.separate_covers,
-                        add_prefix = &gtk::Image {
-                            set_align: gtk::Align::Center,
-                            set_icon_name: Some("audio-only-symbolic"),
-                        },
                         connect_active_notify[sender] => move |btn| {
                             sender.input(PreferencesMsg::SetSeparateCovers(btn.is_active()))
                         },
