@@ -4,8 +4,7 @@
 
 use gtk::glib;
 use relm4::adw::prelude::{
-    ComboRowExt, PreferencesDialogExt, PreferencesGroupExt, PreferencesPageExt,
-    PreferencesRowExt,
+    ComboRowExt, PreferencesDialogExt, PreferencesGroupExt, PreferencesPageExt, PreferencesRowExt,
 };
 use relm4::prelude::*;
 use relm4::{ComponentParts, ComponentSender, adw};
@@ -18,7 +17,6 @@ use crate::fl;
 #[derive(Debug)]
 #[tracker::track]
 pub struct PreferencesModel {
-    // TODO: Move fields from AppModel to PreferencesModel
     pub background_playback: bool,
     pub mono_mode: bool,
     pub current_rp_mode: ReplayGainMode,
@@ -32,7 +30,7 @@ pub enum PreferencesMsg {
     SetAccessToBackground(bool),
     SetReplayGainMode(ReplayGainMode),
     SetMonoSound(bool),
-    SetSeparateCovers(bool)
+    SetSeparateCovers(bool),
 }
 
 #[relm4::component(pub)]
@@ -116,12 +114,7 @@ impl Component for PreferencesModel {
         ComponentParts { model, widgets }
     }
 
-    fn update(
-        &mut self,
-        message: Self::Input,
-        sender: ComponentSender<Self>,
-        _root: &Self::Root,
-    ) {
+    fn update(&mut self, message: Self::Input, sender: ComponentSender<Self>, _root: &Self::Root) {
         self.reset();
         match message {
             PreferencesMsg::SetReplayGainMode(rp) => {
