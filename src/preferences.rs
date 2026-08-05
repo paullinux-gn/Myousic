@@ -4,7 +4,7 @@
 
 use gtk::glib;
 use relm4::adw::prelude::{
-    ComboRowExt, PreferencesDialogExt, PreferencesGroupExt, PreferencesPageExt, PreferencesRowExt,
+    AdwDialogExt, ComboRowExt, PreferencesDialogExt, PreferencesGroupExt, PreferencesPageExt, PreferencesRowExt,
 };
 use relm4::prelude::*;
 use relm4::{ComponentParts, ComponentSender, adw};
@@ -42,6 +42,8 @@ impl Component for PreferencesModel {
 
     view! {
         adw::PreferencesDialog {
+            set_content_height: 450,
+	        set_content_width: 430,
             add = &adw::PreferencesPage {
                 add = &adw::PreferencesGroup {
                     set_title: "Playback",
