@@ -79,6 +79,7 @@ impl Component for MenuModel {
         app.set_accelerators_for_action::<ActionQuit>(&["<primary>Q"]);
         app.set_accelerators_for_action::<ActionReloadLibrary>(&["<primary>R"]);
         app.set_accelerators_for_action::<OpenDirectoryAction>(&["<primary>D"]);
+        app.set_accelerators_for_action::<PreferencesAction>(&["<primary>comma"]);
 
         let action_preferences: RelmAction<PreferencesAction> = {
             RelmAction::new_stateless(glib::clone!(
