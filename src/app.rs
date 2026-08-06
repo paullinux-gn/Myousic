@@ -147,6 +147,7 @@ pub enum AppMsg {
     CopyLyricsLine,
     SetReplayGainMode,
     SetDetailScan(bool),
+    SetCheckButtonStatus(bool),
     OpenPrimaryMenu,
     OpenCurrentDirectory,
     NextLineLyrics,
@@ -251,8 +252,8 @@ impl Component for AppModel {
                                         set_margin_top: 5,
                                         set_orientation: gtk::Orientation::Horizontal,
                                         set_spacing: 5,
+                                        #[name(separate_covers_button)]
                                         gtk::CheckButton {
-                                            #[watch]
                                             set_active: model.preferences.model().separate_covers,
                                             connect_active_notify[sender] => move |btn| {
                                                 sender.input(AppMsg::SetDetailScan(btn.is_active()));
@@ -898,6 +899,9 @@ impl Component for AppModel {
             AppMsg::SetDetailScan(active) => self
                 .preferences
                 .emit(PreferencesMsg::SetSeparateCovers(active)),
+            AppMsg::SetCheckButtonStatus(status) => {
+                widgets.separate_covers_button.set_active(status)
+            }
             AppMsg::OpenPrimaryMenu => self.menu.emit(MenuMsg::OpenPrimaryMenu),
             AppMsg::SelectionModeToggle => self.playlist.emit(PlaylistMsg::SelectionModeToggle),
             AppMsg::SetActionBarVisible(visible) => self.set_action_bar_revealed(visible),

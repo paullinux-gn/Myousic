@@ -62,6 +62,7 @@ impl Component for PreferencesModel {
                             sender.input(PreferencesMsg::SetMonoSound(btn.is_active()))
                         },
                     },
+                    #[name(separate_covers_row)]
                     add = &adw::SwitchRow {
                         set_title: &fl!("load-cover-per-track"),
                         // Here we don't need #[watch]
@@ -117,7 +118,13 @@ impl Component for PreferencesModel {
         ComponentParts { model, widgets }
     }
 
-    fn update(&mut self, message: Self::Input, sender: ComponentSender<Self>, _root: &Self::Root) {
+    fn update_with_view(
+        &mut self,
+        widgets: &mut Self::Widgets,
+        message: Self::Input,
+        sender: ComponentSender<Self>,
+        _: &Self::Root,
+    ) {
         self.reset();
         match message {
             PreferencesMsg::SetReplayGainMode(rp) => {
@@ -130,6 +137,8 @@ impl Component for PreferencesModel {
             }
             PreferencesMsg::SetSeparateCovers(separate) => {
                 self.set_separate_covers(separate);
+                sender.output(AppMsg::SetCheckButtonStatus(separate)).ok();
+                widgets.separate_covers_row.set_active(separate);
             }
             PreferencesMsg::BackgroundGranted => self.set_background_playback(true),
             PreferencesMsg::BackgroundDenied => self.set_background_playback(false),
@@ -147,5 +156,6 @@ impl Component for PreferencesModel {
                 }
             }
         }
+        self.update_view(widgets, sender);
     }
 }
