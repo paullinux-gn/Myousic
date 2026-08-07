@@ -2,15 +2,13 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+use gtk::gdk_pixbuf::Pixbuf;
 use gtk::{gdk::Texture, gio, glib, prelude::*};
 use lofty::tag::{ItemValue, Tag};
-use lru::LruCache;
 use sha2::{Digest, Sha256};
 use std::sync::OnceLock;
 use std::{
     collections::HashMap,
-    fs,
-    num::NonZeroUsize,
     path::{Path, PathBuf},
     sync::{LazyLock, Mutex},
 };
@@ -24,15 +22,14 @@ use crate::APP_ID;
 static USER_CACHE_DIR: LazyLock<PathBuf> =
     LazyLock::new(|| glib::user_cache_dir().join(APP_ID).join("covers"));
 
+const COVER_SIZE: i32 = 192 * 2;
+
 #[derive(Debug)]
 pub struct CoverCache {
-    disk_index: HashMap<String, PathBuf>,
-    texture_cache: LruCache<String, Texture>,
+    texture_cache: HashMap<String, Texture>,
 }
 
 impl CoverCache {
-    const MAX_TEXTURES: usize = 30;
-
     pub fn global() -> &'static Mutex<CoverCache> {
         static CACHE: OnceLock<Mutex<CoverCache>> = OnceLock::new();
 
@@ -44,9 +41,12 @@ impl CoverCache {
 
     fn new() -> Self {
         CoverCache {
-            disk_index: HashMap::new(),
-            texture_cache: LruCache::new(NonZeroUsize::new(Self::MAX_TEXTURES).unwrap()),
+            texture_cache: HashMap::new(),
         }
+    }
+
+    fn cover_path(uuid: &str) -> PathBuf {
+        USER_CACHE_DIR.join(format!("{uuid}.png"))
     }
 
     pub fn get_texture(&mut self, uuid: &str) -> Option<Texture> {
@@ -54,24 +54,47 @@ impl CoverCache {
             return Some(texture.clone());
         }
 
-        let path = self.disk_index.get(uuid)?;
-        let file = gio::File::for_path(path);
+        let path = Self::cover_path(uuid);
 
-        let texture = Texture::from_file(&file).ok();
-
-        if let Some(texture) = texture {
-            self.texture_cache.put(uuid.to_string(), texture.clone());
-            return Some(texture);
+        if !path.exists() {
+            return None;
         }
-        None
+
+        let pixbuf = Pixbuf::from_file(&path).ok()?;
+        let texture = Texture::for_pixbuf(&pixbuf);
+
+        self.texture_cache.insert(uuid.to_string(), texture.clone());
+
+        Some(texture)
     }
 
     // Cover for MPRIS
-    pub fn get_cache_path(&self, uuid: &str) -> Option<&PathBuf> {
-        self.disk_index.get(uuid)
+    pub fn get_cache_path(&self, uuid: &str) -> Option<PathBuf> {
+        let path = Self::cover_path(uuid);
+        path.exists().then_some(path)
     }
 
     pub fn cover_art(&mut self, path: &Path, tag: &Tag, detail_scan: bool) -> Option<String> {
+        let uuid = Self::generate_uuid(path, tag, detail_scan);
+
+        let cache_path = Self::cover_path(&uuid);
+
+        if cache_path.exists() {
+            return Some(uuid);
+        }
+
+        let cover_bytes = self.load_cover_art(tag, path.parent())?;
+        let pixbuf = load_cover_texture(&cover_bytes)?;
+
+        std::fs::create_dir_all(&*USER_CACHE_DIR).ok()?;
+        pixbuf
+            .savev(&cache_path, "png", &[("compression", "9")])
+            .ok()?;
+
+        Some(uuid)
+    }
+
+    pub fn generate_uuid(path: &Path, tag: &Tag, detail_scan: bool) -> String {
         let mut hasher = Sha256::new();
 
         if !detail_scan {
@@ -101,16 +124,13 @@ impl CoverCache {
                     hasher.update(&artist);
                 }
                 if let Some(parent) = path.parent() {
-                    let s = parent.to_str().unwrap();
-                    hasher.update(s);
+                    hasher.update(parent.to_string_lossy().as_bytes());
                 }
             } else {
-                let s = path.to_str().unwrap();
-                hasher.update(s);
+                hasher.update(path.to_string_lossy().as_bytes());
             }
         } else {
-            let s = path.to_str().unwrap();
-            hasher.update(s);
+            hasher.update(path.to_string_lossy().as_bytes());
         }
 
         let hash = hasher.finalize();
@@ -119,16 +139,7 @@ impl CoverCache {
             .map(|byte| format!("{:02x}", byte))
             .collect::<String>();
 
-        if self.disk_index.contains_key(&uuid) {
-            return Some(uuid);
-        }
-
-        let cover_bytes = self.load_cover_art(tag, path.parent())?;
-        let cache_path = save_cover_to_folder(&uuid, &cover_bytes)?;
-
-        self.disk_index.insert(uuid.to_string(), cache_path);
-
-        Some(uuid)
+        uuid
     }
 
     fn load_cover_art(&self, tag: &Tag, path: Option<&Path>) -> Option<glib::Bytes> {
@@ -185,27 +196,23 @@ impl CoverCache {
     }
 
     pub fn clear(&mut self) {
-        self.disk_index.clear();
         self.texture_cache.clear();
     }
 }
 
-fn save_cover_to_folder(uuid: &str, cover_bytes: &glib::Bytes) -> Option<PathBuf> {
-    let cache_dir = &*USER_CACHE_DIR;
+fn load_cover_texture(buffer: &glib::Bytes) -> Option<Pixbuf> {
+    let stream = gio::MemoryInputStream::from_bytes(buffer);
+    let pixbuf = Pixbuf::from_stream(&stream, None::<&gio::Cancellable>).ok()?;
 
-    fs::create_dir_all(cache_dir).ok();
+    let width = pixbuf.width();
+    let height = pixbuf.height();
+    let ratio = width as f32 / height as f32;
 
-    let ext = infer::get(cover_bytes.as_ref())
-        .map(|t| t.extension())
-        .unwrap_or("png");
+    let (w, h) = if ratio > 1.0 {
+        (COVER_SIZE, (COVER_SIZE as f32 / ratio) as i32)
+    } else {
+        ((COVER_SIZE as f32 * ratio) as i32, COVER_SIZE)
+    };
 
-    let cache_path = cache_dir.join(format!("{uuid}.{ext}"));
-
-    if cache_path.exists() {
-        return Some(cache_path);
-    }
-
-    fs::write(&cache_path, cover_bytes.as_ref()).ok();
-
-    Some(cache_path)
+    pixbuf.scale_simple(w, h, gtk::gdk_pixbuf::InterpType::Bilinear)
 }
