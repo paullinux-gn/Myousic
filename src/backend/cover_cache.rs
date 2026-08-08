@@ -70,8 +70,7 @@ impl CoverCache {
 
     // Cover for MPRIS
     pub fn get_cache_path(&self, uuid: &str) -> Option<PathBuf> {
-        let path = Self::cover_path(uuid);
-        path.exists().then_some(path)
+        Some(Self::cover_path(uuid))
     }
 
     pub fn cover_art(&mut self, path: &Path, tag: &Tag, detail_scan: bool) -> Option<String> {
