@@ -61,6 +61,7 @@ impl CoverCache {
         }
 
         let pixbuf = Pixbuf::from_file(&path).ok()?;
+        #[allow(deprecated)]
         let texture = Texture::for_pixbuf(&pixbuf);
 
         self.texture_cache.insert(uuid.to_string(), texture.clone());
@@ -132,13 +133,11 @@ impl CoverCache {
             hasher.update(path.to_string_lossy().as_bytes());
         }
 
-        let hash = hasher.finalize();
-        let uuid = hash
+        hasher
+            .finalize()
             .iter()
             .map(|byte| format!("{:02x}", byte))
-            .collect::<String>();
-
-        uuid
+            .collect::<String>()
     }
 
     fn load_cover_art(&self, tag: &Tag, path: Option<&Path>) -> Option<glib::Bytes> {
