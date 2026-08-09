@@ -33,6 +33,7 @@ pub enum PreferencesMsg {
     SetReplayGainMode(ReplayGainMode),
     SetMonoSound(bool),
     SetSeparateCovers(bool),
+    SetAutoRestore(bool)
 }
 
 #[relm4::component(pub)]
@@ -100,6 +101,14 @@ impl Component for PreferencesModel {
                             sender.input(PreferencesMsg::SetSeparateCovers(btn.is_active()))
                         },
                     },
+                    add = &adw::SwitchRow {
+                        set_title: "Auto restore library",
+                        set_subtitle: "Immediately restore the playlist after opening the app",
+                        set_active: model.auto_restore_playlist,
+                        connect_active_notify[sender] => move |btn| {
+                            sender.input(PreferencesMsg::SetAutoRestore(btn.is_active()))
+                        },
+                    },
                 }
             }
         }
@@ -120,7 +129,7 @@ impl Component for PreferencesModel {
             separate_covers: settings.separate_scan_covers,
             auto_restore_playlist: settings.auto_restore_playlsit,
         };
-        
+
         if model.auto_restore_playlist {
             sender.output(AppMsg::RestorePlaylist).ok();
         }
@@ -139,6 +148,7 @@ impl Component for PreferencesModel {
     ) {
         self.reset();
         match message {
+            PreferencesMsg::SetAutoRestore(restore) => self.set_auto_restore_playlist(restore),
             PreferencesMsg::SetReplayGainMode(rp) => {
                 self.set_current_rp_mode(rp);
                 sender.output(AppMsg::SetReplayGainMode).ok();
