@@ -1696,6 +1696,7 @@ impl Component for AppModel {
         self.settings.replay_gain = self.preferences.model().current_rp_mode;
         self.settings.mono_mode = self.preferences.model().mono_mode;
         self.settings.background_playback = self.preferences.model().background_playback;
+        self.settings.auto_restore_playlsit = self.preferences.model().auto_restore_playlist;
         self.settings.save();
     }
 }
