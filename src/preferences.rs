@@ -33,7 +33,7 @@ pub enum PreferencesMsg {
     SetReplayGainMode(ReplayGainMode),
     SetMonoSound(bool),
     SetSeparateCovers(bool),
-    SetAutoRestore(bool)
+    SetAutoRestore(bool),
 }
 
 #[relm4::component(pub)]
