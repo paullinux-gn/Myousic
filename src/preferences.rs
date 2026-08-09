@@ -46,7 +46,7 @@ impl Component for PreferencesModel {
 
     view! {
         adw::PreferencesDialog {
-            set_content_height: 450,
+            set_content_height: 480,
             set_content_width: 430,
             add = &adw::PreferencesPage {
                 add = &adw::PreferencesGroup {
