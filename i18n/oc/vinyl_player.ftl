@@ -67,3 +67,15 @@ unable-open-dir = Impossible de dobrir lo repertòri
 mono-audio-mode = Mòde àudio mono
 background-playback = Lectura en rèireplan
 now-playing = En lectura
+select-tracks-playlist = Seleccionar las pistas dins la lista de lectura
+select-all-tracks = Seleccionar totas las pistas
+unselect-all-tracks = Desseleccionar totas las pistas
+remove-selected-tracks = Levar las pistas seleccionadas
+no-tracks-selected = Cap de pista pas seleccionada
+tracks-selected =
+    { $count ->
+        [1] { $count } pista seleccionada
+       *[other] { $count } pistas seleccionadas
+    }
+move-next-line = Avançar a la linha seguenta de las paraulas
+move-previous-line = Tornar a la linha precedenta de las paraulas
