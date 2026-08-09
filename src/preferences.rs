@@ -47,7 +47,7 @@ impl Component for PreferencesModel {
             set_content_width: 430,
             add = &adw::PreferencesPage {
                 add = &adw::PreferencesGroup {
-                    set_title: "Playback",
+                    set_title: &fl!("playback"),
                     add = &adw::SwitchRow {
                         set_title: &fl!("background-playback"),
                         set_active: model.background_playback,
@@ -60,16 +60,6 @@ impl Component for PreferencesModel {
                         set_active: model.mono_mode,
                         connect_active_notify[sender] => move |btn| {
                             sender.input(PreferencesMsg::SetMonoSound(btn.is_active()))
-                        },
-                    },
-                    #[name(separate_covers_row)]
-                    add = &adw::SwitchRow {
-                        set_title: &fl!("load-cover-per-track"),
-                        // Here we don't need #[watch]
-                        // It's only init value
-                        set_active: model.separate_covers,
-                        connect_active_notify[sender] => move |btn| {
-                            sender.input(PreferencesMsg::SetSeparateCovers(btn.is_active()))
                         },
                     },
                     add = &adw::ComboRow {
@@ -93,6 +83,19 @@ impl Component for PreferencesModel {
                             }
                         },
                     }
+                },
+                add = &adw::PreferencesGroup {
+                    set_title: "Other",
+                    #[name(separate_covers_row)]
+                    add = &adw::SwitchRow {
+                        set_title: &fl!("load-cover-per-track"),
+                        // Here we don't need #[watch]
+                        // It's only init value
+                        set_active: model.separate_covers,
+                        connect_active_notify[sender] => move |btn| {
+                            sender.input(PreferencesMsg::SetSeparateCovers(btn.is_active()))
+                        },
+                    },
                 }
             }
         }
