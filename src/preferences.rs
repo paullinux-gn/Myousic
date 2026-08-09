@@ -103,8 +103,8 @@ impl Component for PreferencesModel {
                         },
                     },
                     add = &adw::SwitchRow {
-                        set_title: "Auto restore library",
-                        set_subtitle: "Immediately restore the playlist after opening the app",
+                        set_title: &fl!("auto-restore"),
+                        set_subtitle: &fl!("auto-restore-subtitle"),
                         set_active: model.auto_restore_playlist,
                         connect_active_notify[sender] => move |btn| {
                             sender.input(PreferencesMsg::SetAutoRestore(btn.is_active()))

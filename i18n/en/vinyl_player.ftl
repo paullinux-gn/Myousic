@@ -82,3 +82,5 @@ move-previous-line = Move to the previous line of lyrics
 library = Library
 keep-playing-after-close = Keep playing after app closed
 mono-audio-mode-subtitle = Left and right speakers play the same audio
+auto-restore = Auto restore library
+auto-restore-subtitle = Immediately restore the playlist after opening the app
