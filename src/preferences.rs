@@ -22,6 +22,7 @@ pub struct PreferencesModel {
     pub mono_mode: bool,
     pub current_rp_mode: ReplayGainMode,
     pub separate_covers: bool,
+    pub auto_restore_playlist: bool,
 }
 
 #[derive(Debug)]
@@ -117,7 +118,12 @@ impl Component for PreferencesModel {
             mono_mode: settings.mono_mode,
             current_rp_mode: settings.replay_gain,
             separate_covers: settings.separate_scan_covers,
+            auto_restore_playlist: settings.auto_restore_playlsit,
         };
+        
+        if model.auto_restore_playlist {
+            sender.output(AppMsg::RestorePlaylist).ok();
+        }
 
         let widgets = view_output!();
 
