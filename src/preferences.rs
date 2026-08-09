@@ -49,6 +49,7 @@ impl Component for PreferencesModel {
                     set_title: &fl!("playback"),
                     add = &adw::SwitchRow {
                         set_title: &fl!("background-playback"),
+                        set_subtitle: &fl!("keep-playing-after-close"),
                         set_active: model.background_playback,
                         connect_active_notify[sender] => move |btn| {
                             sender.input(PreferencesMsg::SetAccessToBackground(btn.is_active()))
@@ -56,6 +57,7 @@ impl Component for PreferencesModel {
                     },
                     add = &adw::SwitchRow {
                         set_title: &fl!("mono-audio-mode"),
+                        set_subtitle: &fl!("mono-audio-mode-subtitle"),
                         set_active: model.mono_mode,
                         connect_active_notify[sender] => move |btn| {
                             sender.input(PreferencesMsg::SetMonoSound(btn.is_active()))
@@ -84,11 +86,11 @@ impl Component for PreferencesModel {
                     }
                 },
                 add = &adw::PreferencesGroup {
-                    set_title: "Other",
+                    set_title: &fl!("library"),
                     #[name(separate_covers_row)]
                     add = &adw::SwitchRow {
                         set_title: &fl!("load-cover-per-track"),
-                        set_subtitle: &fl!("load-cover-tooltip"),
+                        set_subtitle: &fl!("load-cover-subtitle"),
                         // Here we don't need #[watch]
                         // It's only init value
                         set_active: model.separate_covers,

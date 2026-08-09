@@ -79,3 +79,7 @@ tracks-selected =
     }
 move-next-line = Move to the next line of lyrics
 move-previous-line = Move to the previous line of lyrics
+load-cover-subtitle = Loads cover for each track separately. May use more memory. A reload is required
+library = Library
+keep-playing-after-close = Keep playing after app closed
+mono-audio-mode-subtitle = Left and right speakers play the same audio
