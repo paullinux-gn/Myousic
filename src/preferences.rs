@@ -132,6 +132,8 @@ impl Component for PreferencesModel {
             auto_restore_playlist: settings.auto_restore_playlsit,
         };
 
+        sender.output(AppMsg::SetMonoSound).ok();
+
         if model.auto_restore_playlist {
             sender.output(AppMsg::RestorePlaylist).ok();
         }
