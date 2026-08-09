@@ -4,8 +4,7 @@
 
 use gtk::glib;
 use relm4::adw::prelude::{
-    AdwDialogExt, ComboRowExt, PreferencesDialogExt, PreferencesGroupExt, PreferencesPageExt,
-    PreferencesRowExt,
+    ActionRowExt, AdwDialogExt, ComboRowExt, PreferencesDialogExt, PreferencesGroupExt, PreferencesPageExt, PreferencesRowExt,
 };
 use relm4::prelude::*;
 use relm4::{ComponentParts, ComponentSender, adw};
@@ -89,6 +88,7 @@ impl Component for PreferencesModel {
                     #[name(separate_covers_row)]
                     add = &adw::SwitchRow {
                         set_title: &fl!("load-cover-per-track"),
+                        set_subtitle: &fl!("load-cover-tooltip"),
                         // Here we don't need #[watch]
                         // It's only init value
                         set_active: model.separate_covers,
