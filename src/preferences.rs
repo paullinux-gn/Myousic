@@ -4,7 +4,8 @@
 
 use gtk::glib;
 use relm4::adw::prelude::{
-    ActionRowExt, AdwDialogExt, ComboRowExt, PreferencesDialogExt, PreferencesGroupExt, PreferencesPageExt, PreferencesRowExt,
+    ActionRowExt, AdwDialogExt, ComboRowExt, PreferencesDialogExt, PreferencesGroupExt,
+    PreferencesPageExt, PreferencesRowExt,
 };
 use relm4::prelude::*;
 use relm4::{ComponentParts, ComponentSender, adw};
