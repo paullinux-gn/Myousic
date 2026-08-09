@@ -45,6 +45,7 @@ impl SimpleComponent for ShortcutsView {
                 add = adw::ShortcutsItem::from_action(&fl!("open-file-picker"), "main_menu_action_group.open_song"),
                 add = adw::ShortcutsItem::from_action(&fl!("quit"), "main_menu_action_group.quit"),
                 add = adw::ShortcutsItem::from_action(&fl!("open-current-directory"), "main_menu_action_group.open_directory"),
+                add = adw::ShortcutsItem::from_action("Preferences", "main_menu_action_group.preferences_dialog"),
             },
 
             add = adw::ShortcutsSection::new(Some(&fl!("playlist"))) {

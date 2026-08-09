@@ -23,6 +23,8 @@ use crate::AppModel;
 use crate::app::AppMsg;
 use crate::backend::gst_audio_effects::ReplayGainMode;
 use crate::backend::track_info::TrackInfo;
+use crate::preferences::PreferencesModel;
+use crate::preferences::PreferencesMsg;
 
 static USER_STATE_PATH: LazyLock<PathBuf> = LazyLock::new(|| glib::user_state_dir().join(APP_ID));
 static USER_CONFIG_PATH: LazyLock<PathBuf> = LazyLock::new(|| glib::user_config_dir().join(APP_ID));
@@ -33,6 +35,7 @@ pub struct Settings {
     pub replay_gain: ReplayGainMode,
     pub mono_mode: bool,
     pub background_playback: bool,
+    pub auto_restore_playlsit: bool,
 }
 
 impl Settings {
@@ -191,7 +194,7 @@ pub async fn open_paths(
     items_backend
 }
 
-pub async fn portal_request_background(sender: ComponentSender<AppModel>) {
+pub async fn portal_request_background(sender: ComponentSender<PreferencesModel>) {
     let app = relm4::main_application();
     let window = app.active_window();
 
@@ -207,12 +210,12 @@ pub async fn portal_request_background(sender: ComponentSender<AppModel>) {
 
         match result {
             Ok(_response) => {
-                return sender.input(AppMsg::BackgroundGranted);
+                return sender.input(PreferencesMsg::BackgroundGranted);
             }
             Err(_err) => {
-                return sender.input(AppMsg::BackgroundDenied);
+                return sender.input(PreferencesMsg::BackgroundDenied);
             }
         };
     }
-    sender.input(AppMsg::BackgroundDenied);
+    sender.input(PreferencesMsg::BackgroundDenied);
 }

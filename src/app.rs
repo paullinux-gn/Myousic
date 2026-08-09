@@ -18,10 +18,9 @@ use std::sync::Arc;
 
 use crate::about::About;
 use crate::backend::cover_cache::CoverCache;
-use crate::backend::gst_audio_effects::ReplayGainMode;
 use crate::backend::player_state::PlayerState;
 use crate::backend::track_info::TrackInfo;
-use crate::backend::utils::{Settings, open_paths, portal_request_background, read_txt, write_txt};
+use crate::backend::utils::{open_paths, read_txt, write_txt};
 use crate::bottom_bar::{BottomBarModel, BottomBarMsg};
 use crate::drag_overlay::DragOverlayModel;
 use crate::init::{
@@ -29,6 +28,7 @@ use crate::init::{
 };
 use crate::lyrics_item::LyricsItem;
 use crate::menu::{MenuModel, MenuMsg};
+use crate::preferences::{PreferencesModel, PreferencesMsg};
 use crate::sheet_layout::SheetMsg::SetLyrics;
 use crate::sheet_layout::{SheetModel, SheetMsg};
 use crate::track_item::TrackItem;
@@ -53,6 +53,8 @@ pub struct AppModel {
     #[tracker::no_eq]
     drag_overlay: Controller<DragOverlayModel>,
     #[tracker::no_eq]
+    preferences: Controller<PreferencesModel>,
+    #[tracker::no_eq]
     lyrics: TypedListView<LyricsItem, gtk::NoSelection>,
     #[tracker::no_eq]
     toaster: Toaster,
@@ -61,15 +63,12 @@ pub struct AppModel {
     player_state: PlayerState,
     #[tracker::no_eq]
     scroll_animation: Option<adw::Animation>,
-    access_to_back: bool,
     play_pause: &'static str,
     position: f64,
     duration: f64,
     getting_position: bool,
     repeat_stage: RepeatStage,
     repeat_icon: &'static str,
-    current_rp_mode: ReplayGainMode,
-    mono_mode: bool,
     is_shuffle: bool,
     volume_value: f64,
     volume_icon: &'static str,
@@ -79,8 +78,6 @@ pub struct AppModel {
     current_lyrics: Vec<(Option<f64>, String)>,
     current_lyrics_index: usize,
     is_scroll_lyrics: bool,
-    more_detail_tag_scan: bool,
-    settings: Settings,
     vec_for_remove: Vec<usize>,
     action_bar_revealed: bool,
 }
@@ -147,16 +144,14 @@ pub enum AppMsg {
     StartLyricsScroll,
     EndLyricsScroll,
     CopyLyricsLine,
-    SetReplayGainMode(ReplayGainMode),
+    SetReplayGainMode,
     SetDetailScan(bool),
+    SetCheckButtonStatus(bool),
     OpenPrimaryMenu,
     OpenCurrentDirectory,
     NextLineLyrics,
     PreviousLineLyrics,
-    SetMonoSound(bool),
-    SetAccessToBackground(bool),
-    BackgroundGranted,
-    BackgroundDenied,
+    SetMonoSound,
     ShowWindow,
     RequestCloseWindow,
     SelectionModeToggle,
@@ -171,6 +166,7 @@ pub enum AppMsg {
     ToggleSelectAllTracks,
     ChangeSelectAllTracksIcon(String),
     MoveMenuWidget,
+    ShowPreferencesDialog,
 }
 
 #[derive(Debug)]
@@ -255,9 +251,9 @@ impl Component for AppModel {
                                         set_margin_top: 5,
                                         set_orientation: gtk::Orientation::Horizontal,
                                         set_spacing: 5,
+                                        #[name(separate_covers_button)]
                                         gtk::CheckButton {
-                                            #[watch]
-                                            set_active: model.more_detail_tag_scan,
+                                            set_active: model.preferences.model().separate_covers,
                                             connect_active_notify[sender] => move |btn| {
                                                 sender.input(AppMsg::SetDetailScan(btn.is_active()));
                                             }
@@ -778,8 +774,6 @@ impl Component for AppModel {
         root: Self::Root,
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
-        let settings = Settings::load();
-
         let lyrics: TypedListView<LyricsItem, gtk::NoSelection> = TypedListView::new();
 
         let (open_dialog_folder, open_dialog_song) = init_dialogs(&root, &sender);
@@ -790,18 +784,12 @@ impl Component for AppModel {
             move || PlayerState::new(Vec::new(), sender)
         )();
 
-        let (playlist, drag_overlay, menu, bottom_bar, sheet_layout) = glib::clone!(
+        let (playlist, drag_overlay, menu, bottom_bar, sheet_layout, preferences) = glib::clone!(
             #[strong]
             root,
             #[strong]
             sender,
-            #[strong(rename_to=rp_mode)]
-            settings.replay_gain,
-            #[strong(rename_to=mono_mode)]
-            settings.mono_mode,
-            #[strong(rename_to=background_playback)]
-            settings.background_playback,
-            move || init_controllers(root, sender, rp_mode, mono_mode, background_playback)
+            move || init_controllers(root, sender)
         )();
 
         let model = AppModel {
@@ -813,12 +801,12 @@ impl Component for AppModel {
             drag_overlay,
             toaster: Toaster::default(),
             scroll_animation: None,
-            access_to_back: settings.background_playback,
             tracker: 0,
             playlist,
             menu,
             bottom_bar,
             sheet_layout,
+            preferences,
             play_pause: "playback-start-symbolic",
             position: 0.0,
             duration: 100.0,
@@ -826,8 +814,6 @@ impl Component for AppModel {
             getting_volume: false,
             repeat_stage: RepeatStage::NotRepeat,
             repeat_icon: "playlist-consecutive-symbolic",
-            current_rp_mode: settings.replay_gain,
-            mono_mode: settings.mono_mode,
             is_shuffle: false,
             volume_value: 1.0,
             volume_icon: "volume-high-symbolic",
@@ -836,8 +822,6 @@ impl Component for AppModel {
             current_lyrics: vec![],
             current_lyrics_index: 0,
             is_scroll_lyrics: false,
-            more_detail_tag_scan: settings.separate_scan_covers,
-            settings,
             vec_for_remove: vec![],
             action_bar_revealed: false,
         };
@@ -908,11 +892,17 @@ impl Component for AppModel {
             AppMsg::ToggleSearch => self.playlist.emit(PlaylistMsg::ToggleSearch),
             AppMsg::OpenRequest => self.open_dialog_folder.emit(OpenDialogMsg::Open),
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
-            AppMsg::SetDetailScan(active) => self.set_more_detail_tag_scan(active),
+            AppMsg::SetDetailScan(active) => self
+                .preferences
+                .emit(PreferencesMsg::SetSeparateCovers(active)),
+            AppMsg::SetCheckButtonStatus(status) => {
+                widgets.separate_covers_button.set_active(status)
+            }
             AppMsg::OpenPrimaryMenu => self.menu.emit(MenuMsg::OpenPrimaryMenu),
             AppMsg::SelectionModeToggle => self.playlist.emit(PlaylistMsg::SelectionModeToggle),
             AppMsg::SetActionBarVisible(visible) => self.set_action_bar_revealed(visible),
             AppMsg::ToggleSelectAllTracks => self.playlist.emit(PlaylistMsg::ToggleSelectAllTracks),
+            AppMsg::ShowPreferencesDialog => self.preferences.widget().present(Some(root)),
             AppMsg::SelectRangeTracks(end_pos) => {
                 if let Some(&start_pos) = self.vec_for_remove.last() {
                     for pos in self.vec_for_remove.iter() {
@@ -1006,7 +996,7 @@ impl Component for AppModel {
                 }
             }
             AppMsg::RequestCloseWindow => {
-                if self.access_to_back {
+                if self.preferences.model().background_playback {
                     root.set_visible(false);
                 } else {
                     sender.input(AppMsg::Quit);
@@ -1016,28 +1006,13 @@ impl Component for AppModel {
                 root.set_visible(true);
                 root.present();
             }
-            AppMsg::BackgroundGranted => self.set_access_to_back(true),
-            AppMsg::BackgroundDenied => self.set_access_to_back(false),
-            AppMsg::SetAccessToBackground(access) => {
-                if access {
-                    glib::MainContext::default().spawn_local(glib::clone!(
-                        #[strong]
-                        sender,
-                        async move {
-                            portal_request_background(sender).await;
-                        }
-                    ));
-                } else {
-                    sender.input(AppMsg::BackgroundDenied);
-                }
+            AppMsg::SetMonoSound => {
+                self.player_state
+                    .set_mono(self.preferences.model().mono_mode);
             }
-            AppMsg::SetMonoSound(mono) => {
-                self.set_mono_mode(mono);
-                self.player_state.set_mono(self.mono_mode);
-            }
-            AppMsg::SetReplayGainMode(mode) => {
-                self.set_current_rp_mode(mode);
-                self.player_state.set_replaygain(self.current_rp_mode);
+            AppMsg::SetReplayGainMode => {
+                self.player_state
+                    .set_replaygain(self.preferences.model().current_rp_mode);
             }
             AppMsg::OpenCurrentDirectory => {
                 let file = gio::File::for_path(self.player_state.get_track().unwrap().path());
@@ -1217,14 +1192,14 @@ impl Component for AppModel {
                 widgets.progress_bar.set_visible(true);
                 widgets.progress_bar.set_fraction(process);
                 self.menu.emit(MenuMsg::SetActionsEnabled(false));
-                self.menu.emit(MenuMsg::SetRpActionEnabled(false));
+                self.menu.emit(MenuMsg::SetPreferencesActionEnabled(false));
             }
             AppMsg::ProgressFinished => {
                 widgets.progress_bar.set_visible(false);
                 self.playlist
                     .emit(PlaylistMsg::ChangeStackChild("full_playlist".to_string()));
                 self.menu.emit(MenuMsg::SetActionsEnabled(true));
-                self.menu.emit(MenuMsg::SetRpActionEnabled(
+                self.menu.emit(MenuMsg::SetPreferencesActionEnabled(
                     self.player_state.replaygain_available(),
                 ));
             }
@@ -1529,11 +1504,10 @@ impl Component for AppModel {
                 sender.oneshot_command(glib::clone!(
                     #[strong]
                     sender,
-                    #[strong(rename_to=more_detail_tag_scan)]
-                    self.more_detail_tag_scan,
+                    #[strong(rename_to=separate_covers)]
+                    self.preferences.model().separate_covers,
                     async move {
-                        let items_backend =
-                            open_paths(paths, sender, sort, more_detail_tag_scan).await;
+                        let items_backend = open_paths(paths, sender, sort, separate_covers).await;
                         CommandMsg::AddFiles(items_backend)
                     }
                 ));
@@ -1642,12 +1616,11 @@ impl Component for AppModel {
                         sender,
                         #[strong(rename_to=vec_for_restore)]
                         self.vec_for_restore,
-                        #[strong(rename_to=more_detail_tag_scan)]
-                        self.more_detail_tag_scan,
+                        #[strong(rename_to=separate_covers)]
+                        self.preferences.model().separate_covers,
                         async move {
                             let items_backend =
-                                open_paths(vec_for_restore, sender, false, more_detail_tag_scan)
-                                    .await;
+                                open_paths(vec_for_restore, sender, false, separate_covers).await;
                             CommandMsg::RestoreFiles(items_backend)
                         }
                     ));
@@ -1715,10 +1688,5 @@ impl Component for AppModel {
         } else {
             write_txt(&self.vec_for_restore, 0, 0.0)
         }
-        self.settings.separate_scan_covers = self.more_detail_tag_scan;
-        self.settings.replay_gain = self.current_rp_mode;
-        self.settings.mono_mode = self.mono_mode;
-        self.settings.background_playback = self.access_to_back;
-        self.settings.save();
     }
 }
