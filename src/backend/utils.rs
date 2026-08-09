@@ -35,6 +35,7 @@ pub struct Settings {
     pub replay_gain: ReplayGainMode,
     pub mono_mode: bool,
     pub background_playback: bool,
+    pub auto_restore_playlsit: bool,
 }
 
 impl Settings {
