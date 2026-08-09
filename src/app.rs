@@ -20,7 +20,7 @@ use crate::about::About;
 use crate::backend::cover_cache::CoverCache;
 use crate::backend::player_state::PlayerState;
 use crate::backend::track_info::TrackInfo;
-use crate::backend::utils::{Settings, open_paths, read_txt, write_txt};
+use crate::backend::utils::{open_paths, read_txt, write_txt};
 use crate::bottom_bar::{BottomBarModel, BottomBarMsg};
 use crate::drag_overlay::DragOverlayModel;
 use crate::init::{
@@ -78,7 +78,6 @@ pub struct AppModel {
     current_lyrics: Vec<(Option<f64>, String)>,
     current_lyrics_index: usize,
     is_scroll_lyrics: bool,
-    settings: Settings,
     vec_for_remove: Vec<usize>,
     action_bar_revealed: bool,
 }
@@ -775,8 +774,6 @@ impl Component for AppModel {
         root: Self::Root,
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
-        let settings = Settings::load();
-
         let lyrics: TypedListView<LyricsItem, gtk::NoSelection> = TypedListView::new();
 
         let (open_dialog_folder, open_dialog_song) = init_dialogs(&root, &sender);
@@ -825,7 +822,6 @@ impl Component for AppModel {
             current_lyrics: vec![],
             current_lyrics_index: 0,
             is_scroll_lyrics: false,
-            settings,
             vec_for_remove: vec![],
             action_bar_revealed: false,
         };
@@ -1692,11 +1688,5 @@ impl Component for AppModel {
         } else {
             write_txt(&self.vec_for_restore, 0, 0.0)
         }
-        self.settings.separate_scan_covers = self.preferences.model().separate_covers;
-        self.settings.replay_gain = self.preferences.model().current_rp_mode;
-        self.settings.mono_mode = self.preferences.model().mono_mode;
-        self.settings.background_playback = self.preferences.model().background_playback;
-        self.settings.auto_restore_playlsit = self.preferences.model().auto_restore_playlist;
-        self.settings.save();
     }
 }

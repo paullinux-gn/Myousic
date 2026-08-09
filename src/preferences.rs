@@ -18,6 +18,7 @@ use crate::fl;
 #[derive(Debug)]
 #[tracker::track]
 pub struct PreferencesModel {
+    settings: Settings,
     pub background_playback: bool,
     pub mono_mode: bool,
     pub current_rp_mode: ReplayGainMode,
@@ -122,6 +123,7 @@ impl Component for PreferencesModel {
         let settings = Settings::load();
 
         let model = PreferencesModel {
+            settings,
             tracker: 0,
             background_playback: settings.background_playback,
             mono_mode: settings.mono_mode,
@@ -179,5 +181,14 @@ impl Component for PreferencesModel {
             }
         }
         self.update_view(widgets, sender);
+    }
+
+    fn shutdown(&mut self, _: &mut Self::Widgets, _: relm4::Sender<Self::Output>) {
+        self.settings.separate_scan_covers = self.separate_covers;
+        self.settings.replay_gain = self.current_rp_mode;
+        self.settings.mono_mode = self.mono_mode;
+        self.settings.background_playback = self.background_playback;
+        self.settings.auto_restore_playlsit = self.auto_restore_playlist;
+        self.settings.save();
     }
 }
