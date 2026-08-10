@@ -17,7 +17,7 @@ added-tracks = 已添加 { $count } 首曲目
 add-folder = 添加文件夹
 add-song = 添加歌曲
 clear = 清除
-reload-library = 重新加载曲库
+reload-library = 重新加载音乐库
 about = 关于
 keyboard-shortcuts = 键盘快捷键
 quit = 退出
@@ -79,3 +79,8 @@ tracks-selected =
     }
 move-next-line = 移动到下一行歌词
 move-previous-line = 移动到上一行歌词
+library = 音乐库
+keep-playing-after-close = 应用关闭后继续播放
+mono-audio-mode-subtitle = 左右扬声器播放相同的音频
+auto-restore = 自动恢复音乐库
+auto-restore-subtitle = 打开应用后立即恢复播放列表
