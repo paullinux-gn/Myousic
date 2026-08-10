@@ -79,3 +79,8 @@ tracks-selected =
     }
 move-next-line = Mine laulusõnade järgmise rea juurde
 move-previous-line = Mine laulusõnade eelmise rea juurde
+library = Muusikakogu
+keep-playing-after-close = Jätka muusika esitamist peale rakenduse sulgemist
+mono-audio-mode-subtitle = Vasakus ja paremas kõlaris on sama heli
+auto-restore = Taasta esituse automaatselt
+auto-restore-subtitle = Peale rakenduse avamist taasta kohe esitusloend
