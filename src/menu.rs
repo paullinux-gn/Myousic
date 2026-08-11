@@ -57,7 +57,7 @@ impl Component for MenuModel {
                 &fl!("reload-library") => ActionReloadLibrary,
             },
             section! {
-                "Preferences" => PreferencesAction,
+                &fl!("preferences") => PreferencesAction,
                 &fl!("about") => ActionAbout,
                 &fl!("keyboard-shortcuts") => ShortcutsAction
             },
