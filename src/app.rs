@@ -991,8 +991,10 @@ impl Component for AppModel {
                             }
                         }
                     }
-
                     self.vec_for_remove.clear();
+                    widgets
+                        .tracks_label
+                        .set_label(&fl!("no-tracks-selected"));
                 }
             }
             AppMsg::RequestCloseWindow => {
