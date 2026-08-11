@@ -84,3 +84,4 @@ keep-playing-after-close = Keep playing after app closed
 mono-audio-mode-subtitle = Left and right speakers play the same audio
 auto-restore = Auto restore library
 auto-restore-subtitle = Immediately restore the playlist after opening the app
+preferences = Preferences
