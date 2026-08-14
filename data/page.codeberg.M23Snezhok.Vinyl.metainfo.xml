@@ -103,7 +103,8 @@
           <li>Fixed settings not being saved after re-opening the application</li>
           <li>Fixed an issue where Vinyl wouldn’t read cover images from folders</li>
           <li>Fixed minor localization problems</li>
-          <li>Fixed minor UI issues</li> 
+          <li>Fixed minor UI issues</li>
+          <li>Speak on Occitan with Vinyl</li> 
         </ul>
     </description>
   </release>
