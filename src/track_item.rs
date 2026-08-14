@@ -186,7 +186,7 @@ impl RelmGridItem for TrackItem {
 
                         gtk::Box {
                             set_orientation: gtk::Orientation::Vertical,
-                            set_margin_top: 5,
+                            set_align: gtk::Align::Center,
                             set_width_request: 200,
 
                             #[name(title_label)]
@@ -235,7 +235,7 @@ impl RelmGridItem for TrackItem {
 
                         gtk::Box {
                             set_orientation: gtk::Orientation::Vertical,
-                            set_margin_top: 5,
+                            set_align: gtk::Align::Center,
                             set_width_request: 200,
 
                             #[name(selected_title_label)]
