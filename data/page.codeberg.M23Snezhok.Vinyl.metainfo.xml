@@ -90,6 +90,23 @@
   </recommends>
 
   <releases>
+  <release version="1.6.0" date="2026-08-14">
+    <url type="details">https://codeberg.org/M23Snezhok/Vinyl/releases/tag/v1.6.0</url>
+    <description>
+      <p>Improved restore playlist, selection mode, playlist optimization and more!</p>
+        <ul>
+          <li>Added selection mode for remove tracks from main list</li>
+          <li>Imrpoved restore playlist, currently Vinyl saves host paths for directories to which it has access</li>
+          <li>Improved playlist optimization: large playlists no longer consume a lot of RAM</li>
+          <li>Added preferences dialog for introduce more features</li>
+          <li>Added opportunity to auto restore playlist immediately after opening the app</li>
+          <li>Fixed settings not being saved after re-opening the application</li>
+          <li>Fixed an issue where Vinyl wouldn’t read cover images from folders</li>
+          <li>Fixed minor localization problems</li>
+          <li>Fixed minor UI issues</li> 
+        </ul>
+    </description>
+  </release>
   <release version="1.5.0" date="2026-07-15">
     <url type="details">https://codeberg.org/M23Snezhok/Vinyl/releases/tag/v1.5.0</url>
     <description>
