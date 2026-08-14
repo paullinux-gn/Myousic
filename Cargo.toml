@@ -1,6 +1,6 @@
 [package]
 name = "vinyl-player"
-version = "1.5.0"
+version = "1.6.0"
 authors = ["Mikhail Kostin <m23snezhok@protonmail.com>"]
 edition = "2024"
 build = "src/build.rs"
