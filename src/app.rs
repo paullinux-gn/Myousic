@@ -1115,6 +1115,10 @@ impl Component for AppModel {
                 sender.input(AppMsg::SetActionBarVisible(!visible));
             }
             AppMsg::SetSidebarVisible(visible) => {
+                // Create outline track after window is resized
+                self.playlist.emit(PlaylistMsg::AccentTrack(
+                    self.player_state.current_track() as u32
+                ));
                 self.set_visible_sidebar(visible);
                 if !self.action_bar_revealed {
                     self.bottom_bar
