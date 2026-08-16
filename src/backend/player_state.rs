@@ -247,7 +247,11 @@ impl PlayerState {
         }
     }
 
-    pub fn remove_tracks_by_indices(&mut self, indices: Vec<usize>) {
-        self.playlist.remove_tracks_by_indices(indices);
+    pub fn remove_tracks_by_indices(&mut self, indices: Vec<usize>) -> usize {
+        self.playlist.remove_tracks_by_indices(indices)
+    }
+
+    pub fn recount_current_track(&mut self, removed_before_current: usize) {
+        self.playlist.recount_current_track(removed_before_current);
     }
 }
