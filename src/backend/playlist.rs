@@ -45,11 +45,26 @@ impl Playlist {
         None
     }
 
-    pub fn remove_tracks_by_indices(&mut self, mut indices: Vec<usize>) {
+    pub fn remove_tracks_by_indices(&mut self, mut indices: Vec<usize>) -> usize {
         indices.sort_unstable_by(|a, b| b.cmp(a));
+
+        let removed_before_current = indices
+            .iter()
+            .filter(|&idx| idx < &self.current_track)
+            .count();
 
         for idx in indices {
             self.main_list.remove(idx);
+        }
+
+        removed_before_current
+    }
+
+    pub fn recount_current_track(&mut self, removed_before_current: usize) {
+        self.current_track = self.current_track.saturating_sub(removed_before_current);
+
+        if !self.main_list.is_empty() && self.current_track >= self.main_list.len() {
+            self.current_track = self.main_list.len() - 1;
         }
     }
 

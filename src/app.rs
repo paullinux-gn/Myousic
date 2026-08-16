@@ -966,7 +966,8 @@ impl Component for AppModel {
             }
             AppMsg::RemoveTracks => {
                 if !self.vec_for_remove.is_empty() {
-                    self.player_state
+                    let removed_before_current_index = self
+                        .player_state
                         .remove_tracks_by_indices(self.vec_for_remove.clone());
                     self.playlist
                         .emit(PlaylistMsg::RemoveTracks(self.vec_for_remove.clone()));
@@ -988,6 +989,9 @@ impl Component for AppModel {
                             }
                         }
                     }
+                    // Reocunt current index track should happen after remove
+                    self.player_state
+                        .recount_current_track(removed_before_current_index);
                     self.vec_for_remove.clear();
                     widgets.tracks_label.set_label(&fl!("no-tracks-selected"));
                 }
