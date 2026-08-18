@@ -90,6 +90,17 @@
   </recommends>
 
   <releases>
+  <release version="1.6.1" date="2026-08-18">
+    <url type="details">https://codeberg.org/M23Snezhok/Vinyl/releases/tag/v1.6.1</url>
+    <description>
+      <p>HOTFIX</p>
+        <ul>
+          <li>Fixed disappearing outline after window resizing</li>
+          <li>Fixed a bug where the wrong track was selected after deleting</li>
+          <li>Improve localization</li>
+        </ul>
+    </description>
+  </release>
   <release version="1.6.0" date="2026-08-14">
     <url type="details">https://codeberg.org/M23Snezhok/Vinyl/releases/tag/v1.6.0</url>
     <description>
