@@ -55,7 +55,7 @@ search-tooltip = Rechercher des morceaux dans la liste de lecture
 main-menu = Menu principal
 open-directory = Open Directory
 open-primary-menu = Ouvre le menu principal
-playback = Playpack
+playback = Lecture
 increase-volume = Augmenter le volume
 decrease-volume = Diminuer le volume
 mute-sound = Mettre en sourdine
@@ -65,3 +65,22 @@ toggle-shuffle = Basculer le mode aléatoire
 now-playing = En cours de lecture
 mono-audio-mode = Mode audio mono
 background-playback = Lecture en arrière-plan
+select-tracks-playlist = Sélectionner des pistes de la liste de lecture
+select-all-tracks = Tout sélectionner
+unselect-all-tracks = Tout désélectionner
+remove-selected-tracks = Retirer les pistes sélectionnées
+no-tracks-selected = Aucune piste sélectionnée
+move-next-line = Aller à la ligne de paroles suivante
+move-previous-line = Aller à la ligne de paroles précédente
+library = Bibliothèque
+keep-playing-after-close = Continue la lecture après la fermeture de l’application
+mono-audio-mode-subtitle = Les haut-parleurs gauche et droite diffusent la même chose
+auto-restore = Restaurer automatiquement la bibliothèque
+auto-restore-subtitle = Restaure immédiatement la liste de lecture à l’ouverture de l’application
+preferences = Préférences
+unable-open-dir = Impossible d’ouvrir le dossier
+tracks-selected =
+    { $count ->
+        [1] { $count } piste sélectionnée
+       *[other] { $count } pistes sélectionnées
+    }
