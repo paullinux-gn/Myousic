@@ -39,7 +39,7 @@ impl Playlist {
 
     pub fn get_track(&self) -> Option<&TrackInfo> {
         // Avoid rust panic, if .txt file in the /state was changed
-        if self.current_track <= self.main_list.len() {
+        if self.current_track < self.main_list.len() {
             return Some(&self.main_list[self.current_track]);
         }
         None
