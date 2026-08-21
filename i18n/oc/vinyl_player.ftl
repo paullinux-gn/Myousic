@@ -79,3 +79,9 @@ tracks-selected =
     }
 move-next-line = Avançar a la linha seguenta de las paraulas
 move-previous-line = Tornar a la linha precedenta de las paraulas
+library = Bibliotèca
+keep-playing-after-close = Téner de jogar aprèp la tampadura de l'aplicacion
+mono-audio-mode-subtitle = Lo nautparlaire esquèr e drech jògan lo meteis àudio
+auto-restore = Restaurar automaticament la bibliotèca
+auto-restore-subtitle = Restaurar automaticament la lista de lectura a la dobertura de l'aplicacion
+preferences = Preferéncias
