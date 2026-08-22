@@ -29,10 +29,8 @@ impl Playlist {
     }
 
     pub fn track_previous(&mut self, stage: &RepeatStage) {
-        let index_next = self.current_track as i32 - 1;
-        if index_next >= 0 {
-            self.current_track = index_next as usize;
-        } else if stage == &RepeatStage::RepeatPlaylist {
+        self.current_track = self.current_track.saturating_sub(1);
+        if stage == &RepeatStage::RepeatPlaylist {
             self.set_current_track(self.main_list.len() - 1)
         }
     }
