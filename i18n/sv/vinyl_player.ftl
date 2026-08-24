@@ -79,3 +79,9 @@ tracks-selected =
     }
 move-next-line = Gå till nästa rad med låttext
 move-previous-line = Gå till föregående rad med låttext
+library = Bibliotek
+keep-playing-after-close = Fortsätt spela efter att appen stängts
+mono-audio-mode-subtitle = Vänster och höger högtalare spelar samma ljud
+auto-restore = Automatisk återställning av bibliotek
+auto-restore-subtitle = Återställ spellistan omedelbart efter att appen öppnats
+preferences = Inställningar
