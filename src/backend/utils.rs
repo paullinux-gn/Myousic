@@ -36,6 +36,7 @@ pub struct Settings {
     pub mono_mode: bool,
     pub background_playback: bool,
     pub auto_restore_playlsit: bool,
+    pub default_previous_button_behavior: bool,
 }
 
 impl Settings {
