@@ -1219,8 +1219,17 @@ impl Component for AppModel {
                 self.player_state.seek_position(0.0);
             }
             AppMsg::TrackPrevious => {
-                self.player_state.track_previous(&self.repeat_stage);
-                self.player_state.seek_position(0.0)
+                if self.preferences.model().default_previous_button_behavior {
+                    self.player_state.track_previous(&self.repeat_stage);
+                    self.player_state.seek_position(0.0)
+                } else {
+                    if self.position.abs() < 10.0 {
+                        self.player_state.seek_position(0.0);
+                    } else {
+                        self.player_state.track_previous(&self.repeat_stage);
+                        self.player_state.seek_position(0.0);
+                    }
+                }
             }
             AppMsg::UpdateMusicBox => {
                 self.playlist.emit(PlaylistMsg::SelectionModeOff);
