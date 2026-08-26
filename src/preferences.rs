@@ -24,6 +24,7 @@ pub struct PreferencesModel {
     pub current_rp_mode: ReplayGainMode,
     pub separate_covers: bool,
     pub auto_restore_playlist: bool,
+    pub default_previous_button_behavior: bool,
 }
 
 #[derive(Debug)]
@@ -35,6 +36,7 @@ pub enum PreferencesMsg {
     SetMonoSound(bool),
     SetSeparateCovers(bool),
     SetAutoRestore(bool),
+    ChangeBehavior(bool),
 }
 
 #[relm4::component(pub)]
@@ -49,6 +51,24 @@ impl Component for PreferencesModel {
             set_content_height: 480,
             set_content_width: 430,
             add = &adw::PreferencesPage {
+                add = &adw::PreferencesGroup {
+                    set_title: &fl!("playback"),
+                    add = &adw::SwitchRow {
+                        set_title: &fl!("background-playback"),
+                        set_subtitle: &fl!("keep-playing-after-close"),
+                        set_active: model.background_playback,
+                        connect_active_notify[sender] => move |btn| {
+                            sender.input(PreferencesMsg::SetAccessToBackground(btn.is_active()))
+                        },
+                    },
+                    add = &adw::SwitchRow {
+                        set_title: "Change previous button behavior",
+                        set_active: model.default_previous_button_behavior,
+                        connect_active_notify[sender] => move |btn| {
+                            sender.input(PreferencesMsg::ChangeBehavior(btn.is_active()))
+                        },
+                    },
+                },
                 add = &adw::PreferencesGroup {
                     set_title: &fl!("playback"),
                     add = &adw::SwitchRow {
@@ -102,14 +122,6 @@ impl Component for PreferencesModel {
                             sender.input(PreferencesMsg::SetSeparateCovers(btn.is_active()))
                         },
                     },
-                    add = &adw::SwitchRow {
-                        set_title: &fl!("auto-restore"),
-                        set_subtitle: &fl!("auto-restore-subtitle"),
-                        set_active: model.auto_restore_playlist,
-                        connect_active_notify[sender] => move |btn| {
-                            sender.input(PreferencesMsg::SetAutoRestore(btn.is_active()))
-                        },
-                    },
                 }
             }
         }
@@ -130,6 +142,7 @@ impl Component for PreferencesModel {
             current_rp_mode: settings.replay_gain,
             separate_covers: settings.separate_scan_covers,
             auto_restore_playlist: settings.auto_restore_playlsit,
+            default_previous_button_behavior: settings.default_previous_button_behavior,
         };
 
         sender.output(AppMsg::SetMonoSound).ok();
@@ -152,6 +165,7 @@ impl Component for PreferencesModel {
     ) {
         self.reset();
         match message {
+            PreferencesMsg::ChangeBehavior(behavior) => self.set_default_previous_button_behavior(behavior),
             PreferencesMsg::SetAutoRestore(restore) => self.set_auto_restore_playlist(restore),
             PreferencesMsg::SetReplayGainMode(rp) => {
                 self.set_current_rp_mode(rp);
