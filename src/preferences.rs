@@ -52,13 +52,13 @@ impl Component for PreferencesModel {
             set_content_width: 430,
             add = &adw::PreferencesPage {
                 add = &adw::PreferencesGroup {
-                    set_title: &fl!("playback"),
+                    set_title: &fl!("general"),
                     add = &adw::SwitchRow {
-                        set_title: &fl!("background-playback"),
-                        set_subtitle: &fl!("keep-playing-after-close"),
-                        set_active: model.background_playback,
+                        set_title: &fl!("auto-restore"),
+                        set_subtitle: &fl!("auto-restore-subtitle"),
+                        set_active: model.auto_restore_playlist,
                         connect_active_notify[sender] => move |btn| {
-                            sender.input(PreferencesMsg::SetAccessToBackground(btn.is_active()))
+                            sender.input(PreferencesMsg::SetAutoRestore(btn.is_active()))
                         },
                     },
                     add = &adw::SwitchRow {
