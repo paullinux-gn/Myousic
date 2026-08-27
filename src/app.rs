@@ -1224,9 +1224,9 @@ impl Component for AppModel {
                     self.player_state.seek_position(0.0)
                 } else {
                     if self.position.abs() < 10.0 {
+                        self.player_state.track_previous(&self.repeat_stage);
                         self.player_state.seek_position(0.0);
                     } else {
-                        self.player_state.track_previous(&self.repeat_stage);
                         self.player_state.seek_position(0.0);
                     }
                 }
