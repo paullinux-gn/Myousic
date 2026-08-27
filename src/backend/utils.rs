@@ -29,7 +29,7 @@ use crate::preferences::PreferencesMsg;
 static USER_STATE_PATH: LazyLock<PathBuf> = LazyLock::new(|| glib::user_state_dir().join(APP_ID));
 static USER_CONFIG_PATH: LazyLock<PathBuf> = LazyLock::new(|| glib::user_config_dir().join(APP_ID));
 
-#[derive(Debug, Serialize, Deserialize, PartialEq, Default, Copy, Clone)]
+#[derive(Debug, Serialize, Deserialize, PartialEq, Copy, Clone)]
 pub struct Settings {
     pub separate_scan_covers: bool,
     pub replay_gain: ReplayGainMode,
@@ -55,6 +55,19 @@ impl Settings {
 
         if let Ok(toml_string) = toml::to_string_pretty(self) {
             fs::write(path, toml_string).ok();
+        }
+    }
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            separate_scan_covers: false,
+            replay_gain: ReplayGainMode::default(),
+            mono_mode: false,
+            background_playback: false,
+            auto_restore_playlsit: false,
+            default_previous_button_behavior: true,
         }
     }
 }
