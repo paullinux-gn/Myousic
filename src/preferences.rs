@@ -165,7 +165,9 @@ impl Component for PreferencesModel {
     ) {
         self.reset();
         match message {
-            PreferencesMsg::ChangeBehavior(behavior) => self.set_default_previous_button_behavior(behavior),
+            PreferencesMsg::ChangeBehavior(behavior) => {
+                self.set_default_previous_button_behavior(behavior)
+            }
             PreferencesMsg::SetAutoRestore(restore) => self.set_auto_restore_playlist(restore),
             PreferencesMsg::SetReplayGainMode(rp) => {
                 self.set_current_rp_mode(rp);
