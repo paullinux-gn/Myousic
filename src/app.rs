@@ -166,6 +166,7 @@ pub enum AppMsg {
     ToggleSelectAllTracks,
     ChangeSelectAllTracksIcon(String),
     ShowPreferencesDialog,
+    EscapeSelectionMode,
 }
 
 #[derive(Debug)]
@@ -895,6 +896,7 @@ impl Component for AppModel {
             AppMsg::SetCheckButtonStatus(status) => {
                 widgets.separate_covers_button.set_active(status)
             }
+            AppMsg::EscapeSelectionMode => self.playlist.emit(PlaylistMsg::SelectionModeOff),
             AppMsg::OpenPrimaryMenu => self.menu.emit(MenuMsg::OpenPrimaryMenu),
             AppMsg::SelectionModeToggle => self.playlist.emit(PlaylistMsg::SelectionModeToggle),
             AppMsg::SetActionBarVisible(visible) => self.set_action_bar_revealed(visible),
