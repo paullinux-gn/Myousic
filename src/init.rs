@@ -17,8 +17,8 @@ use crate::menu::MenuModel;
 use crate::preferences::PreferencesModel;
 use crate::sheet_layout::SheetModel;
 use crate::shortcuts::{
-    ChangeStackChildAction, CopyAction, FindAction, FullMuteVolumeAction, NextLineAction,
-    NextSongAction, OpenPrimaryMenuAction, PlayPauseAction, PlaybackActionGroup,
+    ChangeStackChildAction, CopyAction, EscAction, FindAction, FullMuteVolumeAction,
+    NextLineAction, NextSongAction, OpenPrimaryMenuAction, PlayPauseAction, PlaybackActionGroup,
     PositionBackwardAction, PositionForwardAction, PreviousLineAction, PreviousSongAction,
     ShortcutsAction, ShortcutsView, ShortcutsViewActionGroup, ShuffleAction, UIActionGroup,
     VolumeDownAction, VolumeUpAction,
@@ -120,10 +120,19 @@ pub fn register_shortcuts(root: &adw::ApplicationWindow, sender: &ComponentSende
         }
     ));
 
+    let escape = RelmAction::<EscAction>::new_stateless(glib::clone!(
+        #[strong]
+        sender,
+        move |_| {
+            sender.input(AppMsg::EscapeSelectionMode);
+        }
+    ));
+
     application_ui_group.add_action(toggle_primary_menu);
     application_ui_group.add_action(copy_action);
     application_ui_group.add_action(find_action);
     application_ui_group.add_action(shortcuts_action);
+    application_ui_group.add_action(escape);
     application_ui_group.register_for_widget(root);
 
     let mut application_playback_group = RelmActionGroup::<PlaybackActionGroup>::new();
