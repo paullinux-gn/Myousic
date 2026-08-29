@@ -62,7 +62,8 @@ impl Component for PreferencesModel {
                         },
                     },
                     add = &adw::SwitchRow {
-                        set_title: "Change previous button behavior",
+                        set_title: "Skip to previous track",
+                        set_subtitle: "When disabled, the first press seeks to the beginning of the current track",
                         set_active: model.default_previous_button_behavior,
                         connect_active_notify[sender] => move |btn| {
                             sender.input(PreferencesMsg::ChangeBehavior(btn.is_active()))
