@@ -28,6 +28,7 @@ relm4::new_stateless_action!(pub OpenPrimaryMenuAction, UIActionGroup, "open_pri
 relm4::new_stateless_action!(pub ChangeStackChildAction, UIActionGroup, "change_stack_child");
 relm4::new_stateless_action!(pub FindAction, UIActionGroup, "find_action");
 relm4::new_stateless_action!(pub CopyAction, UIActionGroup, "copy_action");
+relm4::new_stateless_action!(pub EscAction, UIActionGroup, "esc_action");
 
 pub struct ShortcutsView;
 
@@ -85,6 +86,7 @@ impl SimpleComponent for ShortcutsView {
         _sender: relm4::ComponentSender<Self>,
     ) -> ComponentParts<Self> {
         let app = relm4::main_adw_application();
+        app.set_accelerators_for_action::<EscAction>(&["Escape"]);
         app.set_accelerators_for_action::<ShortcutsAction>(&["<primary>question"]);
         app.set_accelerators_for_action::<FindAction>(&["<primary>F"]);
         app.set_accelerators_for_action::<ChangeStackChildAction>(&["<primary>Tab"]);
