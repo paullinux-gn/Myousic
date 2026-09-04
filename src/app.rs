@@ -231,6 +231,7 @@ impl Component for AppModel {
                                         set_orientation: gtk::Orientation::Vertical,
                                         set_halign: gtk::Align::Center,
                                         set_spacing: 12,
+                                        #[name(restore_button)]
                                         gtk::Button {
                                             set_label: &fl!("restore-playlist"),
                                             set_css_classes: &["pill", "suggested-action"],
@@ -1604,6 +1605,7 @@ impl Component for AppModel {
                             sender.input(AppMsg::AdwToastBuild(
                                 fl!("playlist-restore-not-found").into(),
                             ));
+                            widgets.restore_button.set_sensitive(false);
                         } else {
                             self.set_vec_for_restore(vec);
                             self.player_state.set_current_track(current_track);
@@ -1616,6 +1618,7 @@ impl Component for AppModel {
                         sender.input(AppMsg::AdwToastBuild(
                             fl!("playlist-restore-not-found").into(),
                         ));
+                        widgets.restore_button.set_sensitive(false);
                     }
                 } else {
                     sender.oneshot_command(glib::clone!(
@@ -1653,6 +1656,8 @@ impl Component for AppModel {
                     )();
                     items_front.push(track_item);
                 }
+                // Set active for restore button after tracks were added
+                widgets.restore_button.set_sensitive(true);
                 self.playlist.emit(PlaylistMsg::OpenFiles(items_front));
 
                 if self.playlist.model().tracks.is_empty() {
