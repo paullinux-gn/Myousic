@@ -231,6 +231,7 @@ impl Component for AppModel {
                                         set_orientation: gtk::Orientation::Vertical,
                                         set_halign: gtk::Align::Center,
                                         set_spacing: 12,
+                                        #[name(restore_button)]
                                         gtk::Button {
                                             set_label: &fl!("restore-playlist"),
                                             set_css_classes: &["pill", "suggested-action"],
@@ -725,7 +726,7 @@ impl Component for AppModel {
                                     #[wrap(Some)]
                                     #[name(tracks_label)]
                                     set_center_widget = &gtk::Label {
-                                        set_label: "No tracks selected",
+                                        set_label: &fl!("no-tracks-selected"),
                                     },
                                     pack_end = &gtk::Button {
                                         set_icon_name: "user-trash-symbolic",
@@ -1581,16 +1582,15 @@ impl Component for AppModel {
                 self.sheet_layout.emit(SheetMsg::SetGettingVolume(false));
             }
             AppMsg::ChangeVolumeIcon => {
-                let icon: &'static str;
-                if self.volume_value >= 0.8 {
-                    icon = "volume-high-symbolic";
+                let icon: &'static str = if self.volume_value >= 0.8 {
+                    "volume-high-symbolic"
                 } else if self.volume_value >= 0.4 && self.volume_value < 0.8 {
-                    icon = "volume-medium-symbolic";
+                    "volume-medium-symbolic"
                 } else if self.volume_value > 0.0 && self.volume_value < 0.4 {
-                    icon = "volume-low-symbolic";
+                    "volume-low-symbolic"
                 } else {
-                    icon = "volume-muted-symbolic";
-                }
+                    "volume-muted-symbolic"
+                };
                 self.set_volume_icon(icon);
                 self.sheet_layout.emit(SheetMsg::SetVolumeIcon(icon));
             }
@@ -1604,6 +1604,7 @@ impl Component for AppModel {
                             sender.input(AppMsg::AdwToastBuild(
                                 fl!("playlist-restore-not-found").into(),
                             ));
+                            widgets.restore_button.set_sensitive(false);
                         } else {
                             self.set_vec_for_restore(vec);
                             self.player_state.set_current_track(current_track);
@@ -1616,6 +1617,7 @@ impl Component for AppModel {
                         sender.input(AppMsg::AdwToastBuild(
                             fl!("playlist-restore-not-found").into(),
                         ));
+                        widgets.restore_button.set_sensitive(false);
                     }
                 } else {
                     sender.oneshot_command(glib::clone!(
@@ -1653,6 +1655,8 @@ impl Component for AppModel {
                     )();
                     items_front.push(track_item);
                 }
+                // Set active for restore button after tracks were added
+                widgets.restore_button.set_sensitive(true);
                 self.playlist.emit(PlaylistMsg::OpenFiles(items_front));
 
                 if self.playlist.model().tracks.is_empty() {
