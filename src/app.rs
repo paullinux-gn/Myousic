@@ -725,7 +725,7 @@ impl Component for AppModel {
                                     #[wrap(Some)]
                                     #[name(tracks_label)]
                                     set_center_widget = &gtk::Label {
-                                        set_label: "No tracks selected",
+                                        set_label: &fl!("no-tracks-selected"),
                                     },
                                     pack_end = &gtk::Button {
                                         set_icon_name: "user-trash-symbolic",
