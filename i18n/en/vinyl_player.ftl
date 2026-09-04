@@ -85,3 +85,5 @@ mono-audio-mode-subtitle = Left and right speakers play the same audio
 auto-restore = Auto restore library
 auto-restore-subtitle = Immediately restore the playlist after opening the app
 preferences = Preferences
+skip-previous = Skip to previous track
+skip-previous-subtitle = When disabled, the first press seeks to the beginning of the current track
