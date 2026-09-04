@@ -1582,16 +1582,15 @@ impl Component for AppModel {
                 self.sheet_layout.emit(SheetMsg::SetGettingVolume(false));
             }
             AppMsg::ChangeVolumeIcon => {
-                let icon: &'static str;
-                if self.volume_value >= 0.8 {
-                    icon = "volume-high-symbolic";
+                let icon: &'static str = if self.volume_value >= 0.8 {
+                    "volume-high-symbolic"
                 } else if self.volume_value >= 0.4 && self.volume_value < 0.8 {
-                    icon = "volume-medium-symbolic";
+                    "volume-medium-symbolic"
                 } else if self.volume_value > 0.0 && self.volume_value < 0.4 {
-                    icon = "volume-low-symbolic";
+                    "volume-low-symbolic"
                 } else {
-                    icon = "volume-muted-symbolic";
-                }
+                    "volume-muted-symbolic"
+                };
                 self.set_volume_icon(icon);
                 self.sheet_layout.emit(SheetMsg::SetVolumeIcon(icon));
             }
