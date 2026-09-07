@@ -85,3 +85,5 @@ mono-audio-mode-subtitle = El altavoz izquierdo y derecho suenan igual
 auto-restore = Restaurar biblioteca automáticamente
 auto-restore-subtitle = Restaurar la lista de reproducción inmediatamente al abrir la aplicación
 preferences = Ajustes
+skip-previous = Saltar a la pista anterior
+skip-previous-subtitle = Cuando está desactivada, la primera pulsación busca el inicio de la pista actual

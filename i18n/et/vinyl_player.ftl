@@ -85,3 +85,5 @@ mono-audio-mode-subtitle = Vasakus ja paremas kõlaris on sama heli
 auto-restore = Taasta esituse automaatselt
 auto-restore-subtitle = Peale rakenduse avamist taasta kohe esitusloend
 preferences = Eelistused
+skip-previous = Mine eelmise loo juurde
+skip-previous-subtitle = Väljalülitamisel viib tagasikerimise nupu vajutamine esitamisel loo algusesse
