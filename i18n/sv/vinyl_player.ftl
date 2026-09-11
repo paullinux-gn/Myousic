@@ -85,3 +85,5 @@ mono-audio-mode-subtitle = Vänster och höger högtalare spelar samma ljud
 auto-restore = Automatisk återställning av bibliotek
 auto-restore-subtitle = Återställ spellistan omedelbart efter att appen öppnats
 preferences = Inställningar
+skip-previous = Hoppa till föregående spår
+skip-previous-subtitle = När funktionen är inaktiverad hoppar en första tryckning till början av det aktuella spåret
