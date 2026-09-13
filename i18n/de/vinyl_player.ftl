@@ -64,3 +64,23 @@ mute-sound = Ton stummschalten
 seek-forward = Im aktuellen Song vorwärts springen
 seek-backward = Im aktuellen Titel zurückspringen
 toggle-shuffle = Zufallswiedergabe umschalten
+skip-previous = Zum vorherigen Titel springen
+preferences = Systemeinstellungen
+auto-restore-subtitle = Stelle die Wiedergabeliste sofort nach dem Öffnen der App wieder her
+auto-restore = Bibliothek automatisch wiederherstellen
+mono-audio-mode-subtitle = Linker und rechter Lautsprecher geben denselben Ton wieder
+library = Bibliothek
+mono-audio-mode = Mono-Audiomodus
+background-playback = Wiedergabe im Hintergrund
+select-tracks-playlist = Wähle die Titel in der Wiedergabeliste aus
+select-all-tracks = Alle Titel auswählen
+unselect-all-tracks = Auswahl aller Titel aufheben
+remove-selected-tracks = Ausgewählte Titel entfernen
+no-tracks-selected = Keine Titel ausgewählt
+tracks-selected =
+    { $count ->
+        [1] { $count } Titel ausgewählt
+       *[other] { $count } ausgewählte Titel
+    }
+move-previous-line = Zur vorherigen Liedtextzeile wechseln
+move-next-line = Gehe zur nächsten Liedtextzeile
