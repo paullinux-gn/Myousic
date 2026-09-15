@@ -80,8 +80,13 @@ sudo dnf in gtk4-devel libadwaita-devel graphene-devel cargogstreamer1-devel gst
 
 
 ### Void Linux
-```bash
+```sh
 sudo xbps-install -S gtk4-devel libadwaita-devel gstreamer1-devel pkg-config glib-devel cargo
+```
+
+### Arch Linux
+```sh
+sudo pacman -S libadwaita gst-plugins-base gst-plugins-good rust
 ```
 
 After depedencies downloaded, you need run this command:
