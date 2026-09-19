@@ -1643,6 +1643,9 @@ impl Component for AppModel {
                             CommandMsg::RestoreFiles(items_backend)
                         }
                     ));
+                    // Set saved state only if restore playlist is successfull
+                    sender.input(AppMsg::SetShufflePlaylist(self.saved_state.shuffle));
+                    sender.input(AppMsg::SetRepeatStage(self.saved_state.repeat_stage));
                 }
             }
             AppMsg::AddFilesToPlaylist(items_backend) => {
