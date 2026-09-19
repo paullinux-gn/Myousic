@@ -12,11 +12,13 @@ use relm4::prelude::*;
 use relm4::typed_view::list::TypedListView;
 use relm4::{ComponentParts, ComponentSender, adw, gtk::gdk, gtk::glib};
 use relm4_components::open_dialog::*;
+use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use std::str::FromStr;
 use std::sync::Arc;
 
 use crate::about::About;
+use crate::app::RepeatStage::NotRepeat;
 use crate::backend::cover_cache::CoverCache;
 use crate::backend::player_state::PlayerState;
 use crate::backend::track_info::TrackInfo;
@@ -82,11 +84,17 @@ pub struct AppModel {
     action_bar_revealed: bool,
 }
 
-#[derive(Debug, PartialEq, Clone, Copy)]
+#[derive(Debug, PartialEq, Clone, Copy, Serialize, Deserialize)]
 pub enum RepeatStage {
     RepeatTrack,
     RepeatPlaylist,
     NotRepeat,
+}
+
+impl Default for RepeatStage {
+    fn default() -> Self {
+        NotRepeat
+    }
 }
 
 #[derive(Debug)]

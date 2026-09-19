@@ -21,6 +21,7 @@ use walkdir::WalkDir;
 use crate::APP_ID;
 use crate::AppModel;
 use crate::app::AppMsg;
+use crate::app::RepeatStage;
 use crate::backend::gst_audio_effects::ReplayGainMode;
 use crate::backend::track_info::TrackInfo;
 use crate::preferences::PreferencesModel;
@@ -37,6 +38,32 @@ pub struct Settings {
     pub background_playback: bool,
     pub auto_restore_playlsit: bool,
     pub default_previous_button_behavior: bool,
+}
+
+#[derive(Debug, Default, Serialize, Deserialize, PartialEq, Copy, Clone)]
+pub struct SavedState {
+    pub shuffle: bool,
+    pub repeat_stage: RepeatStage,
+}
+
+impl SavedState {
+    pub fn load() -> Self {
+        let path = USER_STATE_PATH.join("saved_state.toml");
+
+        fs::read_to_string(path)
+            .ok()
+            .and_then(|content| toml::from_str(&content).ok())
+            .unwrap_or_default()
+    }
+
+    pub fn save(&self) {
+        fs::create_dir_all(&*USER_STATE_PATH).ok();
+        let path = USER_STATE_PATH.join("saved_state.toml");
+
+        if let Ok(toml_string) = toml::to_string_pretty(self) {
+            fs::write(path, toml_string).ok();
+        }
+    }
 }
 
 impl Settings {
