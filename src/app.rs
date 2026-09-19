@@ -22,7 +22,7 @@ use crate::app::RepeatStage::NotRepeat;
 use crate::backend::cover_cache::CoverCache;
 use crate::backend::player_state::PlayerState;
 use crate::backend::track_info::TrackInfo;
-use crate::backend::utils::{open_paths, read_txt, write_txt};
+use crate::backend::utils::{SavedState, open_paths, read_txt, write_txt};
 use crate::bottom_bar::{BottomBarModel, BottomBarMsg};
 use crate::drag_overlay::DragOverlayModel;
 use crate::init::{
@@ -82,6 +82,7 @@ pub struct AppModel {
     is_scroll_lyrics: bool,
     vec_for_remove: Vec<usize>,
     action_bar_revealed: bool,
+    saved_state: SavedState,
 }
 
 #[derive(Debug, PartialEq, Clone, Copy, Serialize, Deserialize)]
@@ -831,6 +832,7 @@ impl Component for AppModel {
             is_scroll_lyrics: false,
             vec_for_remove: vec![],
             action_bar_revealed: false,
+            saved_state: SavedState::load(),
         };
         let lyrics_view = &model.lyrics.view;
         let toast_overlay = model.toaster.overlay_widget();
