@@ -1709,5 +1709,8 @@ impl Component for AppModel {
         } else {
             write_txt(&self.vec_for_restore, 0, 0.0)
         }
+        self.saved_state.repeat_stage = self.repeat_stage;
+        self.saved_state.shuffle = self.is_shuffle;
+        self.saved_state.save();
     }
 }
