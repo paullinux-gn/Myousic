@@ -86,17 +86,14 @@ pub struct AppModel {
 }
 
 #[derive(Debug, PartialEq, Clone, Copy, Serialize, Deserialize)]
+#[derive(Default)]
 pub enum RepeatStage {
     RepeatTrack,
     RepeatPlaylist,
+    #[default]
     NotRepeat,
 }
 
-impl Default for RepeatStage {
-    fn default() -> Self {
-        NotRepeat
-    }
-}
 
 #[derive(Debug)]
 pub enum AppMsg {
