@@ -18,7 +18,6 @@ use std::str::FromStr;
 use std::sync::Arc;
 
 use crate::about::About;
-use crate::app::RepeatStage::NotRepeat;
 use crate::backend::cover_cache::CoverCache;
 use crate::backend::player_state::PlayerState;
 use crate::backend::track_info::TrackInfo;
@@ -1166,6 +1165,9 @@ impl Component for AppModel {
                         self.player_state.current_track(),
                         self.position,
                     );
+                    self.saved_state.repeat_stage = self.repeat_stage;
+                    self.saved_state.shuffle = self.is_shuffle;
+                    self.saved_state.save();
                     self.vec_for_restore.clear();
                 } else {
                     write_txt(&self.vec_for_restore, 0, 0.0)
