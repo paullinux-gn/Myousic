@@ -84,15 +84,13 @@ pub struct AppModel {
     saved_state: SavedState,
 }
 
-#[derive(Debug, PartialEq, Clone, Copy, Serialize, Deserialize)]
-#[derive(Default)]
+#[derive(Debug, PartialEq, Clone, Copy, Serialize, Deserialize, Default)]
 pub enum RepeatStage {
     RepeatTrack,
     RepeatPlaylist,
     #[default]
     NotRepeat,
 }
-
 
 #[derive(Debug)]
 pub enum AppMsg {
