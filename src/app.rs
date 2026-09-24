@@ -828,7 +828,7 @@ impl Component for AppModel {
             vec_for_remove: vec![],
             action_bar_revealed: false,
             saved_state: SavedState::load(),
-            window_size: WindowSize::load()
+            window_size: WindowSize::load(),
         };
         let lyrics_view = &model.lyrics.view;
         let toast_overlay = model.toaster.overlay_widget();

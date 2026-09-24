@@ -56,7 +56,7 @@ impl Default for WindowSize {
     fn default() -> Self {
         Self {
             width: 750,
-            height: 625
+            height: 625,
         }
     }
 }
