@@ -46,6 +46,41 @@ pub struct SavedState {
     pub repeat_stage: RepeatStage,
 }
 
+#[derive(Debug, Serialize, Deserialize, PartialEq, Copy, Clone)]
+pub struct WindowSize {
+    pub width: i32,
+    pub height: i32,
+}
+
+impl Default for WindowSize {
+    fn default() -> Self {
+        Self {
+            width: 750,
+            height: 625
+        }
+    }
+}
+
+impl WindowSize {
+    pub fn load() -> Self {
+        let path = USER_STATE_PATH.join("window.toml");
+
+        fs::read_to_string(path)
+            .ok()
+            .and_then(|content| toml::from_str(&content).ok())
+            .unwrap_or_default()
+    }
+
+    pub fn save(&self) {
+        fs::create_dir_all(&*USER_STATE_PATH).ok();
+        let path = USER_STATE_PATH.join("window.toml");
+
+        if let Ok(toml_string) = toml::to_string_pretty(self) {
+            fs::write(path, toml_string).ok();
+        }
+    }
+}
+
 impl SavedState {
     pub fn load() -> Self {
         let path = USER_STATE_PATH.join("saved_state.toml");
