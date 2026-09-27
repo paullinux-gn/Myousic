@@ -65,10 +65,16 @@ impl WindowSize {
     pub fn load() -> Self {
         let path = USER_STATE_PATH.join("window.toml");
 
-        fs::read_to_string(path)
+        let window_size: Self = fs::read_to_string(path)
             .ok()
             .and_then(|content| toml::from_str(&content).ok())
-            .unwrap_or_default()
+            .unwrap_or_default();
+
+        if window_size.width < 360 || window_size.height < 625 {
+            WindowSize::default()
+        } else {
+            window_size
+        }
     }
 
     pub fn save(&self) {
