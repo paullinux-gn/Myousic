@@ -1128,6 +1128,9 @@ impl Component for AppModel {
                 self.playlist.emit(PlaylistMsg::AccentTrack(
                     self.player_state.current_track() as u32
                 ));
+                // Create or Remove space between miniplayer and list of tracks after window is resized
+                // See: https://codeberg.org/M23Snezhok/Vinyl/issues/142
+                self.playlist.emit(PlaylistMsg::ToggleSpace(visible));
                 self.set_visible_sidebar(visible);
                 if !self.action_bar_revealed {
                     self.bottom_bar
