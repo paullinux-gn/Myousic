@@ -1130,7 +1130,7 @@ impl Component for AppModel {
                 ));
                 // Create or Remove space between miniplayer and list of tracks after window is resized
                 // See: https://codeberg.org/M23Snezhok/Vinyl/issues/142
-                self.playlist.emit(PlaylistMsg::CreateSpace(visible));
+                self.playlist.emit(PlaylistMsg::ToggleSpace(visible));
                 self.set_visible_sidebar(visible);
                 if !self.action_bar_revealed {
                     self.bottom_bar

@@ -40,7 +40,7 @@ pub enum PlaylistMsg {
     SelectRangeTracks(u32, u32),
     ToggleSelectAllTracks,
     SetAllTracksSelect(bool),
-    CreateSpace(bool),
+    ToggleSpace(bool),
 }
 
 #[relm4::component(pub)]
@@ -149,7 +149,7 @@ impl Component for PlaylistModel {
     ) {
         self.reset();
         match message {
-            PlaylistMsg::CreateSpace(bool) => {
+            PlaylistMsg::ToggleSpace(bool) => {
                 if bool {
                     self.tracks.view.inline_css("padding-bottom: 0px");
                 } else {
