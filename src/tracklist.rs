@@ -18,7 +18,6 @@ pub struct PlaylistModel {
     pub tracks: TypedGridView<TrackItem, gtk::NoSelection>,
     stack_visible_child: String,
     visible_search: bool,
-    miniplayer_visible: bool,
     pub selection_mode: bool,
     all_tracks_selected: bool,
 }
@@ -40,6 +39,7 @@ pub enum PlaylistMsg {
     SelectRangeTracks(u32, u32),
     ToggleSelectAllTracks,
     SetAllTracksSelect(bool),
+    ToggleSpace(bool),
 }
 
 #[relm4::component(pub)]
@@ -129,7 +129,6 @@ impl Component for PlaylistModel {
             tracks,
             stack_visible_child: "empty_playlist".to_string(),
             visible_search: false,
-            miniplayer_visible: false,
             selection_mode: false,
             all_tracks_selected: false,
         };
@@ -148,6 +147,13 @@ impl Component for PlaylistModel {
     ) {
         self.reset();
         match message {
+            PlaylistMsg::ToggleSpace(bool) => {
+                if bool {
+                    self.tracks.view.inline_css("padding-bottom: 0px");
+                } else {
+                    self.tracks.view.inline_css("padding-bottom: 60px");
+                }
+            }
             PlaylistMsg::SelectRangeTracks(start_pos, end_pos) => {
                 let (min, max) = if start_pos <= end_pos {
                     (start_pos, end_pos)

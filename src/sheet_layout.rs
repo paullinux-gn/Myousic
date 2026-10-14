@@ -20,7 +20,6 @@ use crate::lyrics_item::LyricsItem;
 #[derive(Debug)]
 #[tracker::track]
 pub struct SheetModel {
-    miniplayer_visible: bool,
     position: f64,
     duration: f64,
     is_shuffle: bool,
@@ -542,7 +541,6 @@ impl Component for SheetModel {
 
         let model = SheetModel {
             play_pause_icon: "media-playback-start-symbolic",
-            miniplayer_visible: false,
             tracker: 0,
             position: 0.0,
             duration: 100.0,

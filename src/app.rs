@@ -12,6 +12,7 @@ use relm4::prelude::*;
 use relm4::typed_view::list::TypedListView;
 use relm4::{ComponentParts, ComponentSender, adw, gtk::gdk, gtk::glib};
 use relm4_components::open_dialog::*;
+use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use std::str::FromStr;
 use std::sync::Arc;
@@ -20,7 +21,7 @@ use crate::about::About;
 use crate::backend::cover_cache::CoverCache;
 use crate::backend::player_state::PlayerState;
 use crate::backend::track_info::TrackInfo;
-use crate::backend::utils::{open_paths, read_txt, write_txt};
+use crate::backend::utils::{SavedState, WindowSize, open_paths, read_txt, write_txt};
 use crate::bottom_bar::{BottomBarModel, BottomBarMsg};
 use crate::drag_overlay::DragOverlayModel;
 use crate::init::{
@@ -80,12 +81,15 @@ pub struct AppModel {
     is_scroll_lyrics: bool,
     vec_for_remove: Vec<usize>,
     action_bar_revealed: bool,
+    saved_state: SavedState,
+    window_size: WindowSize,
 }
 
-#[derive(Debug, PartialEq, Clone, Copy)]
+#[derive(Debug, PartialEq, Clone, Copy, Serialize, Deserialize, Default)]
 pub enum RepeatStage {
     RepeatTrack,
     RepeatPlaylist,
+    #[default]
     NotRepeat,
 }
 
@@ -185,7 +189,7 @@ impl Component for AppModel {
     view! {
         #[name(main_window)]
         adw::ApplicationWindow {
-            set_default_size: (750, 625),
+            set_default_size: (model.window_size.width, model.window_size.height),
             set_size_request: (360, 625),
             set_title: Some("Vinyl"),
             add_breakpoint = adw::Breakpoint::new(
@@ -823,6 +827,8 @@ impl Component for AppModel {
             is_scroll_lyrics: false,
             vec_for_remove: vec![],
             action_bar_revealed: false,
+            saved_state: SavedState::load(),
+            window_size: WindowSize::load(),
         };
         let lyrics_view = &model.lyrics.view;
         let toast_overlay = model.toaster.overlay_widget();
@@ -1122,6 +1128,9 @@ impl Component for AppModel {
                 self.playlist.emit(PlaylistMsg::AccentTrack(
                     self.player_state.current_track() as u32
                 ));
+                // Create or Remove space between miniplayer and list of tracks after window is resized
+                // See: https://codeberg.org/M23Snezhok/Vinyl/issues/142
+                self.playlist.emit(PlaylistMsg::ToggleSpace(visible));
                 self.set_visible_sidebar(visible);
                 if !self.action_bar_revealed {
                     self.bottom_bar
@@ -1159,6 +1168,9 @@ impl Component for AppModel {
                         self.player_state.current_track(),
                         self.position,
                     );
+                    self.saved_state.repeat_stage = self.repeat_stage;
+                    self.saved_state.shuffle = self.is_shuffle;
+                    self.saved_state.save();
                     self.vec_for_restore.clear();
                 } else {
                     write_txt(&self.vec_for_restore, 0, 0.0)
@@ -1633,6 +1645,9 @@ impl Component for AppModel {
                             CommandMsg::RestoreFiles(items_backend)
                         }
                     ));
+                    // Set saved state only if restore playlist is successfull
+                    sender.input(AppMsg::SetShufflePlaylist(self.saved_state.shuffle));
+                    sender.input(AppMsg::SetRepeatStage(self.saved_state.repeat_stage));
                 }
             }
             AppMsg::AddFilesToPlaylist(items_backend) => {
@@ -1689,7 +1704,7 @@ impl Component for AppModel {
         }
     }
 
-    fn shutdown(&mut self, _widgets: &mut Self::Widgets, _output: relm4::Sender<Self::Output>) {
+    fn shutdown(&mut self, widgets: &mut Self::Widgets, _output: relm4::Sender<Self::Output>) {
         if !self.vec_for_restore.is_empty() {
             write_txt(
                 &self.vec_for_restore,
@@ -1699,5 +1714,12 @@ impl Component for AppModel {
         } else {
             write_txt(&self.vec_for_restore, 0, 0.0)
         }
+        self.saved_state.repeat_stage = self.repeat_stage;
+        self.saved_state.shuffle = self.is_shuffle;
+        self.saved_state.save();
+
+        self.window_size.width = widgets.main_window.width();
+        self.window_size.height = widgets.main_window.height();
+        self.window_size.save();
     }
 }
