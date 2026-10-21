@@ -1037,13 +1037,13 @@ impl Component for AppModel {
                     .attribute_as_string(ATTRIBUTE_HOST_PATH)
                     .and_then(|s| PathBuf::from_str(s.as_ref()).ok());
                 let real_path = host_path.or_else(|| file.path()).unwrap();
-                let folder = gio::File::for_path(real_path.parent().unwrap());
-                let launcher = FileLauncher::new(Some(&folder));
+                let file = gio::File::for_path(real_path);
+                let launcher = FileLauncher::new(Some(&file));
                 glib::clone!(
                     #[strong]
                     sender,
                     move || {
-                        launcher.launch(Some(root), gio::Cancellable::NONE, move |result| {
+                        launcher.open_containing_folder(Some(root), gio::Cancellable::NONE, move |result| {
                             if result.is_err() {
                                 sender.input(AppMsg::AdwToastBuild(fl!("unable-open-dir").into()));
                             }
