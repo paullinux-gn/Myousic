@@ -1043,11 +1043,17 @@ impl Component for AppModel {
                     #[strong]
                     sender,
                     move || {
-                        launcher.open_containing_folder(Some(root), gio::Cancellable::NONE, move |result| {
-                            if result.is_err() {
-                                sender.input(AppMsg::AdwToastBuild(fl!("unable-open-dir").into()));
-                            }
-                        })
+                        launcher.open_containing_folder(
+                            Some(root),
+                            gio::Cancellable::NONE,
+                            move |result| {
+                                if result.is_err() {
+                                    sender.input(AppMsg::AdwToastBuild(
+                                        fl!("unable-open-dir").into(),
+                                    ));
+                                }
+                            },
+                        )
                     }
                 )();
             }
