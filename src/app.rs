@@ -1037,8 +1037,8 @@ impl Component for AppModel {
                     .attribute_as_string(ATTRIBUTE_HOST_PATH)
                     .and_then(|s| PathBuf::from_str(s.as_ref()).ok());
                 let real_path = host_path.or_else(|| file.path()).unwrap();
-                let file = gio::File::for_path(real_path);
-                let launcher = FileLauncher::new(Some(&file));
+                let real_file_path = gio::File::for_path(real_path);
+                let launcher = FileLauncher::new(Some(&real_file_path));
                 glib::clone!(
                     #[strong]
                     sender,
