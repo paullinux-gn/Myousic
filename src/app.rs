@@ -400,6 +400,20 @@ impl Component for AppModel {
                                                             gtk::glib::Propagation::Proceed
                                                         },
                                                     },
+                                                    add_controller = gtk::EventControllerScroll {
+                                                        set_propagation_phase: gtk::PropagationPhase::Capture,
+                                                        set_flags:gtk::EventControllerScrollFlags::BOTH_AXES,
+                                                        connect_scroll_begin[sender] => move |_| {
+                                                            sender.input(AppMsg::StartGetPosition);
+                                                        },
+                                                        connect_scroll_end[sender] => move |controller| {
+                                                            let scale = controller.widget().unwrap()
+                                                                .downcast::<gtk::Scale>()
+                                                                .unwrap();
+                                                            let value = scale.value();
+                                                            sender.input(AppMsg::EndGetPosition(value));
+                                                        },
+                                                    }
                                                 },
                                                 gtk::Box {
                                                     set_orientation: gtk::Orientation::Horizontal,
