@@ -413,6 +413,22 @@ impl Component for AppModel {
                                                             let value = scale.value();
                                                             sender.input(AppMsg::EndGetPosition(value));
                                                         },
+                                                    },
+                                                    add_controller = gtk::EventControllerKey {
+                                                        set_propagation_phase: gtk::PropagationPhase::Capture,
+                                                        connect_key_pressed[sender] => move |_, key, _, _| {
+                                                            match key {
+                                                                gdk::Key::Home => {
+                                                                    sender.input(AppMsg::EndGetPosition(0.0));
+                                                                    gtk::glib::Propagation::Stop
+                                                                },
+                                                                gdk::Key::End => {
+                                                                    sender.input(AppMsg::TrackNext);
+                                                                    gtk::glib::Propagation::Stop
+                                                                },
+                                                                _ => gtk::glib::Propagation::Proceed
+                                                            }
+                                                        }
                                                     }
                                                 },
                                                 gtk::Box {
