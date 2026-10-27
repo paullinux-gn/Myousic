@@ -85,3 +85,5 @@ mono-audio-mode-subtitle = 左右扬声器播放相同的音频
 auto-restore = 自动恢复音乐库
 auto-restore-subtitle = 打开应用后立即恢复播放列表
 preferences = 首选项
+skip-previous = 跳到上一首
+skip-previous-subtitle = 禁用后，首次按下将跳转到当前曲目的开头

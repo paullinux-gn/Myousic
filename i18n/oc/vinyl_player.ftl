@@ -85,3 +85,5 @@ mono-audio-mode-subtitle = Lo nautparlaire esquèr e drech jògan lo meteis àud
 auto-restore = Restaurar automaticament la bibliotèca
 auto-restore-subtitle = Restaurar automaticament la lista de lectura a la dobertura de l'aplicacion
 preferences = Preferéncias
+skip-previous = Sautar a la pista precedenta
+skip-previous-subtitle = Quand es desactivat, la primièra pression mena al començament de la pista en cors
