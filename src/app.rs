@@ -402,16 +402,16 @@ impl Component for AppModel {
                                                     },
                                                     add_controller = gtk::EventControllerScroll {
                                                         set_propagation_phase: gtk::PropagationPhase::Capture,
-                                                        set_flags:gtk::EventControllerScrollFlags::BOTH_AXES,
-                                                        connect_scroll_begin[sender] => move |_| {
-                                                            sender.input(AppMsg::StartGetPosition);
-                                                        },
-                                                        connect_scroll_end[sender] => move |controller| {
+                                                        set_flags: gtk::EventControllerScrollFlags::HORIZONTAL,
+                                                        connect_scroll[sender] => move |controller, _, _| {
+                                                            // FIXME: We can't handle start and end scroll
+                                                            // See more: https://codeberg.org/M23Snezhok/Vinyl/issues/148
                                                             let scale = controller.widget().unwrap()
                                                                 .downcast::<gtk::Scale>()
                                                                 .unwrap();
                                                             let value = scale.value();
                                                             sender.input(AppMsg::EndGetPosition(value));
+                                                            gtk::glib::Propagation::Proceed
                                                         },
                                                     },
                                                     add_controller = gtk::EventControllerKey {
