@@ -1028,7 +1028,7 @@ impl Component for AppModel {
                             }
                         }
                     }
-                    // Reocunt current index track should happen after remove
+                    // Recount current index track should happen after remove
                     self.player_state
                         .recount_current_track(removed_before_current_index);
                     self.vec_for_remove.clear();
