@@ -43,7 +43,7 @@ One of the most important aim of Vinyl is a simple codebase that does not lag be
 ![preview4](./images/preview4.png)
 </div>
 
-## Instalation
+## Installation
 
 ### Flathub
 Currently Vinyl official supports on [Flathub](https://flathub.org/en/apps/page.codeberg.M23Snezhok.Vinyl)
@@ -170,4 +170,4 @@ Licensed under
 
 - [mondstern](https://codeberg.org/mondstern) - Huge help in translation into many languages.
 
-- [Nizarjh](https://github.com/Nizarjh) - Maintainer of the Vinyl Void Linux package
+- [Nizarjh](https://github.com/Nizarjh) - Maintainer of the Vinyl Void Linux package.
