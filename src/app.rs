@@ -400,6 +400,36 @@ impl Component for AppModel {
                                                             gtk::glib::Propagation::Proceed
                                                         },
                                                     },
+                                                    add_controller = gtk::EventControllerScroll {
+                                                        set_propagation_phase: gtk::PropagationPhase::Capture,
+                                                        set_flags: gtk::EventControllerScrollFlags::HORIZONTAL,
+                                                        connect_scroll[sender] => move |controller, _, _| {
+                                                            // FIXME: We can't handle start and end scroll
+                                                            // See more: https://codeberg.org/M23Snezhok/Vinyl/issues/148
+                                                            let scale = controller.widget().unwrap()
+                                                                .downcast::<gtk::Scale>()
+                                                                .unwrap();
+                                                            let value = scale.value();
+                                                            sender.input(AppMsg::EndGetPosition(value));
+                                                            gtk::glib::Propagation::Proceed
+                                                        },
+                                                    },
+                                                    add_controller = gtk::EventControllerKey {
+                                                        set_propagation_phase: gtk::PropagationPhase::Capture,
+                                                        connect_key_pressed[sender] => move |_, key, _, _| {
+                                                            match key {
+                                                                gdk::Key::Home => {
+                                                                    sender.input(AppMsg::EndGetPosition(0.0));
+                                                                    gtk::glib::Propagation::Stop
+                                                                },
+                                                                gdk::Key::End => {
+                                                                    sender.input(AppMsg::TrackNext);
+                                                                    gtk::glib::Propagation::Stop
+                                                                },
+                                                                _ => gtk::glib::Propagation::Proceed
+                                                            }
+                                                        }
+                                                    }
                                                 },
                                                 gtk::Box {
                                                     set_orientation: gtk::Orientation::Horizontal,
