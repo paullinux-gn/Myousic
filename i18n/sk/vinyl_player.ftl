@@ -64,3 +64,26 @@ seek-backward = Preskočiť dozadu v aktuálnej skladbe
 unable-open-dir = Adresár sa nedá otvoriť
 do-not-repeat = Neopakujte
 toggle-shuffle = Prepínač náhodného prehrávania
+mono-audio-mode = Režim Mono Zvuku
+background-playback = Prehrávanie Na Pozadí
+now-playing = Práve sa hrá
+select-tracks-playlist = Vyberte skladby v zozname skladieb
+select-all-tracks = Vybrať Všetky Skladby
+unselect-all-tracks = Zrušiť Výber Všetkých Skladieb
+remove-selected-tracks = Odstrániť Vybrané Stopy
+no-tracks-selected = Nie sú vybrané žiadne skladby
+move-next-line = Presun na ďalší riadok textu
+move-previous-line = Presun na predchádzajúci riadok textu
+library = Knižnica
+keep-playing-after-close = Pokračujte v hraní po zatvorení aplikácie
+mono-audio-mode-subtitle = Ľavý a pravý reproduktor prehrávajú rovnaký zvuk
+auto-restore = Knižnica automatického obnovenia
+auto-restore-subtitle = Po otvorení aplikácie okamžite obnovte zoznam skladieb
+preferences = Preferencia
+skip-previous = Preskočiť na predchádzajúcu skladbu
+skip-previous-subtitle = Keď je zakázané, prvé stlačenie sa snaží na začiatok aktuálnej stopy
+tracks-selected =
+    { $count ->
+        [1] { $count } sledovať vybrané
+       *[other] { $count } vybrané skladby
+    }
