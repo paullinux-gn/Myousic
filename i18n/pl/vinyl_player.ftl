@@ -64,3 +64,26 @@ seek-forward = Przejdź do następnego fragmentu utworu
 seek-backward = Przewiń do tyłu w aktualnym utworze
 unable-open-dir = Nie można otworzyć katalogu
 toggle-shuffle = Włącz losowe odtwarzanie
+mono-audio-mode = Tryb Dźwięku Mono
+now-playing = Teraz gra
+select-tracks-playlist = Wybierz utwory z listy odtwarzania
+select-all-tracks = Wybierz Wszystkie Utwory
+unselect-all-tracks = Odznacz Wszystkie Utwory
+remove-selected-tracks = Usuń Wybrane Utwory
+no-tracks-selected = Brak wybranych utworów
+move-next-line = Przejdź do następnego wiersza tekstu
+move-previous-line = Przejdź do poprzedniego wiersza tekstu
+library = Biblioteka
+keep-playing-after-close = Graj dalej po zamknięciu aplikacji
+mono-audio-mode-subtitle = Lewe i prawe Głośniki odtwarzają ten sam dźwięk
+auto-restore = Biblioteka automatycznego przywracania
+auto-restore-subtitle = Natychmiast Przywróć listę odtwarzania po otwarciu aplikacji
+preferences = Preferencje
+skip-previous = Przejdź do poprzedniego utworu
+skip-previous-subtitle = Po wyłączeniu pierwsze naciśnięcie dąży do początku bieżącego utworu
+tracks-selected =
+    { $count ->
+        [1] { $count }utwór wybrany
+       *[other] { $count } wybrane utwory
+    }
+background-playback = Odtwarzanie w tle
