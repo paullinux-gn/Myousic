@@ -64,3 +64,26 @@ album = Albom
 replaygain = Takroriy Daromad
 ui = UI
 playlist = Playlist
+tracks-selected =
+    { $count ->
+        [1] { $count } tanlangan trek
+       *[other] { $count } tanlangan treklar
+    }
+move-next-line = Qo'shiqlarning keyingi qatoriga o'ting
+move-previous-line = Oldingi so'zlar qatoriga o'ting
+library = Kutubxona
+keep-playing-after-close = Ilova yopilgandan keyin o'ynashni davom eting
+mono-audio-mode-subtitle = Chap va o'ng dinamiklar bir xil ovozni ijro etadi
+auto-restore = Kutubxonani avtomatik tiklash
+auto-restore-subtitle = Ilovani ochgandan so'ng darhol pleylistni tiklang
+preferences = Parametrlar
+skip-previous = Oldingi trekka o'tish
+skip-previous-subtitle = O'chirilgan bo'lsa, birinchi bosish joriy trekning boshiga o'tadi
+mono-audio-mode = Mono Audio Rejimi
+background-playback = Orqa Fonda Ijro Etish
+now-playing = Endi o'ynash
+select-tracks-playlist = Pleylistdagi treklarni tanlang
+select-all-tracks = Barcha Treklarni Tanlang
+unselect-all-tracks = Barcha Treklarni Olib Tashlash
+remove-selected-tracks = Tanlangan Treklarni Olib Tashlash
+no-tracks-selected = Treklar tanlanmagan
