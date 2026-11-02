@@ -86,3 +86,4 @@ move-previous-line = Zur vorherigen Liedtextzeile wechseln
 move-next-line = Gehe zur nächsten Liedtextzeile
 now-playing = Aktuell läuft
 keep-playing-after-close = Nach dem Schließen der App weiterspielen
+skip-previous-subtitle = Ist diese Funktion deaktiviert, springt der Cursor beim ersten Tastendruck an den Anfang des aktuellen Titels
