@@ -78,3 +78,12 @@ tracks-selected =
     }
 move-next-line = Siirry seuraavalle riville sanoituksessa
 move-previous-line = Siirry edelliselle riville sanoituksessa
+error-set-track = Virhe raidan asettamisessa
+library = Kirjasto
+keep-playing-after-close = Jatka pelaamista sovelluksen sulkemisen jälkeen
+mono-audio-mode-subtitle = Vasen ja oikea kaiuttimet toistavat samaa ääntä
+auto-restore = Automaattinen palautuskirjasto
+auto-restore-subtitle = Palauta soittolista välittömästi sovelluksen avaamisen jälkeen
+preferences = Asetus
+skip-previous = Siirry edelliseen kappaleeseen
+skip-previous-subtitle = Kun se on poistettu käytöstä, ensimmäinen painallus pyrkii nykyisen kappaleen alkuun
