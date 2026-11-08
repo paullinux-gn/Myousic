@@ -64,3 +64,26 @@ seek-forward = Mevcut şarkıda ileri sar
 seek-backward = Mevcut şarkıda geri sar
 toggle-shuffle = Karışık oynatmayı aç/kapat
 unable-open-dir = Dizin açılamadı
+mono-audio-mode = Mono Ses Modu
+background-playback = Arka Planda Oynatma
+now-playing = Şimdi oynuyor
+select-tracks-playlist = Çalma Listesindeki Parçaları Seçin
+select-all-tracks = Tüm Parçaları Seç
+unselect-all-tracks = Tüm Parçaların Seçimini Kaldırın
+remove-selected-tracks = Seçilen Parçaları Kaldır
+no-tracks-selected = Seçilen parça yok
+move-next-line = Şarkı sözlerinin bir sonraki satırına git
+move-previous-line = Şarkı sözlerinin önceki satırına git
+library = Kütüphane
+keep-playing-after-close = Uygulama kapatıldıktan sonra oynamaya devam edin
+mono-audio-mode-subtitle = Sol ve sağ hoparlörler aynı sesi çalar
+auto-restore = Kitaplığı otomatik geri yükle
+auto-restore-subtitle = Uygulamayı açtıktan hemen sonra çalma listesini geri yükleyin
+preferences = Tercihler
+skip-previous = Önceki parçaya atla
+skip-previous-subtitle = Devre dışı bırakıldığında, ilk basışta mevcut parçanın başına dönülür
+tracks-selected =
+    { $count ->
+        [1] { $count } seçilen parça
+       *[other] { $count } seçilen parçalar
+    }
