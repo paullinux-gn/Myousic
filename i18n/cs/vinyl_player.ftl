@@ -74,7 +74,7 @@ remove-selected-tracks = Odebrat Vybrané Skladby
 no-tracks-selected = Nebyly vybrány žádné stopy
 tracks-selected =
     { $count ->
-        [1] { $count } vybraná stopa
+        [1] { $count } vybraná skladba
        *[other] { $count }  vybrané skladby
     }
 move-next-line = Přejít na další řádek textů
