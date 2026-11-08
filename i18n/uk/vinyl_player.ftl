@@ -13,12 +13,7 @@ tracks-listed-here = Ваші композиції будуть перерахо
 search-tracks = Шукати композиції
 no-tracks-available = Композиції недоступні
 added-track = Додано нову композицію
-added-tracks =
-    { $count ->
-        [one] Додано { $count } композицію
-        [few] Додано { $count } композиції
-       *[other] Додано { $count } композицій
-    }
+added-tracks = Додані треки { $count }
 add-folder = Додати теку
 add-song = Додати композицію
 clear = Очистити
