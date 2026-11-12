@@ -64,3 +64,26 @@ seek-forward = Přejít na další část aktuální skladby
 seek-backward = Přeskočit zpět v aktuální skladbě
 unable-open-dir = Nelze otevřít adresář
 toggle-shuffle = Přepnout náhodné přehrávání
+mono-audio-mode = Režim Mono Zvuku
+background-playback = Přehrávání Na Pozadí
+now-playing = Přehrávat
+select-tracks-playlist = Vyberte skladby v seznamu skladeb
+select-all-tracks = Vybrat Všechny Skladby
+unselect-all-tracks = Zrušte Výběr Všech Skladeb
+remove-selected-tracks = Odebrat Vybrané Skladby
+no-tracks-selected = Nebyly vybrány žádné stopy
+tracks-selected =
+    { $count ->
+        [1] { $count } vybraná skladba
+       *[other] { $count }  vybrané skladby
+    }
+move-next-line = Přejít na další řádek textů
+move-previous-line = Přejít na předchozí řádek textů
+library = Knihovna
+keep-playing-after-close = Pokračujte v přehrávání po zavření aplikace
+mono-audio-mode-subtitle = Levý a pravý reproduktor přehrávají stejný zvuk
+auto-restore = Knihovna automatického obnovení
+auto-restore-subtitle = Po otevření aplikace okamžitě obnovte seznam skladeb
+preferences = Předvolba
+skip-previous = Přejít na předchozí skladbu
+skip-previous-subtitle = Když je zakázáno, první tisk se snaží na začátek aktuální stopy

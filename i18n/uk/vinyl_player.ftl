@@ -13,12 +13,7 @@ tracks-listed-here = Ваші композиції будуть перерахо
 search-tracks = Шукати композиції
 no-tracks-available = Композиції недоступні
 added-track = Додано нову композицію
-added-tracks =
-    { $count ->
-        [one] Додано { $count } композицію
-        [few] Додано { $count } композиції
-       *[other] Додано { $count } композицій
-    }
+added-tracks = Додані треки { $count }
 add-folder = Додати теку
 add-song = Додати композицію
 clear = Очистити
@@ -91,3 +86,5 @@ mono-audio-mode-subtitle = Лівий та правий динамік відт�
 auto-restore = Автоматично відновлювати бібліотеку
 auto-restore-subtitle = Відновлює список відтворення одразу після запуску програми
 preferences = Налаштування
+skip-previous = Перейти до попереднього треку
+skip-previous-subtitle = Коли функція відключена, при першому натисканні виконується перехід до початку поточної доріжки

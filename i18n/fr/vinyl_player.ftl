@@ -5,10 +5,10 @@ initial-description = Sélectionnez ou glissez-déposez ici un fichier ou un dos
 no-lyrics = Paroles non disponibles
 drop-song-folder = Déposez ici un fichier ou un dossier
 successfully-lyrics-copied = Paroles copiées avec succès
-error-update-music-box = Erreur de mise à jour
+error-update-music-box = Erreur de mise à jour de la boîte à musique
 position-not-found = Position non trouvée
 playlist-restore-not-found = Liste de lecture à restaurer non trouvée
-play = Lecture
+play = Lire
 tracks-listed-here = Vos pistes seront listées ici
 search-tracks = Rechercher des chansons
 no-tracks-available = Aucune piste disponible
@@ -53,7 +53,7 @@ repeat-playlist = Répéter tous les morceaux
 repeat-current-song = Répéter le morceau actuel
 search-tooltip = Rechercher des morceaux dans la liste de lecture
 main-menu = Menu principal
-open-directory = Open Directory
+open-directory = Ouvrir le Répertoire
 open-primary-menu = Ouvre le menu principal
 playback = Lecture
 increase-volume = Augmenter le volume
@@ -74,13 +74,16 @@ move-next-line = Aller à la ligne de paroles suivante
 move-previous-line = Aller à la ligne de paroles précédente
 library = Bibliothèque
 keep-playing-after-close = Continue la lecture après la fermeture de l’application
-mono-audio-mode-subtitle = Les haut-parleurs gauche et droite diffusent la même chose
+mono-audio-mode-subtitle = Les haut-parleurs gauche et droit diffusent le même son
 auto-restore = Restaurer automatiquement la bibliothèque
 auto-restore-subtitle = Restaure immédiatement la liste de lecture à l’ouverture de l’application
 preferences = Préférences
-unable-open-dir = Impossible d’ouvrir le dossier
+unable-open-dir = Impossible d'ouvrir le répertoire
 tracks-selected =
     { $count ->
         [1] { $count } piste sélectionnée
        *[other] { $count } pistes sélectionnées
     }
+open-current-directory = Ouvrir le répertoire courant
+skip-previous = Passer à la piste précédente
+skip-previous-subtitle = Lorsqu'il est désactivé, la première pression cherche le début de la piste en cours
