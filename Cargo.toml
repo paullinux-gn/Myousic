@@ -6,27 +6,27 @@ edition = "2024"
 build = "src/build.rs"
 
 [dependencies]
-infer = "0.19.0"
-itertools = "0.14.0"
-sha2 = "0.11.0"
+infer = "0.22.0"
+itertools = "0.15.0"
+sha2 = "0.11.1"
 toml = "1.1.2"
-serde = "1.0.228"
-fluent-templates = "0.14.0"
+serde = "1.0.229"
+fluent-templates = "0.15.1"
 sys-locale = "0.3.2"
-xattr = "1.6.1"
+xattr = "1.7.0"
 
 [dependencies.ashpd]
 package = "ashpd"
-version = "0.13.12"
+version = "0.14.0"
 features = ["gtk4", "background"]
 
 [dependencies.mpris-server]
 package = "mpris-server"
-version = "0.10.0"
+version = "0.11.0"
 
 [dependencies.log]
 package = "log"
-version = "0.4.32"
+version = "0.4.35"
 
 [dependencies.lyrx]
 package = "lyrx"
@@ -34,7 +34,7 @@ version = "0.2.2"
 
 [dependencies.rand]
 package = "rand"
-version = "0.10.1"
+version = "0.10.4"
 
 [dependencies.async-channel]
 package = "async-channel"
@@ -42,7 +42,7 @@ version = "2.5.0"
 
 [dependencies.tracker]
 package = "tracker"
-version = "0.2.2"
+version = "0.2.3"
 
 [dependencies.walkdir]
 package = "walkdir"
@@ -63,19 +63,19 @@ version = "0.11.2"
 
 [dependencies.lofty]
 package = "lofty"
-version = "0.24.0"
+version = "0.25.5"
 
 [dependencies.gst]
 package = "gstreamer"
-version = "0.25.2"
+version = "0.25.4"
 
 [dependencies.gst-audio]
 package = "gstreamer-audio"
-version = "0.25.2"
+version = "0.25.4"
 
 [dependencies.gst-play]
 package = "gstreamer-play"
 version = "0.25.0"
 
 [build-dependencies]
-glib-build-tools = "0.22.0"
+glib-build-tools = "0.22.8"
