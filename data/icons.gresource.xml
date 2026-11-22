@@ -75,4 +75,16 @@
     <gresource prefix="page/codeberg/M23Snezhok/Vinyl/icons/scalable/actions/">
         <file preprocess="xml-stripblanks" alias="edit-select-none-symbolic.svg">hicolor/scalable/actions/edit-select-none-symbolic.svg</file>
     </gresource>
+
+    <gresource prefix="page/codeberg/M23Snezhok/Vinyl/icons/scalable/actions/">
+        <file preprocess="xml-stripblanks" alias="user-trash-symbolic.svg">hicolor/scalable/actions/user-trash-symbolic.svg</file>
+    </gresource>
+
+    <gresource prefix="page/codeberg/M23Snezhok/Vinyl/icons/scalable/actions/">
+        <file preprocess="xml-stripblanks" alias="selection-mode.svg">hicolor/scalable/actions/selection-mode.svg</file>
+    </gresource>
+
+    <gresource prefix="page/codeberg/M23Snezhok/Vinyl/icons/scalable/actions/">
+        <file preprocess="xml-stripblanks" alias="open-menu-symbolic.svg">hicolor/scalable/actions/open-menu-symbolic.svg</file>
+    </gresource>
 </gresources>

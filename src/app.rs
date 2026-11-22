@@ -722,7 +722,7 @@ impl Component for AppModel {
                                             set_align: gtk::Align::Center,
                                             #[watch]
                                             set_active: model.playlist.model().selection_mode,
-                                            set_icon_name: "selection-mode-symbolic",
+                                            set_icon_name: "selection-mode",
                                             set_tooltip_text: Some(&fl!("select-tracks-playlist")),
                                             add_css_class: "flat",
                                             connect_clicked => AppMsg::SelectionModeToggle,
