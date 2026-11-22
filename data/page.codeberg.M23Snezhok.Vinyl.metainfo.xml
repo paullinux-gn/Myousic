@@ -35,7 +35,6 @@
   <url type="vcs-browser">https://codeberg.org/M23Snezhok/Vinyl</url>
   <url type="bugtracker">https://codeberg.org/M23Snezhok/Vinyl/issues</url>
   <url type="faq">https://codeberg.org/M23Snezhok/Vinyl#readme</url>
-  <url type="donation">https://www.patreon.com/M23Snezhok</url>
 
   <translation type="gettext">Vinyl</translation>
   <launchable type="desktop-id">page.codeberg.M23Snezhok.Vinyl.desktop</launchable>
