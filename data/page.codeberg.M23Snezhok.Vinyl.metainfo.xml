@@ -89,6 +89,22 @@
   </recommends>
 
   <releases>
+  <release version="1.7.0" date="2026-11-27">
+    <url type="details">https://codeberg.org/M23Snezhok/Vinyl/releases/tag/v1.7.0</url>
+    <description>
+      <p>Some new features, fixed old annoying bugs</p>
+        <ul>
+          <li>Fixed bug when bottom player hides last song in playlist</li>
+          <li>Fixed icons view for some feature</li>
+          <li>Added ability to change behaviour of Backward button. The first click resets the main timeline to the beginning. Only the second click skips to the previous song.</li>
+          <li>Added ability to save window size, shuffle mod and repeat stage after reopen app</li>
+          <li>Added support default shortcuts(Primary+Home, Primary+End) and features(Scroll via touchpad) for main media control scale</li>
+          <li>Changed behavior of Open Directory feature: Once the directory is opened, it will be focus on currently playing audio file</li>
+          <li>Added opportunity to leave from selection mode with "Esc"</li>
+          <li>Improved localization</li>
+        </ul>
+    </description>
+  </release>
   <release version="1.6.1" date="2026-08-18">
     <url type="details">https://codeberg.org/M23Snezhok/Vinyl/releases/tag/v1.6.1</url>
     <description>
