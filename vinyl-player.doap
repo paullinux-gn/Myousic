@@ -16,7 +16,7 @@
   <maintainer>
     <foaf:Person>
       <foaf:name>Mikhail Kostin</foaf:name>
-      <foaf:mbox rdf:resource="mailto:m23snezhok@protonmail.com" />
+      <foaf:mbox rdf:resource="mailto:m23snezhok@posteo.com" />
       <foaf:account>
         <foaf:OnlineAccount>
           <foaf:accountServiceHomepage rdf:resource="https://codeberg.org/">
