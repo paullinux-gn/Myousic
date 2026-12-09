@@ -1,6 +1,24 @@
 # Myousic
 
-Myousic is a GTK and Libadwaita music player for local audio. It includes a customizable sidebar, a scalable playlist, online cover art and synchronized lyrics. Downloaded covers and lyrics are cached for offline playback.
+Myousic is a local music player for GNOME, built with GTK 4 and Libadwaita. Browse your playlist alongside the player and switch between album artwork and synchronized lyrics.
+
+- Adjust playlist text and cover sizes, sidebar opacity and blur, and scrolling beneath the toolbar.
+- Choose System, Light, Dark, or Dark and Light. Dark and Light pairs a dark player sidebar with a light playlist. Myousic uses a red accent in all modes.
+- Use embedded album artwork and lyrics or look them up online. Downloaded covers and lyrics are cached for offline playback.
+
+## Screenshots
+
+### Dark and Light
+
+![Dark player sidebar beside a light two-column playlist](images/myousic-dark-and-light.png)
+
+### Dark
+
+![Dark player sidebar and dark two-column playlist](images/myousic-dark.png)
+
+### Light
+
+![Light player sidebar and light two-column playlist](images/myousic-light.png)
 
 ## Install
 
