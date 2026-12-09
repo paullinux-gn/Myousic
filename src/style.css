@@ -1,3 +1,8 @@
+:root {
+    --accent-bg-color: #cf233b;
+    --accent-fg-color: #fff;
+}
+
 .song-cover {
     box-shadow: 0px 1px 6px rgba(0,0,0,0.3),
                 0px 2px 12px rgba(0,0,0,0.15),
@@ -70,7 +75,7 @@ label.active-lyric {
 .overlay-layer {
     opacity: 0;
     backdrop-filter: blur(11px);
-    background-color: alpha(@accent_bg_color, 0.50);
+    background-color: color-mix(in srgb, var(--accent-bg-color) 50%, transparent);
     transition: opacity 200ms ease-in-out;
 }
 

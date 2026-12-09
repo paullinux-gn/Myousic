@@ -7,7 +7,7 @@ Myousic is a GTK and Libadwaita music player for local audio. It includes a cust
 Download the x86-64 Flatpak and its checksum from [GitHub Releases](https://github.com/paullinux-gn/Myousic/releases). Install the bundle with:
 
 ```sh
-flatpak install --user ./Myousic-1.0.1-x86_64.flatpak
+flatpak install --user ./Myousic-1.0.2-x86_64.flatpak
 flatpak run io.github.paullinux_gn.Myousic
 ```
 
