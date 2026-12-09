@@ -1,4 +1,4 @@
-title = Vinyl
+title = Mssic
 restore-playlist = Відновити список відтворення
 open-folder = Додати теку
 initial-description = Оберіть файл чи теку або перетягніть файли з вашого файлового менеджеру до вікна програми

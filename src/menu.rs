@@ -40,8 +40,7 @@ impl Component for MenuModel {
             set_has_tooltip: true,
             set_tooltip_text: Some(&fl!("main-menu")),
             set_halign: gtk::Align::Start,
-            #[wrap(Some)]
-            set_popover = &gtk::PopoverMenu::from_model(Some(&main_menu)),
+            set_menu_model: Some(&main_menu),
         }
     }
 
@@ -55,9 +54,11 @@ impl Component for MenuModel {
                 &fl!("add-song") => ActionOpenSong,
                 &fl!("clear") => ActionClearPlaylist,
                 &fl!("reload-library") => ActionReloadLibrary,
+                &fl!("find-cover-art") => FindCoverArtAction,
             },
             section! {
                 &fl!("preferences") => PreferencesAction,
+                &fl!("interface") => InterfaceAction,
                 &fl!("about") => ActionAbout,
                 &fl!("keyboard-shortcuts") => ShortcutsAction
             },
@@ -163,6 +164,24 @@ impl Component for MenuModel {
         };
 
         let mut actions_group = RelmActionGroup::<MainMenuActionGroup>::new();
+        actions_group.add_action(RelmAction::<FindCoverArtAction>::new_stateless(
+            glib::clone!(
+                #[strong]
+                sender,
+                move |_| {
+                    sender
+                        .output(AppMsg::FindCoverArt { automatic: false })
+                        .ok();
+                }
+            ),
+        ));
+        actions_group.add_action(RelmAction::<InterfaceAction>::new_stateless(glib::clone!(
+            #[strong]
+            sender,
+            move |_| {
+                sender.output(AppMsg::ShowInterfaceDialog).ok();
+            }
+        )));
         actions_group.add_action(action_open_request);
         actions_group.add_action(action_open_song);
         actions_group.add_action((glib::clone!(
@@ -240,3 +259,5 @@ relm4::new_stateless_action!(ActionAbout, MainMenuActionGroup, "about");
 relm4::new_stateless_action!(ActionReloadLibrary, MainMenuActionGroup, "reload_library");
 relm4::new_stateless_action!(OpenDirectoryAction, MainMenuActionGroup, "open_directory");
 relm4::new_stateless_action!(PreferencesAction, MainMenuActionGroup, "preferences_dialog");
+relm4::new_stateless_action!(InterfaceAction, MainMenuActionGroup, "interface_dialog");
+relm4::new_stateless_action!(FindCoverArtAction, MainMenuActionGroup, "find_cover_art");

@@ -66,7 +66,7 @@ impl LyricsItem {
 
     pub fn accent(&self) {
         if let Some(line) = &self.line_widget {
-            line.add_css_class("accent");
+            line.add_css_class("active-lyric");
             line.remove_css_class("dimmed");
         }
         if let Some(button) = &self.button_widget {
@@ -77,7 +77,7 @@ impl LyricsItem {
     pub fn unaccent(&self) {
         if let Some(line) = &self.line_widget {
             line.add_css_class("dimmed");
-            line.remove_css_class("accent");
+            line.remove_css_class("active-lyric");
         }
         if let Some(button) = &self.button_widget {
             button.add_css_class("flat");
@@ -152,6 +152,9 @@ impl RelmListItem for LyricsItem {
     }
 
     fn unbind(&mut self, _widgets: &mut Self::Widgets, root: &mut Self::Root) {
+        self.unaccent();
+        self.line_widget = None;
+        self.button_widget = None;
         if let Some(id) = self.signal_handler.take() {
             root.disconnect(id)
         }

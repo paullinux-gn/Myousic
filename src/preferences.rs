@@ -25,6 +25,7 @@ pub struct PreferencesModel {
     pub separate_covers: bool,
     pub auto_restore_playlist: bool,
     pub default_previous_button_behavior: bool,
+    pub auto_fetch_cover_art: bool,
 }
 
 #[derive(Debug)]
@@ -36,6 +37,7 @@ pub enum PreferencesMsg {
     SetMonoSound(bool),
     SetSeparateCovers(bool),
     SetAutoRestore(bool),
+    SetAutoFetchCoverArt(bool),
     ChangeBehavior(bool),
 }
 
@@ -112,6 +114,14 @@ impl Component for PreferencesModel {
                 },
                 add = &adw::PreferencesGroup {
                     set_title: &fl!("library"),
+                    add = &adw::SwitchRow {
+                        set_title: &fl!("auto-fetch-covers"),
+                        set_subtitle: &fl!("auto-fetch-covers-subtitle"),
+                        set_active: model.auto_fetch_cover_art,
+                        connect_active_notify[sender] => move |btn| {
+                            sender.input(PreferencesMsg::SetAutoFetchCoverArt(btn.is_active()))
+                        },
+                    },
                     #[name(separate_covers_row)]
                     add = &adw::SwitchRow {
                         set_title: &fl!("load-cover-per-track"),
@@ -144,6 +154,7 @@ impl Component for PreferencesModel {
             separate_covers: settings.separate_scan_covers,
             auto_restore_playlist: settings.auto_restore_playlsit,
             default_previous_button_behavior: settings.default_previous_button_behavior,
+            auto_fetch_cover_art: settings.auto_fetch_cover_art,
         };
 
         sender.output(AppMsg::SetMonoSound).ok();
@@ -170,6 +181,14 @@ impl Component for PreferencesModel {
                 self.set_default_previous_button_behavior(behavior)
             }
             PreferencesMsg::SetAutoRestore(restore) => self.set_auto_restore_playlist(restore),
+            PreferencesMsg::SetAutoFetchCoverArt(fetch) => {
+                self.set_auto_fetch_cover_art(fetch);
+                self.settings.auto_fetch_cover_art = fetch;
+                self.settings.save();
+                if fetch {
+                    sender.output(AppMsg::FindCoverArt { automatic: true }).ok();
+                }
+            }
             PreferencesMsg::SetReplayGainMode(rp) => {
                 self.set_current_rp_mode(rp);
                 sender.output(AppMsg::SetReplayGainMode).ok();

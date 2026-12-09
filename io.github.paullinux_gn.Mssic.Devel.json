@@ -1,0 +1,57 @@
+{
+  "id": "io.github.paullinux_gn.Mssic",
+  "runtime": "org.gnome.Platform",
+  "runtime-version": "51",
+  "sdk": "org.gnome.Sdk",
+  "sdk-extensions": [
+    "org.freedesktop.Sdk.Extension.rust-stable"
+  ],
+  "command": "mssic",
+  "finish-args": [
+    "--share=ipc",
+    "--share=network",
+    "--socket=fallback-x11",
+    "--device=dri",
+    "--socket=wayland",
+    "--socket=pulseaudio",
+    "--filesystem=xdg-music:ro"
+  ],
+  "modules": [
+    {
+      "name": "Mssic",
+      "buildsystem": "simple",
+      "build-options": {
+        "append-path": "/usr/lib/sdk/rust-stable/bin",
+        "env": {
+          "CARGO_HOME": "/run/build/Mssic/cargo",
+          "CARGO_NET_OFFLINE": "true"
+        }
+      },
+      "build-commands": [
+        "install -Dm0644 cargo/config .cargo/config.toml",
+        "cargo build --offline --locked",
+        "install -Dm0755 target/debug/mssic /app/bin/mssic",
+        "install -Dm0644 data/hicolor/scalable/apps/io.github.paullinux_gn.Mssic.Devel.svg /app/share/icons/hicolor/scalable/apps/io.github.paullinux_gn.Mssic.svg",
+        "install -Dm0644 data/hicolor/symbolic/apps/io.github.paullinux_gn.Mssic.Devel-symbolic.svg /app/share/icons/hicolor/symbolic/apps/io.github.paullinux_gn.Mssic-symbolic.svg",
+        "install -Dm0644 data/io.github.paullinux_gn.Mssic.desktop /app/share/applications/io.github.paullinux_gn.Mssic.desktop",
+        "install -Dm0644 data/io.github.paullinux_gn.Mssic.service /app/share/dbus-1/services/io.github.paullinux_gn.Mssic.service",
+        "install -Dm0644 data/io.github.paullinux_gn.Mssic.metainfo.xml /app/share/metainfo/io.github.paullinux_gn.Mssic.metainfo.xml",
+        "install -Dm0644 LICENSE /app/share/licenses/mssic/LICENSE"
+      ],
+      "sources": [
+        {
+          "type": "dir",
+          "path": ".",
+          "skip": [
+            ".git",
+            "target",
+            ".flatpak-builder",
+            "builddir",
+            "repo"
+          ]
+        },
+        "cargo-sources.json"
+      ]
+    }
+  ]
+}

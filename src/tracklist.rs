@@ -25,6 +25,7 @@ pub struct PlaylistModel {
 #[derive(Debug)]
 pub enum PlaylistMsg {
     OpenFiles(Vec<TrackItem>),
+    RefreshCovers(String),
     ChangeStackChild(String),
     Clear,
     AccentTrack(u32),
@@ -147,6 +148,11 @@ impl Component for PlaylistModel {
     ) {
         self.reset();
         match message {
+            PlaylistMsg::RefreshCovers(cache_id) => {
+                for item in self.tracks.iter() {
+                    item.borrow().refresh_cover(&cache_id);
+                }
+            }
             PlaylistMsg::ToggleSpace(bool) => {
                 if bool {
                     self.tracks.view.inline_css("padding-bottom: 0px");

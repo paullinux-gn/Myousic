@@ -1,4 +1,4 @@
-title = Vinyl
+title = Mssic
 restore-playlist = Restore playlist
 open-folder = Open Folder
 initial-description = Select file or folder, or drag file or folder from your file manager here
@@ -87,3 +87,54 @@ auto-restore-subtitle = Immediately restore the playlist after opening the app
 preferences = Preferences
 skip-previous = Skip to previous track
 skip-previous-subtitle = When disabled, the first press seeks to the beginning of the current track
+
+# Interface
+interface = Interface
+playlist-appearance = Playlist
+playlist-size = Text and Thumbnail Size
+playlist-size-small = Small
+playlist-size-mid = Mid
+playlist-size-large = Large
+playlist-scroll-under-toolbar = Scroll Behind Toolbar
+appearance = Appearance
+theme-system = System
+theme-system-tooltip = Follow the system’s light or dark appearance
+theme-light = Light
+theme-light-tooltip = Always use the light appearance
+theme-dark = Dark
+theme-dark-tooltip = Always use the dark appearance
+theme-dark-and-light = Dark and Light
+theme-dark-and-light-tooltip = Dark sidebar and player with a light playlist
+sidebar = Sidebar
+sidebar-blur = Sidebar Blur
+sidebar-blur-subtitle = Desktop blur requires compositor support, such as GNOME 51 or later.
+sidebar-blur-presets = Sidebar blur presets
+sidebar-blur-off = Standard opaque sidebar
+sidebar-blur-subtle = Subtle
+sidebar-blur-subtle-tooltip = Mostly opaque with light blur
+sidebar-blur-glass = Glass
+sidebar-blur-glass-tooltip = Translucent with medium blur
+sidebar-blur-frosted = Frosted
+sidebar-blur-frosted-tooltip = More transparent with strong blur
+sidebar-opacity = Opacity (%)
+sidebar-blur-strength = Blur Strength
+
+# Online cover art
+find-cover-art = Find Cover Art
+auto-fetch-covers = Automatically Fetch Missing Covers
+auto-fetch-covers-subtitle = Send album metadata to MusicBrainz when the current track has no local cover.
+looking-up-cover = Looking up cover art…
+cover-lookup-unavailable = Select a track with album details and missing artwork.
+choose-cover-release = Choose an Album Release
+choose-cover-release-subtitle = Several MusicBrainz releases match this album.
+cover-cancel = Cancel
+download-cover = Download Cover
+cover-downloaded = Cover art downloaded
+no-cover-found = No cover art found
+cover-lookup-failed = Could not fetch cover art. Try again later.
+
+fetch-lyrics = Fetch Lyrics
+fetching-lyrics = Looking for lyrics…
+lyrics-needs-artist = Add an artist tag to look up lyrics.
+online-lyrics-not-found = No online lyrics found for this track.
+online-lyrics-failed = Could not fetch lyrics. Try again later.

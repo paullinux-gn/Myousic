@@ -4,8 +4,9 @@
 
 pub mod cover_cache;
 pub mod gst_audio_effects;
-mod lyrics;
+pub(crate) mod lyrics;
 mod mpris;
+pub mod online_cover;
 pub mod player_state;
 mod playlist;
 pub mod track_info;

@@ -1,4 +1,4 @@
-title = Vinilo
+title = Mssic
 restore-playlist = Restaurar lista de reproducción
 open-folder = Abrir carpeta
 initial-description = Selecciona un archivo o una carpeta, o arrastra un archivo o una carpeta desde tu gestor de archivos

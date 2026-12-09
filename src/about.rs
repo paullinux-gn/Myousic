@@ -19,11 +19,11 @@ impl SimpleComponent for About {
         #[name(dialog)]
         adw::AboutDialog {
             set_application_name: &fl!("title"),
-            set_application_icon: "Vinyl",
+            set_application_icon: "Mssic",
             set_developer_name: "Mikhail Kostin",
             set_version: env!("CARGO_PKG_VERSION"),
-            set_website: "https://codeberg.org/M23Snezhok/Vinyl",
-            set_issue_url: "https://codeberg.org/M23Snezhok/Vinyl/issues",
+            set_website: "https://github.com/paullinux-gn/Mssic",
+            set_issue_url: "https://github.com/paullinux-gn/Mssic/issues",
 
             set_developers: &["Mikhail Kostin <m23snezhok@posteo.com>"],
             set_artists: &["Oleksii Tishchenko <grinka@tuta.io>", "Jakub Steiner", "gnoman"],

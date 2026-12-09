@@ -4,10 +4,10 @@
          xmlns:gnome="http://api.gnome.org/doap-extensions#"
          xmlns="http://usefulinc.com/ns/doap#">
 
-  <name xml:lang="en">Vinyl</name>
+  <name xml:lang="en">Mssic</name>
   <shortdesc xml:lang="en">Elegant music player</shortdesc>
-  <homepage rdf:resource="https://codeberg.org/M23Snezhok/Vinyl" />
-  <bug-database rdf:resource="https://codeberg.org/M23Snezhok/Vinyl/issues"/>
+  <homepage rdf:resource="https://github.com/paullinux-gn/Mssic" />
+  <bug-database rdf:resource="https://github.com/paullinux-gn/Mssic/issues"/>
 
   <programming-language>Rust</programming-language>
   <platform>GTK 4</platform>

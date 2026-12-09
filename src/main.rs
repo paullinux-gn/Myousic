@@ -9,6 +9,7 @@ mod bottom_bar;
 mod drag_overlay;
 mod i18n;
 mod init;
+mod interface;
 mod lyrics_item;
 mod menu;
 mod preferences;
@@ -27,7 +28,7 @@ use std::{
 
 use crate::app::AppMsg;
 
-pub static APP_ID: &str = "page.codeberg.M23Snezhok.Vinyl";
+pub static APP_ID: &str = "io.github.paullinux_gn.Mssic";
 pub static OPEN_FILE: Mutex<Option<Vec<PathBuf>>> = Mutex::new(None);
 pub static APP_SENDER: OnceLock<ComponentSender<AppModel>> = OnceLock::new();
 pub static ATTRIBUTE_HOST_PATH: &str = "xattr::document-portal.host-path";
@@ -72,5 +73,5 @@ fn initialize_custom_icons() {
 
     let display = gtk::gdk::Display::default().unwrap();
     let theme = gtk::IconTheme::for_display(&display);
-    theme.add_resource_path("/page/codeberg/M23Snezhok/Vinyl/icons");
+    theme.add_resource_path("/io/github/paullinux_gn/Mssic/icons");
 }

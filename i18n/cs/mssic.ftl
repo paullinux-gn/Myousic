@@ -1,4 +1,4 @@
-title = Vinyl
+title = Mssic
 restore-playlist = Obnovit seznam skladeb
 open-folder = Otevřít složku
 initial-description = Vyberte soubor nebo složku, případně je sem přetáhněte ze správce souborů

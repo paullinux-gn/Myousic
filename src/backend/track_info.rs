@@ -5,6 +5,7 @@
 use crate::backend::{
     cover_cache::CoverCache,
     lyrics::{get_id3v2_lyrics, get_lyrics, get_raw_lyrics, strip_timecodes},
+    online_cover::CoverQuery,
 };
 use itertools::Itertools;
 use lofty::{prelude::*, probe::Probe, tag::TagType};
@@ -22,6 +23,7 @@ pub struct TrackInfo {
     disc_number: Option<u32>,
     track_number: Option<u32>,
     cover_uuid: Option<String>,
+    cover_query: Option<CoverQuery>,
     raw_lyrics: String,
     duration: u64,
 }
@@ -47,6 +49,7 @@ impl TrackInfo {
             disc_number: None,
             track_number: None,
             cover_uuid: None,
+            cover_query: None,
         }
     }
 
@@ -101,7 +104,15 @@ impl TrackInfo {
     }
 
     pub fn cover_uuid(&self) -> Option<&str> {
-        self.cover_uuid.as_deref()
+        self.cover_uuid.as_deref().or_else(|| {
+            self.cover_query()
+                .map(|query| query.cache_id.as_str())
+                .filter(|id| CoverCache::has_cover(id))
+        })
+    }
+
+    pub fn cover_query(&self) -> Option<&CoverQuery> {
+        self.cover_query.as_ref()
     }
 
     // Reference: https://gitlab.gnome.org/World/amberol/-/blob/main/src/audio/song.rs#L89
@@ -137,6 +148,7 @@ impl TrackInfo {
         let mut track_number = None;
         let mut disc_number = None;
         let mut cover_uuid = None;
+        let mut cover_query = None;
         let mut lyrics: Vec<(Option<f64>, String)> = vec![];
 
         if let Some(tag) = tagged_file.primary_tag() {
@@ -151,6 +163,7 @@ impl TrackInfo {
             track_number = tag.track();
             disc_number = tag.disk();
             cover_uuid = cover_cache.cover_art(path, tag, detail_scan);
+            cover_query = CoverQuery::from_tag(tag);
         } else {
             for tag in tagged_file.tags() {
                 artist = Some(tag.get_strings(ItemKey::TrackArtist).join(", "));
@@ -164,6 +177,7 @@ impl TrackInfo {
                 track_number = tag.track();
                 disc_number = tag.disk();
                 cover_uuid = cover_cache.cover_art(path, tag, detail_scan);
+                cover_query = CoverQuery::from_tag(tag).or(cover_query);
             }
         }
 
@@ -226,6 +240,7 @@ impl TrackInfo {
             disc_number,
             track_number,
             cover_uuid,
+            cover_query,
         }
     }
 

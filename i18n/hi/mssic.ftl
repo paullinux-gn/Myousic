@@ -1,7 +1,7 @@
 restore-playlist = प्लेलिस्ट पुनर्स्थापित करें
 open-folder = फ़ोल्डर खोलें
 initial-description = फ़ाइल या फ़ोल्डर चुनें, या फ़ाइल मैनेजर से फ़ाइल या फ़ोल्डर यहाँ खींचें और छोड़ें
-title = वाइनिल
+title = Mssic
 no-lyrics = बोल उपलब्ध नहीं हैं
 drop-song-folder = गाना या फ़ोल्डर यहाँ छोड़ें
 successfully-lyrics-copied = बोल कॉपी हो गए

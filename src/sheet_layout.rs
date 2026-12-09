@@ -40,6 +40,7 @@ pub struct SheetModel {
 
 #[derive(Debug)]
 pub enum SheetMsg {
+    FetchLyrics,
     Play,
     Pause,
     UpdatePlayer(String, String, String, u64, Option<Texture>),
@@ -92,7 +93,7 @@ impl Component for SheetModel {
                     #[name(cover)]
                     gtk::Image {
                         add_css_class: "song-cover",
-                        set_icon_name: Some("Vinyl"),
+                        set_icon_name: Some("Mssic"),
                         set_overflow: gtk::Overflow::Hidden,
                         set_hexpand: true,
                         set_vexpand: true,
@@ -542,6 +543,12 @@ impl Component for SheetModel {
                 set_margin_end: 12,
                 set_title: &fl!("no-lyrics"),
                 set_icon_name: Some("search-symbolic"),
+                gtk::Button {
+                    set_label: &fl!("fetch-lyrics"),
+                    set_halign: gtk::Align::Center,
+                    add_css_class: "pill",
+                    connect_clicked => SheetMsg::FetchLyrics,
+                },
             }
         } -> {
             set_name: "empty_lyrics"
@@ -601,6 +608,9 @@ impl Component for SheetModel {
     ) {
         self.reset();
         match message {
+            SheetMsg::FetchLyrics => {
+                sender.output(AppMsg::FetchLyrics).ok();
+            }
             SheetMsg::Play => self.set_play_pause_icon("media-playback-pause-symbolic"),
             SheetMsg::Pause => self.set_play_pause_icon("media-playback-start-symbolic"),
             SheetMsg::UpdatePlayer(title, artist, album, duration, texture) => {
@@ -614,8 +624,8 @@ impl Component for SheetModel {
                     widgets.cover.set_paintable(Some(&texture));
                     widgets.mini_cover.set_paintable(Some(&texture));
                 } else {
-                    widgets.cover.set_icon_name(Some("Vinyl"));
-                    widgets.mini_cover.set_icon_name(Some("Vinyl"));
+                    widgets.cover.set_icon_name(Some("Mssic"));
+                    widgets.mini_cover.set_icon_name(Some("Mssic"));
                 }
             }
             SheetMsg::StartGetPosition => {
@@ -693,6 +703,7 @@ impl Component for SheetModel {
                 }
             }
             SheetMsg::SetLyrics(lyrics, sender) => {
+                self.set_current_lyrics_index(0);
                 self.lyrics.clear();
                 if !lyrics.is_empty() {
                     for (position, text) in lyrics.iter() {

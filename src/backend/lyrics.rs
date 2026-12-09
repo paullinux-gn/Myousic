@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+use gtk::glib;
 use lofty::{
     id3::v2::{Frame, FrameFlags, FrameId, Id3v2Tag, SynchronizedTextFrame},
     prelude::*,
@@ -10,7 +11,11 @@ use lofty::{
 };
 use log::error;
 use lyrx::Lyrics;
-use std::{fs, path::Path};
+use sha2::{Digest, Sha256};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+};
 
 // Try to find lyrics in the same folder with song
 fn lyrics_in_folder(path: &Path) -> Option<String> {
@@ -127,4 +132,223 @@ pub fn strip_timecodes(lyrics: &[(Option<f64>, String)], raw: &str) -> String {
         .filter(|line| !line.is_empty())
         .collect::<Vec<_>>()
         .join("\n")
+}
+
+pub type LyricLines = Vec<(Option<f64>, String)>;
+
+fn online_cache_path(title: &str, artist: &str, album: &str, duration: u64) -> PathBuf {
+    let identity = format!("{title}\0{artist}\0{album}\0{duration}");
+    let key: String = Sha256::digest(identity)
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect();
+    glib::user_cache_dir()
+        .join(crate::APP_ID)
+        .join("lyrics")
+        .join(key)
+}
+
+pub fn cached_online(title: &str, artist: &str, album: &str, duration: u64) -> Option<LyricLines> {
+    let path = online_cache_path(title, artist, album, duration);
+    if let Ok(raw) = fs::read_to_string(path.with_extension("lrc")) {
+        let lines = get_lyrics(raw);
+        if lines
+            .iter()
+            .any(|(time, text)| time.is_some() && !text.trim().is_empty())
+        {
+            return Some(lines);
+        }
+    }
+    plain_lines(&fs::read_to_string(path.with_extension("txt")).ok()?)
+}
+
+fn save_online(path: &Path, lines: &LyricLines) -> Result<(), Box<dyn std::error::Error>> {
+    let timed = lines.iter().any(|(time, _)| time.is_some());
+    let extension = if timed { "lrc" } else { "txt" };
+    let mut text = String::new();
+    for (time, line) in lines {
+        if let Some(time) = time {
+            let centiseconds = (time * 100.0).round() as u64;
+            use std::fmt::Write as _;
+            write!(
+                text,
+                "[{:02}:{:02}.{:02}]",
+                centiseconds / 6000,
+                (centiseconds / 100) % 60,
+                centiseconds % 100
+            )?;
+        }
+        text.push_str(line);
+        text.push('\n');
+    }
+    fs::create_dir_all(path.parent().expect("lyrics cache directory"))?;
+    glib::file_set_contents(path.with_extension(extension), text.as_bytes())?;
+    Ok(())
+}
+
+pub fn fetch_online(
+    title: &str,
+    artist: &str,
+    album: &str,
+    duration: u64,
+) -> Result<Option<LyricLines>, Box<dyn std::error::Error + Send + Sync>> {
+    if let Some(lines) = cached_online(title, artist, album, duration) {
+        return Ok(Some(lines));
+    }
+    let result = lookup_online(title, artist, album, duration)?;
+    if let Some(lines) = &result
+        && let Err(error) = save_online(&online_cache_path(title, artist, album, duration), lines)
+    {
+        log::warn!("Could not cache lyrics: {error}");
+    }
+    Ok(result)
+}
+
+fn lookup_online(
+    title: &str,
+    artist: &str,
+    album: &str,
+    duration: u64,
+) -> Result<Option<LyricLines>, Box<dyn std::error::Error + Send + Sync>> {
+    let agent: ureq::Agent = ureq::Agent::config_builder()
+        .user_agent(concat!(
+            "Mssic/",
+            env!("CARGO_PKG_VERSION"),
+            " (https://github.com/paullinux-gn/Mssic)"
+        ))
+        .timeout_global(Some(std::time::Duration::from_secs(12)))
+        .build()
+        .into();
+    let response = agent
+        .get("https://lrclib.net/api/search")
+        .query("track_name", title)
+        .query("artist_name", artist)
+        .call()?;
+    if let Some(lines) = best_lyrics(read_response(response)?, title, artist, album, duration) {
+        return Ok(Some(lines));
+    }
+
+    // The catalog's keyword index can find records the structured search misses.
+    std::thread::sleep(std::time::Duration::from_millis(250));
+    let response = agent
+        .get("https://lrclib.net/api/search")
+        .query("q", format!("{title} {artist}"))
+        .call()?;
+    if let Some(lines) = best_lyrics(read_response(response)?, title, artist, album, duration) {
+        return Ok(Some(lines));
+    }
+
+    fetch_lyrics_ovh(&agent, title, artist)
+}
+
+fn fetch_lyrics_ovh(
+    agent: &ureq::Agent,
+    title: &str,
+    artist: &str,
+) -> Result<Option<LyricLines>, Box<dyn std::error::Error + Send + Sync>> {
+    #[derive(serde::Deserialize)]
+    struct Response {
+        lyrics: String,
+    }
+
+    let artist = glib::Uri::escape_string(artist, None, false);
+    let title = glib::Uri::escape_string(title, None, false);
+    let url = format!("https://api.lyrics.ovh/v1/{artist}/{title}");
+    match agent.get(&url).call() {
+        Ok(response) => {
+            let response: Response = read_response(response)?;
+            Ok(plain_lines(&response.lyrics))
+        }
+        Err(ureq::Error::StatusCode(404)) => Ok(None),
+        Err(error) => Err(error.into()),
+    }
+}
+
+fn plain_lines(text: &str) -> Option<LyricLines> {
+    let lines: LyricLines = text
+        .lines()
+        .filter(|line| !line.trim().is_empty())
+        .map(|line| (None, line.to_owned()))
+        .collect();
+    (!lines.is_empty()).then_some(lines)
+}
+
+fn best_lyrics(
+    mut records: Vec<OnlineLyrics>,
+    title: &str,
+    artist: &str,
+    album: &str,
+    duration: u64,
+) -> Option<LyricLines> {
+    let (title, artist, album) = (normalized(title), normalized(artist), normalized(album));
+    records.retain(|record| {
+        !record.instrumental
+            && normalized(&record.track_name) == title
+            && normalized(&record.artist_name) == artist
+    });
+    let difference = |record: &OnlineLyrics| (record.duration - duration as f64).abs();
+    records.sort_by(|left, right| {
+        (difference(left) > 3.0)
+            .cmp(&(difference(right) > 3.0))
+            .then_with(|| {
+                (normalized(&left.album_name) != album)
+                    .cmp(&(normalized(&right.album_name) != album))
+            })
+            .then_with(|| difference(left).total_cmp(&difference(right)))
+    });
+    records.into_iter().find_map(|record| {
+        let synced = duration > 0 && difference(&record) <= 3.0;
+        record.into_lines(synced)
+    })
+}
+
+fn read_response<T: serde::de::DeserializeOwned>(
+    mut response: ureq::http::Response<ureq::Body>,
+) -> Result<T, Box<dyn std::error::Error + Send + Sync>> {
+    let bytes = response
+        .body_mut()
+        .with_config()
+        .limit(512 * 1024)
+        .read_to_vec()?;
+    Ok(serde_json::from_slice(&bytes)?)
+}
+
+fn normalized(value: &str) -> String {
+    value
+        .chars()
+        .filter(|ch| ch.is_alphanumeric())
+        .flat_map(char::to_lowercase)
+        .collect()
+}
+
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct OnlineLyrics {
+    track_name: String,
+    artist_name: String,
+    album_name: String,
+    duration: f64,
+    instrumental: bool,
+    synced_lyrics: Option<String>,
+    plain_lyrics: Option<String>,
+}
+
+impl OnlineLyrics {
+    fn into_lines(self, allow_sync: bool) -> Option<LyricLines> {
+        if self.instrumental {
+            return None;
+        }
+        let synced = self.synced_lyrics.map(get_lyrics).filter(|lines| {
+            lines
+                .iter()
+                .any(|(time, text)| time.is_some() && !text.trim().is_empty())
+        });
+        if allow_sync && synced.is_some() {
+            return synced;
+        }
+        let plain = self.plain_lyrics.as_deref().and_then(plain_lines);
+        plain.or_else(|| {
+            synced.map(|lines| lines.into_iter().map(|(_, text)| (None, text)).collect())
+        })
+    }
 }

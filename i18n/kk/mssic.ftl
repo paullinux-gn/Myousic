@@ -1,4 +1,4 @@
-title = Vinyl
+title = Mssic
 restore-playlist = Плейлистті қалпына келтіру
 open-folder = Папканы ашу
 initial-description = Мұнда файлды немесе папканы таңдаңыз немесе файл менеджерінен файлды немесе папканы осы жерге сүйреңіз

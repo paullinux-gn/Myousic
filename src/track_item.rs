@@ -25,6 +25,7 @@ pub struct TrackItem {
     signal_handler_simple_button: Option<SignalHandlerId>,
     button_widget: Option<gtk::Button>,
     select_button_widget: Option<gtk::Button>,
+    cover_image: Option<gtk::Image>,
     stack: Option<gtk::Stack>,
     selection_mode: bool,
     pub selected: bool,
@@ -65,6 +66,7 @@ impl TrackItem {
             signal_handler: Default::default(),
             button_widget: None,
             select_button_widget: None,
+            cover_image: None,
             signal_handler_selection: Default::default(),
             signal_handler_check_button: Default::default(),
             signal_handler_selection_button: Default::default(),
@@ -78,6 +80,15 @@ impl TrackItem {
 
     pub fn position(&self) -> u32 {
         self.position.get()
+    }
+
+    pub fn refresh_cover(&self, cache_id: &str) {
+        if let Some(image) = &self.cover_image
+            && self.info.cover_uuid() == Some(cache_id)
+            && let Some(texture) = CoverCache::global().lock().unwrap().get_texture(cache_id)
+        {
+            image.set_paintable(Some(&texture));
+        }
     }
 
     pub fn accent(&self) {
@@ -178,9 +189,9 @@ impl RelmGridItem for TrackItem {
                         #[name(image)]
                         append = &gtk::Image {
                             add_css_class: "rounded-image",
+                            add_css_class: "playlist-thumbnail",
                             set_overflow: gtk::Overflow::Hidden,
-                            set_icon_name: Some("Vinyl"),
-                            set_pixel_size: 40,
+                            set_icon_name: Some("Mssic"),
                             set_margin_end: 15,
                         },
 
@@ -199,6 +210,7 @@ impl RelmGridItem for TrackItem {
                             #[name(artist_label)]
                             gtk::Label {
                                 add_css_class: "small-title",
+                                add_css_class: "playlist-secondary-text",
                                 set_halign: gtk::Align::Start,
                                 set_ellipsize: gtk::pango::EllipsizeMode::End,
                             },
@@ -210,6 +222,7 @@ impl RelmGridItem for TrackItem {
                         #[name(duration_label)]
                         gtk::Label {
                             add_css_class: "numeric",
+                            add_css_class: "playlist-duration",
                             set_halign: gtk::Align::End,
                             set_margin_end: 7,
                         }
@@ -248,6 +261,7 @@ impl RelmGridItem for TrackItem {
                             #[name(selected_artist_label)]
                             gtk::Label {
                                 add_css_class: "small-title",
+                                add_css_class: "playlist-secondary-text",
                                 set_halign: gtk::Align::Start,
                                 set_ellipsize: gtk::pango::EllipsizeMode::End,
                             },
@@ -259,6 +273,7 @@ impl RelmGridItem for TrackItem {
                         #[name(selected_duration_label)]
                         gtk::Label {
                             add_css_class: "numeric",
+                            add_css_class: "playlist-duration",
                             set_halign: gtk::Align::End,
                             set_margin_end: 7,
                             set_ellipsize: gtk::pango::EllipsizeMode::End,
@@ -395,14 +410,13 @@ impl RelmGridItem for TrackItem {
         ));
         self.signal_handler_simple_button = Some(signal_handler_simple_button);
 
+        self.cover_image = Some(widgets.image.clone());
         if let Some(uuid) = self.info.cover_uuid() {
             let mut cache = CoverCache::global().lock().unwrap();
             if let Some(texture) = cache.get_texture(uuid) {
                 widgets.image.set_paintable(Some(&texture));
-                widgets.image.set_pixel_size(40);
             } else {
-                widgets.image.set_icon_name(Some("Vinyl"));
-                widgets.image.set_pixel_size(40);
+                widgets.image.set_icon_name(Some("Mssic"));
             }
         }
 
@@ -425,9 +439,9 @@ impl RelmGridItem for TrackItem {
     }
 
     fn unbind(&mut self, widgets: &mut Self::Widgets, _root: &mut Self::Root) {
+        self.cover_image = None;
         if let Some(id) = self.signal_handler.take() {
-            widgets.image.set_icon_name(Some("Vinyl"));
-            widgets.image.set_pixel_size(40);
+            widgets.image.set_icon_name(Some("Mssic"));
             widgets.gesture_click_simple.disconnect(id);
         }
 

@@ -13,12 +13,16 @@ use relm4::typed_view::list::TypedListView;
 use relm4::{ComponentParts, ComponentSender, adw, gtk::gdk, gtk::glib};
 use relm4_components::open_dialog::*;
 use serde::{Deserialize, Serialize};
+use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
+use std::rc::Rc;
 use std::str::FromStr;
 use std::sync::Arc;
 
 use crate::about::About;
 use crate::backend::cover_cache::CoverCache;
+use crate::backend::lyrics::{LyricLines, cached_online, fetch_online};
+use crate::backend::online_cover::{self, CoverQuery, Release, SearchResult};
 use crate::backend::player_state::PlayerState;
 use crate::backend::track_info::TrackInfo;
 use crate::backend::utils::{SavedState, WindowSize, open_paths, read_txt, write_txt};
@@ -27,6 +31,7 @@ use crate::drag_overlay::DragOverlayModel;
 use crate::init::{
     init_controllers, init_dialogs, register_shortcuts, signals_from_enviroment, ui_signals_handler,
 };
+use crate::interface::Interface;
 use crate::lyrics_item::LyricsItem;
 use crate::menu::{MenuModel, MenuMsg};
 use crate::preferences::{PreferencesModel, PreferencesMsg};
@@ -55,6 +60,8 @@ pub struct AppModel {
     drag_overlay: Controller<DragOverlayModel>,
     #[tracker::no_eq]
     preferences: Controller<PreferencesModel>,
+    #[do_not_track]
+    interface: Rc<Interface>,
     #[tracker::no_eq]
     lyrics: TypedListView<LyricsItem, gtk::NoSelection>,
     #[tracker::no_eq]
@@ -62,6 +69,10 @@ pub struct AppModel {
     vec_for_restore: Vec<PathBuf>,
     #[tracker::no_eq]
     player_state: PlayerState,
+    #[do_not_track]
+    cover_requests: HashSet<String>,
+    #[do_not_track]
+    automatic_cover_attempts: HashSet<String>,
     #[tracker::no_eq]
     scroll_animation: Option<adw::Animation>,
     play_pause: &'static str,
@@ -76,7 +87,11 @@ pub struct AppModel {
     getting_volume: bool,
     is_drag: bool,
     visible_sidebar: bool,
-    current_lyrics: Vec<(Option<f64>, String)>,
+    current_lyrics: LyricLines,
+    #[do_not_track]
+    online_lyrics: HashMap<PathBuf, LyricLines>,
+    #[do_not_track]
+    lyrics_requests: HashSet<PathBuf>,
     current_lyrics_index: usize,
     is_scroll_lyrics: bool,
     vec_for_remove: Vec<usize>,
@@ -126,6 +141,9 @@ pub enum AppMsg {
     ChangeVolumeIcon,
     NotifyTrackEnd,
     UpdateMusicBox,
+    RefreshCurrentCover,
+    RefreshLyrics,
+    FetchLyrics,
     UpdateUiInitialTrack,
     UpdateUiSimpleTrack,
     UpdatePosition(u64),
@@ -170,6 +188,9 @@ pub enum AppMsg {
     ToggleSelectAllTracks,
     ChangeSelectAllTracksIcon(String),
     ShowPreferencesDialog,
+    ShowInterfaceDialog,
+    FindCoverArt { automatic: bool },
+    DownloadCoverArt(CoverQuery, Release),
     EscapeSelectionMode,
 }
 
@@ -177,6 +198,8 @@ pub enum AppMsg {
 pub enum CommandMsg {
     AddFiles(Vec<Arc<TrackInfo>>),
     RestoreFiles(Vec<Arc<TrackInfo>>),
+    CoverLookup(CoverQuery, bool, Result<SearchResult, String>),
+    LyricsLookup(PathBuf, Result<Option<LyricLines>, String>),
 }
 
 #[relm4::component(pub)]
@@ -189,9 +212,10 @@ impl Component for AppModel {
     view! {
         #[name(main_window)]
         adw::ApplicationWindow {
+            add_css_class: "vinyl-window",
             set_default_size: (model.window_size.width, model.window_size.height),
             set_size_request: (360, 625),
-            set_title: Some("Vinyl"),
+            set_title: Some("Mssic"),
             add_breakpoint = adw::Breakpoint::new(
                 adw::BreakpointCondition::new_length(
                     adw::BreakpointConditionLengthType::MaxWidth,
@@ -213,8 +237,15 @@ impl Component for AppModel {
                     gtk::Stack {
                     set_transition_type: gtk::StackTransitionType::Crossfade,
                     add_child = &adw::ToolbarView {
+                        add_css_class: "vinyl-start-page",
                         add_top_bar = &adw::HeaderBar {
                             set_show_title: false,
+                            #[name(start_menu)]
+                            pack_start = &gtk::MenuButton {
+                                set_icon_name: "open-menu-symbolic",
+                                set_tooltip_text: Some(&fl!("main-menu")),
+                                set_menu_model: model.menu.widget().menu_model().as_ref(),
+                            },
                         },
                         adw::Clamp {
                             set_maximum_size: 450,
@@ -224,7 +255,7 @@ impl Component for AppModel {
                                 set_margin_start: 12,
                                 set_margin_end: 12,
                                 set_icon_name: Some(&fl!("title")),
-                                set_title: "Vinyl",
+                                set_title: "Mssic",
                                 set_description: Some(&fl!("initial-description")),
                                 gtk::Box {
                                     set_orientation: gtk::Orientation::Vertical,
@@ -277,10 +308,12 @@ impl Component for AppModel {
                     },
                     #[name(split_view)]
                     add_child = &adw::NavigationSplitView {
+                        add_css_class: "vinyl-split-view",
                         #[watch]
                         set_show_content: !model.visible_sidebar,
                         #[wrap(Some)]
                         set_sidebar = &adw::NavigationPage {
+                            add_css_class: "vinyl-sidebar",
                             set_can_pop: false,
                             set_title: &fl!("now-playing"),
                             #[wrap(Some)]
@@ -289,18 +322,15 @@ impl Component for AppModel {
                             set_orientation: gtk::Orientation::Vertical,
                             adw::ToolbarView {
                                 add_top_bar = &adw::HeaderBar {
-                                    #[name(window_sidebar_title)]
-                                    #[wrap(Some)]
-                                    set_title_widget = &adw::WindowTitle {
-                                        set_title: &fl!("now-playing"),
-                                        set_subtitle: " "
-                                    },
+                                    set_show_title: false,
+                                    pack_end = model.menu.widget(),
                                 },
                                 #[name(view_switcher)]
                                 add_bottom_bar = &gtk::Box {
                                     set_halign: gtk::Align::Center,
-                                    set_margin_bottom: 5,
+                                    set_margin_bottom: 12,
                                     adw::ViewSwitcher {
+                                        add_css_class: "sidebar-view-switcher",
                                         set_policy: adw::ViewSwitcherPolicy::Wide,
                                         set_stack: Some(&view_stack),
                                     }
@@ -321,7 +351,7 @@ impl Component for AppModel {
                                             #[name(cover)]
                                             gtk::Image {
                                                 add_css_class: "song-cover",
-                                                set_icon_name: Some("Vinyl"),
+                                                set_icon_name: Some("Mssic"),
                                                 set_overflow: gtk::Overflow::Hidden,
                                                 set_hexpand: true,
                                                 set_vexpand: true,
@@ -356,15 +386,6 @@ impl Component for AppModel {
                                                         set_margin_end: 24,
                                                         add_css_class: "song-artist",
                                                         set_label: "Artist",
-                                                        set_ellipsize: gtk::pango::EllipsizeMode::Middle,
-                                                    },
-                                                    #[name(album)]
-                                                    gtk::Label {
-                                                        set_width_chars: 25,
-                                                        set_margin_start: 24,
-                                                        set_margin_end: 24,
-                                                        add_css_class: "song-album",
-                                                        set_label: "Album",
                                                         set_ellipsize: gtk::pango::EllipsizeMode::Middle,
                                                     },
                                                 },
@@ -685,6 +706,12 @@ impl Component for AppModel {
                                                     set_margin_end: 12,
                                                     set_title: &fl!("no-lyrics"),
                                                     set_icon_name: Some("search-symbolic"),
+                                                    gtk::Button {
+                                                        set_label: &fl!("fetch-lyrics"),
+                                                        set_halign: gtk::Align::Center,
+                                                        add_css_class: "pill",
+                                                        connect_clicked => AppMsg::FetchLyrics,
+                                                    },
                                                 }
                                             } -> {
                                                 set_name: "empty_lyrics"
@@ -698,22 +725,33 @@ impl Component for AppModel {
                     },
                         #[wrap(Some)]
                         set_content = &adw::NavigationPage {
+                            add_css_class: "vinyl-playlist-page",
                             set_can_pop: false,
                             set_title: "Playlist",
                             #[name(bottom_sheet)]
                             #[wrap(Some)]
                             set_child = &adw::BottomSheet {
+                                add_css_class: "vinyl-playlist-frame",
+                                set_overflow: gtk::Overflow::Hidden,
                                 set_show_drag_handle: true,
                                 set_can_open: true,
                                 set_can_close: true,
+                                #[name(playlist_toolbar)]
                                 #[wrap(Some)]
                                 set_content = &adw::ToolbarView {
+                                add_css_class: "vinyl-playlist-content",
                                 #[name(main_header)]
                                 add_top_bar = &adw::HeaderBar {
                                     set_show_back_button: false,
                                     set_show_title: false,
                                     add_css_class: "menu",
-                                    pack_start = model.menu.widget(),
+                                    #[name(compact_playlist_menu)]
+                                    pack_start = &gtk::MenuButton {
+                                        set_icon_name: "open-menu-symbolic",
+                                        set_tooltip_text: Some(&fl!("main-menu")),
+                                        set_menu_model: model.menu.widget().menu_model().as_ref(),
+                                        set_visible: false,
+                                    },
                                     pack_end = &gtk::Box {
                                         set_orientation: gtk::Orientation::Horizontal,
                                         gtk::ToggleButton {
@@ -829,6 +867,8 @@ impl Component for AppModel {
             open_dialog_folder,
             open_dialog_song,
             player_state,
+            cover_requests: HashSet::new(),
+            automatic_cover_attempts: HashSet::new(),
             vec_for_restore: Vec::new(),
             lyrics,
             drag_overlay,
@@ -840,6 +880,7 @@ impl Component for AppModel {
             bottom_bar,
             sheet_layout,
             preferences,
+            interface: Interface::new(&root),
             play_pause: "playback-start-symbolic",
             position: 0.0,
             duration: 100.0,
@@ -853,6 +894,8 @@ impl Component for AppModel {
             is_drag: false,
             visible_sidebar: true,
             current_lyrics: vec![],
+            online_lyrics: HashMap::new(),
+            lyrics_requests: HashSet::new(),
             current_lyrics_index: 0,
             is_scroll_lyrics: false,
             vec_for_remove: vec![],
@@ -863,6 +906,11 @@ impl Component for AppModel {
         let lyrics_view = &model.lyrics.view;
         let toast_overlay = model.toaster.overlay_widget();
         let widgets = view_output!();
+        widgets
+            .split_view
+            .bind_property("collapsed", &widgets.compact_playlist_menu, "visible")
+            .sync_create()
+            .build();
 
         relm4::main_application().connect_activate(glib::clone!(
             #[strong]
@@ -884,6 +932,11 @@ impl Component for AppModel {
             }
         )();
         widgets.playlist_box.append(model.playlist.widget());
+        model.interface.bind_playlist_toolbar(
+            &widgets.playlist_toolbar,
+            &model.playlist.widgets().search_bar,
+            &widgets.progress_bar,
+        );
         widgets
             .bottom_sheet
             .set_bottom_bar(Some(&model.bottom_bar.widgets().row));
@@ -934,11 +987,40 @@ impl Component for AppModel {
                 widgets.separate_covers_button.set_active(status)
             }
             AppMsg::EscapeSelectionMode => self.playlist.emit(PlaylistMsg::SelectionModeOff),
-            AppMsg::OpenPrimaryMenu => self.menu.emit(MenuMsg::OpenPrimaryMenu),
+            AppMsg::OpenPrimaryMenu => {
+                if widgets.start_menu.is_mapped() {
+                    widgets.start_menu.popup();
+                } else if widgets.compact_playlist_menu.is_mapped() {
+                    widgets.compact_playlist_menu.popup();
+                } else {
+                    self.menu.emit(MenuMsg::OpenPrimaryMenu);
+                }
+            }
             AppMsg::SelectionModeToggle => self.playlist.emit(PlaylistMsg::SelectionModeToggle),
             AppMsg::SetActionBarVisible(visible) => self.set_action_bar_revealed(visible),
             AppMsg::ToggleSelectAllTracks => self.playlist.emit(PlaylistMsg::ToggleSelectAllTracks),
             AppMsg::ShowPreferencesDialog => self.preferences.widget().present(Some(root)),
+            AppMsg::ShowInterfaceDialog => self.interface.present(root),
+            AppMsg::FindCoverArt { automatic } => {
+                let query = self
+                    .player_state
+                    .get_track()
+                    .filter(|track| track.cover_uuid().is_none())
+                    .and_then(TrackInfo::cover_query)
+                    .cloned();
+                if let Some(query) = query {
+                    if !automatic || self.automatic_cover_attempts.insert(query.cache_id.clone()) {
+                        self.request_cover(query, None, automatic, &sender);
+                    }
+                } else if !automatic {
+                    sender.input(AppMsg::AdwToastBuild(
+                        fl!("cover-lookup-unavailable").into(),
+                    ));
+                }
+            }
+            AppMsg::DownloadCoverArt(query, release) => {
+                self.request_cover(query, Some(release), false, &sender);
+            }
             AppMsg::SelectRangeTracks(end_pos) => {
                 if let Some(&start_pos) = self.vec_for_remove.last() {
                     for pos in self.vec_for_remove.iter() {
@@ -1194,10 +1276,9 @@ impl Component for AppModel {
                 self.player_state.clear();
                 widgets.title.set_label("Title");
                 widgets.artist.set_label("Artist");
-                widgets.album.set_label("Album");
                 widgets.main_window.set_title(Some(&fl!("title")));
                 self.set_duration(100.0);
-                widgets.cover.set_icon_name(Some("Vinyl"));
+                widgets.cover.set_icon_name(Some("Mssic"));
                 if !self.vec_for_restore.is_empty() {
                     write_txt(
                         &self.vec_for_restore,
@@ -1293,95 +1374,120 @@ impl Component for AppModel {
                     let artist = track.artist();
                     widgets.title.set_label(title);
                     widgets.artist.set_label(artist);
-                    widgets.album.set_label(track.album());
                     widgets.title_label.set_label(track.title());
                     widgets.artist_label.set_label(track.artist());
                     // Set window title as title and artist of current track
                     widgets.main_window.set_title(Some(
                         &(title.to_string() + " - " + artist + " - " + &fl!("title")),
                     ));
-                    widgets.window_sidebar_title.set_subtitle(track.title());
-                    self.lyrics.clear();
-                    let lyrics = track.lyrics();
-                    let clone_lyrics = lyrics.clone();
-                    if !lyrics.is_empty() {
-                        for (position, text) in lyrics.iter() {
-                            if text.is_empty() {
-                                continue;
-                            }
-                            let lyric_item = glib::clone!(
-                                #[strong]
-                                sender,
-                                move || LyricsItem::new(
-                                    sender,
-                                    text.to_string(),
-                                    position.map(|v| v as i64)
-                                )
-                            )();
-                            self.lyrics.append(lyric_item);
-                        }
-                        widgets.lyrics_stack.set_visible_child_name("lyrics");
-                    } else {
-                        widgets.lyrics_stack.set_visible_child_name("empty_lyrics");
-                    }
-                    self.sheet_layout
-                        .emit(SetLyrics(lyrics.to_vec(), sender.clone()));
-
-                    if let Some(uuid) = track.cover_uuid() {
-                        let mut cache = CoverCache::global().lock().unwrap();
-                        if let Some(texture) = cache.get_texture(uuid) {
-                            widgets.cover.set_paintable(Some(&texture));
-                            widgets.mini_cover.set_paintable(Some(&texture));
-                            self.bottom_bar.emit(BottomBarMsg::UpdateMiniPlayer(
-                                track.title().to_string(),
-                                track.artist().to_string(),
-                                Some(texture.clone()),
-                            ));
-                            self.sheet_layout.emit(SheetMsg::UpdatePlayer(
-                                track.title().to_string(),
-                                track.artist().to_string(),
-                                track.album().to_string(),
-                                track.duration(),
-                                Some(texture),
-                            ));
-                        } else {
-                            widgets.cover.set_icon_name(Some("Vinyl"));
-                            widgets.mini_cover.set_icon_name(Some("Vinyl"));
-                            self.bottom_bar.emit(BottomBarMsg::UpdateMiniPlayer(
-                                track.title().to_string(),
-                                track.artist().to_string(),
-                                None,
-                            ));
-                            self.sheet_layout.emit(SheetMsg::UpdatePlayer(
-                                track.title().to_string(),
-                                track.artist().to_string(),
-                                track.album().to_string(),
-                                track.duration(),
-                                None,
-                            ));
-                        }
-                    } else {
-                        widgets.cover.set_icon_name(Some("Vinyl"));
-                        widgets.mini_cover.set_icon_name(Some("Vinyl"));
-                        self.bottom_bar.emit(BottomBarMsg::UpdateMiniPlayer(
-                            track.title().to_string(),
-                            track.artist().to_string(),
-                            None,
-                        ));
-                        self.sheet_layout.emit(SheetMsg::UpdatePlayer(
-                            track.title().to_string(),
-                            track.artist().to_string(),
-                            track.album().to_string(),
-                            track.duration(),
-                            None,
-                        ));
-                    }
+                    sender.input(AppMsg::RefreshLyrics);
+                    sender.input(AppMsg::RefreshCurrentCover);
 
                     self.set_duration(track.duration() as f64);
-                    self.set_current_lyrics(clone_lyrics);
+                    if self.preferences.model().auto_fetch_cover_art {
+                        sender.input(AppMsg::FindCoverArt { automatic: true });
+                    }
                 } else {
                     self.menu.emit(MenuMsg::SetOpenDirActionEnabled(false));
                     sender.input(AppMsg::AdwToastBuild(fl!("error-update-music-box").into()))
+                }
+            }
+            AppMsg::FetchLyrics => {
+                if let Some(track) = self.player_state.get_track() {
+                    let path = track.path().clone();
+                    let artist = track.artist();
+                    if artist == "Unknown Artist" || artist == "Invalid artist" {
+                        sender.input(AppMsg::AdwToastBuild(fl!("lyrics-needs-artist").into()));
+                    } else if self.lyrics_requests.insert(path.clone()) {
+                        let (title, artist, album, duration) = (
+                            track.title().to_owned(),
+                            artist.to_owned(),
+                            track.album().to_owned(),
+                            track.duration(),
+                        );
+                        sender.input(AppMsg::AdwToastBuild(fl!("fetching-lyrics").into()));
+                        sender.oneshot_command(async move {
+                            let result = relm4::tokio::task::spawn_blocking(move || {
+                                fetch_online(&title, &artist, &album, duration)
+                            })
+                            .await
+                            .map_err(|error| error.to_string())
+                            .and_then(|result| result.map_err(|error| error.to_string()));
+                            CommandMsg::LyricsLookup(path, result)
+                        });
+                    }
+                }
+            }
+            AppMsg::RefreshLyrics => {
+                if let Some(animation) = &self.scroll_animation {
+                    animation.pause();
+                }
+                self.set_current_lyrics_index(0);
+                let mut lines = self
+                    .player_state
+                    .get_track()
+                    .map_or_else(Vec::new, |track| {
+                        if track.lyrics().is_empty() {
+                            self.online_lyrics
+                                .get(track.path())
+                                .cloned()
+                                .or_else(|| {
+                                    cached_online(
+                                        track.title(),
+                                        track.artist(),
+                                        track.album(),
+                                        track.duration(),
+                                    )
+                                })
+                                .unwrap_or_default()
+                        } else {
+                            track.lyrics().clone()
+                        }
+                    });
+                lines.retain(|(_, text)| !text.trim().is_empty());
+                self.lyrics.clear();
+                for (position, text) in &lines {
+                    self.lyrics.append(LyricsItem::new(
+                        sender.clone(),
+                        text.to_owned(),
+                        position.map(|value| value as i64),
+                    ));
+                }
+                widgets
+                    .lyrics_stack
+                    .set_visible_child_name(if lines.is_empty() {
+                        "empty_lyrics"
+                    } else {
+                        "lyrics"
+                    });
+                self.sheet_layout
+                    .emit(SetLyrics(lines.clone(), sender.clone()));
+                self.set_current_lyrics(lines);
+            }
+            AppMsg::RefreshCurrentCover => {
+                if let Some(track) = self.player_state.get_track() {
+                    let texture = track
+                        .cover_uuid()
+                        .and_then(|id| CoverCache::global().lock().unwrap().get_texture(id));
+                    if let Some(texture) = &texture {
+                        widgets.cover.set_paintable(Some(texture));
+                        widgets.mini_cover.set_paintable(Some(texture));
+                    } else {
+                        widgets.cover.set_icon_name(Some("Mssic"));
+                        widgets.mini_cover.set_icon_name(Some("Mssic"));
+                    }
+                    self.bottom_bar.emit(BottomBarMsg::UpdateMiniPlayer(
+                        track.title().to_string(),
+                        track.artist().to_string(),
+                        texture.clone(),
+                    ));
+                    self.sheet_layout.emit(SheetMsg::UpdatePlayer(
+                        track.title().to_string(),
+                        track.artist().to_string(),
+                        track.album().to_string(),
+                        track.duration(),
+                        texture,
+                    ));
                 }
             }
             AppMsg::UpdateUiInitialTrack => {
@@ -1540,7 +1646,9 @@ impl Component for AppModel {
                 }
             }
             AppMsg::PreviousLineLyrics => {
-                let previous_index = self.current_lyrics_index - 1;
+                let Some(previous_index) = self.current_lyrics_index.checked_sub(1) else {
+                    return;
+                };
                 let previous_line = &self.current_lyrics.get(previous_index);
                 if let Some(previous_line) = previous_line
                     && let Some(previous_position) = previous_line.0
@@ -1723,7 +1831,7 @@ impl Component for AppModel {
         &mut self,
         message: Self::CommandOutput,
         sender: ComponentSender<Self>,
-        _root: &Self::Root,
+        root: &Self::Root,
     ) {
         match message {
             CommandMsg::AddFiles(items_backend) => {
@@ -1736,6 +1844,62 @@ impl Component for AppModel {
             CommandMsg::RestoreFiles(items_backend) => {
                 self.player_state.extend(items_backend.clone());
                 sender.input(AppMsg::AddFilesToPlaylist(items_backend));
+            }
+            CommandMsg::LyricsLookup(path, result) => {
+                self.lyrics_requests.remove(&path);
+                match result {
+                    Ok(Some(lines)) => {
+                        let current = self
+                            .player_state
+                            .get_track()
+                            .is_some_and(|track| track.path() == &path);
+                        self.online_lyrics.insert(path, lines);
+                        if current {
+                            sender.input(AppMsg::RefreshLyrics);
+                        }
+                    }
+                    Ok(None) => {
+                        sender.input(AppMsg::AdwToastBuild(fl!("online-lyrics-not-found").into()))
+                    }
+                    Err(error) => {
+                        log::warn!("Lyrics lookup failed: {error}");
+                        sender.input(AppMsg::AdwToastBuild(fl!("online-lyrics-failed").into()));
+                    }
+                }
+            }
+            CommandMsg::CoverLookup(query, automatic, result) => {
+                self.cover_requests.remove(&query.cache_id);
+                match result {
+                    Ok(SearchResult::Saved) => {
+                        self.playlist
+                            .emit(PlaylistMsg::RefreshCovers(query.cache_id.clone()));
+                        if self
+                            .player_state
+                            .get_track()
+                            .and_then(TrackInfo::cover_query)
+                            .is_some_and(|current| current.cache_id == query.cache_id)
+                        {
+                            self.player_state.refresh_mpris_track();
+                            sender.input(AppMsg::RefreshCurrentCover);
+                        }
+                        if !automatic {
+                            sender.input(AppMsg::AdwToastBuild(fl!("cover-downloaded").into()));
+                        }
+                    }
+                    Ok(SearchResult::Choices(releases)) => {
+                        choose_cover(root, query, releases, &sender);
+                    }
+                    Ok(SearchResult::Missing) if !automatic => {
+                        sender.input(AppMsg::AdwToastBuild(fl!("no-cover-found").into()));
+                    }
+                    Err(error) => {
+                        log::warn!("Cover lookup failed: {error}");
+                        if !automatic {
+                            sender.input(AppMsg::AdwToastBuild(fl!("cover-lookup-failed").into()));
+                        }
+                    }
+                    Ok(SearchResult::Missing) => {}
+                }
             }
         }
     }
@@ -1758,4 +1922,61 @@ impl Component for AppModel {
         self.window_size.height = widgets.main_window.height();
         self.window_size.save();
     }
+}
+
+impl AppModel {
+    fn request_cover(
+        &mut self,
+        query: CoverQuery,
+        release: Option<Release>,
+        automatic: bool,
+        sender: &ComponentSender<Self>,
+    ) {
+        if !self.cover_requests.insert(query.cache_id.clone()) {
+            return;
+        }
+        if !automatic {
+            sender.input(AppMsg::AdwToastBuild(fl!("looking-up-cover").into()));
+        }
+        sender.oneshot_command(async move {
+            let result = relm4::tokio::task::spawn_blocking({
+                let query = query.clone();
+                move || match release {
+                    Some(release) => online_cover::download(&query, &release),
+                    None => online_cover::find(&query, automatic),
+                }
+            })
+            .await
+            .map_err(|error| error.to_string())
+            .and_then(|result| result.map_err(|error| error.to_string()));
+            CommandMsg::CoverLookup(query, automatic, result)
+        });
+    }
+}
+
+fn choose_cover(
+    parent: &adw::ApplicationWindow,
+    query: CoverQuery,
+    releases: Vec<Release>,
+    sender: &ComponentSender<AppModel>,
+) {
+    let dialog = adw::AlertDialog::new(
+        Some(&fl!("choose-cover-release")),
+        Some(&fl!("choose-cover-release-subtitle")),
+    );
+    let labels: Vec<_> = releases.iter().map(Release::description).collect();
+    let labels: Vec<_> = labels.iter().map(String::as_str).collect();
+    let choices = gtk::DropDown::from_strings(&labels);
+    dialog.set_extra_child(Some(&choices));
+    dialog.add_response("cancel", &fl!("cover-cancel"));
+    dialog.add_response("download", &fl!("download-cover"));
+    dialog.set_close_response("cancel");
+    dialog.set_response_appearance("download", adw::ResponseAppearance::Suggested);
+    let sender = sender.clone();
+    dialog.connect_response(Some("download"), move |_, _| {
+        if let Some(release) = releases.get(choices.selected() as usize) {
+            sender.input(AppMsg::DownloadCoverArt(query.clone(), release.clone()));
+        }
+    });
+    dialog.present(Some(parent));
 }

@@ -227,6 +227,12 @@ impl PlayerState {
         self.playlist.get_track()
     }
 
+    pub fn refresh_mpris_track(&self) {
+        if let Some(track) = self.get_track() {
+            self.mpris.set_track(track);
+        }
+    }
+
     pub fn extend(&mut self, vec: Vec<Arc<TrackInfo>>) {
         self.playlist.main_list.extend(vec)
     }

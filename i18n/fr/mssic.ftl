@@ -1,4 +1,4 @@
-title = Vinyl
+title = Mssic
 restore-playlist = Restaurer la liste de lecture
 open-folder = Ouvrir un dossier
 initial-description = Sélectionnez ou glissez-déposez ici un fichier ou un dossier depuis votre gestionnaire de fichiers

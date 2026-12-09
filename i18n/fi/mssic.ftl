@@ -1,4 +1,4 @@
-title = Vinyyli
+title = Mssic
 restore-playlist = Palauta soittolista
 open-folder = Avaa kansio
 initial-description = Valitse tiedosto tai kansio, tai raahaa tiedosto tai kansio tiedostonhallinnasta tähän

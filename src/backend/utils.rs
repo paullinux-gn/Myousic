@@ -28,7 +28,8 @@ use crate::preferences::PreferencesModel;
 use crate::preferences::PreferencesMsg;
 
 static USER_STATE_PATH: LazyLock<PathBuf> = LazyLock::new(|| glib::user_state_dir().join(APP_ID));
-static USER_CONFIG_PATH: LazyLock<PathBuf> = LazyLock::new(|| glib::user_config_dir().join(APP_ID));
+pub(crate) static USER_CONFIG_PATH: LazyLock<PathBuf> =
+    LazyLock::new(|| glib::user_config_dir().join(APP_ID));
 
 #[derive(Debug, Serialize, Deserialize, PartialEq, Copy, Clone)]
 pub struct Settings {
@@ -38,6 +39,8 @@ pub struct Settings {
     pub background_playback: bool,
     pub auto_restore_playlsit: bool,
     pub default_previous_button_behavior: bool,
+    #[serde(default)]
+    pub auto_fetch_cover_art: bool,
 }
 
 #[derive(Debug, Default, Serialize, Deserialize, PartialEq, Copy, Clone)]
@@ -136,6 +139,7 @@ impl Default for Settings {
             background_playback: false,
             auto_restore_playlsit: false,
             default_previous_button_behavior: true,
+            auto_fetch_cover_art: false,
         }
     }
 }
@@ -286,7 +290,7 @@ pub async fn portal_request_background(sender: ComponentSender<PreferencesModel>
 
         let result = Background::request()
             .identifier(identifier)
-            .reason("Vinyl needs to run in the background to play music")
+            .reason("Mssic needs to run in the background to play music")
             .send()
             .await;
 

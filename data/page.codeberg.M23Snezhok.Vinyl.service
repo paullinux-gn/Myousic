@@ -1,3 +1,0 @@
-[D-BUS Service]
-Name=page.codeberg.M23Snezhok.Vinyl
-Exec=vinyl-player --gapplication-service

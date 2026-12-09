@@ -48,7 +48,7 @@ impl Component for BottomBarModel {
                     gtk::Image {
                         add_css_class: "rounded-image",
                         set_overflow: gtk::Overflow::Hidden,
-                        set_icon_name: Some("Vinyl"),
+                        set_icon_name: Some("Mssic"),
                         set_pixel_size: 45,
                         set_margin_end: 15,
                         set_margin_bottom: 7,
@@ -144,7 +144,7 @@ impl Component for BottomBarModel {
                 if let Some(texture) = texture {
                     widgets.mini_cover.set_paintable(Some(&texture));
                 } else {
-                    widgets.mini_cover.set_icon_name(Some("Vinyl"));
+                    widgets.mini_cover.set_icon_name(Some("Mssic"));
                 }
             }
             BottomBarMsg::ToggleMiniPlayer => {

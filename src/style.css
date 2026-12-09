@@ -30,6 +30,14 @@
     min-height: 1.5em;
 }
 
+label.active-lyric {
+    color: #000;
+}
+
+.vinyl-dark label.active-lyric {
+    color: #fff;
+}
+
 .transparent-list {
     background-color: transparent;
     box-shadow: none;
@@ -49,6 +57,16 @@
     font-size: 9pt;
 }
 
+@media (prefers-contrast: no-preference) {
+    .vinyl-playlist-content .playlist-secondary-text {
+        color: color-mix(in srgb, currentColor 74%, transparent);
+    }
+
+    .vinyl-playlist-content .playlist-duration {
+        color: color-mix(in srgb, currentColor 52%, transparent);
+    }
+}
+
 .overlay-layer {
     opacity: 0;
     backdrop-filter: blur(11px);
@@ -66,4 +84,132 @@
 
 .track-miniature:hover {
     background-color: alpha(var(--sidebar-bg-color), 1);
+}
+
+.vinyl-split-view > .sidebar-pane {
+    box-shadow: none;
+}
+
+viewswitcher.sidebar-view-switcher {
+    min-height: 28px;
+    border-spacing: 8px;
+}
+
+.sidebar-view-switcher button.toggle {
+    min-height: 28px;
+    border-radius: 5px;
+}
+
+.sidebar-view-switcher button.toggle > stack > box.wide {
+    padding: 1px 8px;
+    border-spacing: 4px;
+}
+
+.vinyl-playlist-page {
+    background-color: var(--sidebar-bg-color);
+}
+
+.vinyl-playlist-page:backdrop {
+    background-color: var(--sidebar-backdrop-color);
+}
+
+.vinyl-playlist-frame {
+    margin: 8px;
+    border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+    border-radius: 10px;
+    background-color: var(--view-bg-color);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 10%);
+}
+
+/* The player and window use Adwaita dark, with a light palette inside the playlist. */
+.vinyl-dark-and-light .vinyl-playlist-frame {
+    color: rgb(0 0 6 / 80%);
+    background-color: #fff;
+}
+
+.vinyl-dark-and-light .vinyl-playlist-content {
+    --window-bg-color: #fafafb;
+    --window-fg-color: rgb(0 0 6 / 80%);
+    --view-bg-color: #fff;
+    --view-fg-color: var(--window-fg-color);
+    --headerbar-bg-color: #fff;
+    --headerbar-fg-color: var(--window-fg-color);
+    --headerbar-backdrop-color: var(--window-bg-color);
+    --headerbar-shade-color: rgb(0 0 6 / 12%);
+    --headerbar-darker-shade-color: var(--headerbar-shade-color);
+    --card-bg-color: #fff;
+    --card-fg-color: var(--window-fg-color);
+    --active-toggle-bg-color: #fff;
+    --active-toggle-fg-color: var(--window-fg-color);
+    --thumbnail-bg-color: #fff;
+    --thumbnail-fg-color: var(--window-fg-color);
+    --scrollbar-outline-color: #fff;
+    --shade-color: rgb(0 0 6 / 7%);
+    --standalone-color-oklab: min(l, 0.5) a b;
+    background-color: var(--view-bg-color);
+    color: var(--view-fg-color);
+}
+
+.vinyl-dark-and-light .vinyl-playlist-content .searchbar,
+.vinyl-dark-and-light .vinyl-playlist-content .searchbar > revealer > box {
+    background-color: var(--window-bg-color);
+}
+
+.vinyl-dark-and-light .vinyl-playlist-content popover {
+    --window-bg-color: @window_bg_color;
+    --window-fg-color: @window_fg_color;
+    --view-bg-color: @view_bg_color;
+    --view-fg-color: @view_fg_color;
+    --headerbar-bg-color: @headerbar_bg_color;
+    --headerbar-fg-color: @headerbar_fg_color;
+    --card-bg-color: @card_bg_color;
+    --card-fg-color: @card_fg_color;
+    --standalone-color-oklab: max(l, 0.85) a b;
+    color: var(--popover-fg-color);
+}
+
+.theme-preview {
+    border: 1px solid alpha(currentColor, 0.25);
+    border-radius: 6px;
+}
+
+.theme-preview-sidebar,
+.theme-preview-playlist {
+    min-height: 34px;
+    color: #333338;
+}
+
+.theme-preview image {
+    margin-top: 9px;
+}
+
+.theme-preview-sidebar {
+    min-width: 24px;
+    background-color: #ebebed;
+    border-radius: 5px 0 0 5px;
+}
+
+.theme-preview-playlist {
+    min-width: 32px;
+    background-color: #fff;
+    border-radius: 0 5px 5px 0;
+}
+
+.theme-preview.dark .theme-preview-sidebar,
+.theme-preview.dark-and-light .theme-preview-sidebar {
+    color: #dedee2;
+    background-color: #2e2e32;
+}
+
+.theme-preview.dark .theme-preview-playlist {
+    color: #dedee2;
+    background-color: #1d1d20;
+}
+
+.theme-preview.system .theme-preview-sidebar {
+    background-image: linear-gradient(135deg, #ebebed 50%, #2e2e32 50%);
+}
+
+.theme-preview.system .theme-preview-playlist {
+    background-image: linear-gradient(135deg, #fff 50%, #1d1d20 50%);
 }

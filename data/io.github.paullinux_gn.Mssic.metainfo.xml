@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.paullinux_gn.Mssic</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Mssic</name>
+  <summary>Play local music and follow synchronized lyrics</summary>
+  <description>
+    <p>Mssic is a music player for GNOME based on Vinyl. Play local tracks and browse your playlist alongside the player.</p>
+    <p>Customize the appearance, playlist size, and sidebar blur. Look up missing covers and lyrics online, or read them from your music files and local cache.</p>
+  </description>
+  <developer id="io.github.paullinux_gn">
+    <name translate="no">Mssic contributors</name>
+  </developer>
+  <url type="homepage">https://github.com/paullinux-gn/Mssic</url>
+  <url type="bugtracker">https://github.com/paullinux-gn/Mssic/issues</url>
+  <url type="vcs-browser">https://github.com/paullinux-gn/Mssic</url>
+  <launchable type="desktop-id">io.github.paullinux_gn.Mssic.desktop</launchable>
+  <content_rating type="oars-1.1"/>
+  <categories>
+    <category>AudioVideo</category>
+    <category>Music</category>
+  </categories>
+  <releases>
+    <release version="1.0" date="2026-12-09">
+      <description><p>First Mssic release, with a customizable player, cover lookup, and offline lyrics.</p></description>
+    </release>
+  </releases>
+</component>

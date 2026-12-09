@@ -1,9 +1,9 @@
 [Desktop Entry]
-Name=Vinyl
+Name=Mssic
 GenericName=Music Player
-TryExec=vinyl-player
-Exec=vinyl-player %U
-Icon=page.codeberg.M23Snezhok.Vinyl
+TryExec=mssic
+Exec=mssic %U
+Icon=io.github.paullinux_gn.Mssic
 Terminal=false
 Type=Application
 Categories=GNOME;GTK;AudioVideo;Audio;Music;Player;

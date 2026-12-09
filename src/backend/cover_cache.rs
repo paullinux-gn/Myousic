@@ -49,6 +49,23 @@ impl CoverCache {
         USER_CACHE_DIR.join(format!("{uuid}.png"))
     }
 
+    pub fn has_cover(uuid: &str) -> bool {
+        Self::cover_path(uuid).is_file()
+    }
+
+    pub fn save_online(
+        uuid: &str,
+        bytes: &[u8],
+    ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+        let pixbuf = load_cover_texture(&glib::Bytes::from(bytes)).ok_or_else(|| {
+            std::io::Error::new(std::io::ErrorKind::InvalidData, "invalid cover image")
+        })?;
+        std::fs::create_dir_all(&*USER_CACHE_DIR)?;
+        let png = pixbuf.save_to_bufferv("png", &[("compression", "9")])?;
+        glib::file_set_contents(Self::cover_path(uuid), &png)?;
+        Ok(())
+    }
+
     pub fn get_texture(&mut self, uuid: &str) -> Option<Texture> {
         if let Some(texture) = self.texture_cache.get(uuid) {
             return Some(texture.clone());
@@ -60,7 +77,8 @@ impl CoverCache {
             return None;
         }
 
-        let pixbuf = Pixbuf::from_file(&path).ok()?;
+        // Existing caches may still contain rectangular artwork.
+        let pixbuf = square_cover(&Pixbuf::from_file(&path).ok()?)?;
         #[allow(deprecated)]
         let texture = Texture::for_pixbuf(&pixbuf);
 
@@ -201,16 +219,49 @@ impl CoverCache {
 fn load_cover_texture(buffer: &glib::Bytes) -> Option<Pixbuf> {
     let stream = gio::MemoryInputStream::from_bytes(buffer);
     let pixbuf = Pixbuf::from_stream(&stream, None::<&gio::Cancellable>).ok()?;
+    square_cover(&pixbuf)
+}
 
+fn square_cover(pixbuf: &Pixbuf) -> Option<Pixbuf> {
     let width = pixbuf.width();
     let height = pixbuf.height();
-    let ratio = width as f32 / height as f32;
+    let side = width.min(height);
+    if width == COVER_SIZE && height == COVER_SIZE {
+        return Some(pixbuf.clone());
+    }
 
-    let (w, h) = if ratio > 1.0 {
-        (COVER_SIZE, (COVER_SIZE as f32 / ratio) as i32)
-    } else {
-        ((COVER_SIZE as f32 * ratio) as i32, COVER_SIZE)
-    };
+    pixbuf
+        .new_subpixbuf((width - side) / 2, (height - side) / 2, side, side)
+        .scale_simple(
+            COVER_SIZE,
+            COVER_SIZE,
+            gtk::gdk_pixbuf::InterpType::Bilinear,
+        )
+}
 
-    pixbuf.scale_simple(w, h, gtk::gdk_pixbuf::InterpType::Bilinear)
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use gtk::gdk_pixbuf::Colorspace;
+
+    #[test]
+    fn rectangular_cover_fills_square_with_center_crop() {
+        for (width, height) in [(12, 4), (4, 12)] {
+            let artwork = Pixbuf::new(Colorspace::Rgb, true, 8, width, height).unwrap();
+            artwork.fill(0xff0000ff);
+            artwork
+                .new_subpixbuf((width - 4) / 2, (height - 4) / 2, 4, 4)
+                .fill(0x0000ffff);
+
+            let square = square_cover(&artwork).unwrap();
+            assert_eq!((square.width(), square.height()), (COVER_SIZE, COVER_SIZE));
+            let pixels = square.read_pixel_bytes();
+            let stride = square.rowstride() as usize;
+            for row in pixels.chunks(stride) {
+                for pixel in row[..COVER_SIZE as usize * 4].chunks_exact(4) {
+                    assert_eq!(pixel, [0, 0, 255, 255]);
+                }
+            }
+        }
+    }
 }
