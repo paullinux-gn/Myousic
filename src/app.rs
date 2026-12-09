@@ -215,7 +215,7 @@ impl Component for AppModel {
             add_css_class: "vinyl-window",
             set_default_size: (model.window_size.width, model.window_size.height),
             set_size_request: (360, 625),
-            set_title: Some("Mssic"),
+            set_title: Some("Myousic"),
             add_breakpoint = adw::Breakpoint::new(
                 adw::BreakpointCondition::new_length(
                     adw::BreakpointConditionLengthType::MaxWidth,
@@ -255,7 +255,7 @@ impl Component for AppModel {
                                 set_margin_start: 12,
                                 set_margin_end: 12,
                                 set_icon_name: Some(&fl!("title")),
-                                set_title: "Mssic",
+                                set_title: "Myousic",
                                 set_description: Some(&fl!("initial-description")),
                                 gtk::Box {
                                     set_orientation: gtk::Orientation::Vertical,
@@ -351,7 +351,7 @@ impl Component for AppModel {
                                             #[name(cover)]
                                             gtk::Image {
                                                 add_css_class: "song-cover",
-                                                set_icon_name: Some("Mssic"),
+                                                set_icon_name: Some("Myousic"),
                                                 set_overflow: gtk::Overflow::Hidden,
                                                 set_hexpand: true,
                                                 set_vexpand: true,
@@ -1278,7 +1278,7 @@ impl Component for AppModel {
                 widgets.artist.set_label("Artist");
                 widgets.main_window.set_title(Some(&fl!("title")));
                 self.set_duration(100.0);
-                widgets.cover.set_icon_name(Some("Mssic"));
+                widgets.cover.set_icon_name(Some("Myousic"));
                 if !self.vec_for_restore.is_empty() {
                     write_txt(
                         &self.vec_for_restore,
@@ -1473,8 +1473,8 @@ impl Component for AppModel {
                         widgets.cover.set_paintable(Some(texture));
                         widgets.mini_cover.set_paintable(Some(texture));
                     } else {
-                        widgets.cover.set_icon_name(Some("Mssic"));
-                        widgets.mini_cover.set_icon_name(Some("Mssic"));
+                        widgets.cover.set_icon_name(Some("Myousic"));
+                        widgets.mini_cover.set_icon_name(Some("Myousic"));
                     }
                     self.bottom_bar.emit(BottomBarMsg::UpdateMiniPlayer(
                         track.title().to_string(),

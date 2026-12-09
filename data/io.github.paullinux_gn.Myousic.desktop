@@ -1,9 +1,9 @@
 [Desktop Entry]
-Name=Mssic
+Name=Myousic
 GenericName=Music Player
-TryExec=mssic
-Exec=mssic %U
-Icon=io.github.paullinux_gn.Mssic
+TryExec=myousic
+Exec=myousic %U
+Icon=io.github.paullinux_gn.Myousic
 Terminal=false
 Type=Application
 Categories=GNOME;GTK;AudioVideo;Audio;Music;Player;

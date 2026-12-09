@@ -290,7 +290,7 @@ pub async fn portal_request_background(sender: ComponentSender<PreferencesModel>
 
         let result = Background::request()
             .identifier(identifier)
-            .reason("Mssic needs to run in the background to play music")
+            .reason("Myousic needs to run in the background to play music")
             .send()
             .await;
 

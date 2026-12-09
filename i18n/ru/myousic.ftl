@@ -1,4 +1,4 @@
-title = Mssic
+title = Myousic
 restore-playlist = Восстановить плейлист
 open-folder = Открыть папку
 initial-description = Выбрать файл или папку, или переместите файл или папку из вашего файлового менеджера сюда

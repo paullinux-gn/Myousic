@@ -191,7 +191,7 @@ impl RelmGridItem for TrackItem {
                             add_css_class: "rounded-image",
                             add_css_class: "playlist-thumbnail",
                             set_overflow: gtk::Overflow::Hidden,
-                            set_icon_name: Some("Mssic"),
+                            set_icon_name: Some("Myousic"),
                             set_margin_end: 15,
                         },
 
@@ -416,7 +416,7 @@ impl RelmGridItem for TrackItem {
             if let Some(texture) = cache.get_texture(uuid) {
                 widgets.image.set_paintable(Some(&texture));
             } else {
-                widgets.image.set_icon_name(Some("Mssic"));
+                widgets.image.set_icon_name(Some("Myousic"));
             }
         }
 
@@ -441,7 +441,7 @@ impl RelmGridItem for TrackItem {
     fn unbind(&mut self, widgets: &mut Self::Widgets, _root: &mut Self::Root) {
         self.cover_image = None;
         if let Some(id) = self.signal_handler.take() {
-            widgets.image.set_icon_name(Some("Mssic"));
+            widgets.image.set_icon_name(Some("Myousic"));
             widgets.gesture_click_simple.disconnect(id);
         }
 

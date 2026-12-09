@@ -93,7 +93,7 @@ impl Component for SheetModel {
                     #[name(cover)]
                     gtk::Image {
                         add_css_class: "song-cover",
-                        set_icon_name: Some("Mssic"),
+                        set_icon_name: Some("Myousic"),
                         set_overflow: gtk::Overflow::Hidden,
                         set_hexpand: true,
                         set_vexpand: true,
@@ -624,8 +624,8 @@ impl Component for SheetModel {
                     widgets.cover.set_paintable(Some(&texture));
                     widgets.mini_cover.set_paintable(Some(&texture));
                 } else {
-                    widgets.cover.set_icon_name(Some("Mssic"));
-                    widgets.mini_cover.set_icon_name(Some("Mssic"));
+                    widgets.cover.set_icon_name(Some("Myousic"));
+                    widgets.mini_cover.set_icon_name(Some("Myousic"));
                 }
             }
             SheetMsg::StartGetPosition => {

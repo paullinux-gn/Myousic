@@ -212,9 +212,9 @@ fn lookup_online(
 ) -> Result<Option<LyricLines>, Box<dyn std::error::Error + Send + Sync>> {
     let agent: ureq::Agent = ureq::Agent::config_builder()
         .user_agent(concat!(
-            "Mssic/",
+            "Myousic/",
             env!("CARGO_PKG_VERSION"),
-            " (https://github.com/paullinux-gn/Mssic)"
+            " (https://github.com/paullinux-gn/Myousic)"
         ))
         .timeout_global(Some(std::time::Duration::from_secs(12)))
         .build()

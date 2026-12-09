@@ -1,4 +1,4 @@
-title = Mssic
+title = Myousic
 restore-playlist = 恢复播放列表
 open-folder = 打开文件夹
 initial-description = 选择文件或文件夹，或从文件管理器中将文件或文件夹拖动到此处

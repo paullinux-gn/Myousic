@@ -1415,7 +1415,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "mssic"
+name = "myousic"
 version = "1.0.0"
 dependencies = [
  "ashpd",

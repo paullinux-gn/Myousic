@@ -6,14 +6,14 @@ steps:
       - event: [push, pull_request, tag]
         path:
           include:
-            - data/io.github.paullinux_gn.Mssic.metainfo.xml
+            - data/io.github.paullinux_gn.Myousic.metainfo.xml
           ignore_message: '[ALL]'
           on_empty: true
     image: fedora:44
     commands:
       - dnf -y update --refresh
       - dnf -y install appstreamcli
-      - appstreamcli validate data/io.github.paullinux_gn.Mssic.metainfo.xml
+      - appstreamcli validate data/io.github.paullinux_gn.Myousic.metainfo.xml
   fmt:
     when:
       - event: [push, pull_request, tag]

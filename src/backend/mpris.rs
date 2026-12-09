@@ -26,7 +26,7 @@ pub struct MprisController {
 impl MprisController {
     pub fn new(sender: &ComponentSender<AppModel>) -> Self {
         let builder = Player::builder(APP_ID)
-            .identity("Mssic")
+            .identity("Myousic")
             .desktop_entry(APP_ID)
             .can_raise(true)
             .can_play(true)

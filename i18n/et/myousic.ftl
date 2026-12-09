@@ -1,4 +1,4 @@
-title = Mssic
+title = Myousic
 restore-playlist = Taasta esitusloend
 open-folder = Ava kaust
 initial-description = Vali fail või kaust, alternatiivina lohista fail või kaust failihaldurist siia

@@ -1,3 +1,0 @@
-[D-BUS Service]
-Name=io.github.paullinux_gn.Mssic
-Exec=mssic --gapplication-service
