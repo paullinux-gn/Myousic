@@ -325,7 +325,7 @@ impl Component for AppModel {
                                     set_centering_policy: adw::CenteringPolicy::Strict,
                                     #[wrap(Some)]
                                     set_title_widget = &gtk::Label {
-                                        set_label: &fl!("title"),
+                                        set_markup: "M<span foreground=\"#e01b24\">you</span>sic",
                                         add_css_class: "title-2",
                                         set_ellipsize: gtk::pango::EllipsizeMode::End,
                                     },

@@ -22,6 +22,9 @@
     <category>Music</category>
   </categories>
   <releases>
+    <release version="1.0.1" date="2026-12-09">
+      <description><p>Highlights “you” in red in the sidebar title.</p></description>
+    </release>
     <release version="1.0" date="2026-12-09">
       <description><p>First Myousic release, with a customizable player, cover lookup, and offline lyrics.</p></description>
     </release>

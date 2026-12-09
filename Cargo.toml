@@ -1,6 +1,6 @@
 [package]
 name = "myousic"
-version = "1.0.0"
+version = "1.0.1"
 authors = ["Mikhail Kostin <m23snezhok@posteo.com>"]
 edition = "2024"
 build = "src/build.rs"
