@@ -45,7 +45,7 @@ jobs:
           BUNDLE: Myousic-${{ steps.version.outputs.version }}-x86_64.flatpak
         run: sha256sum "$BUNDLE" > "$BUNDLE.sha256"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: myousic-flatpak
           path: Myousic-${{ steps.version.outputs.version }}-x86_64.flatpak*
@@ -58,7 +58,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: myousic-flatpak
 
