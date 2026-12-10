@@ -6,6 +6,7 @@ Myousic is a local music player for GNOME, built with GTK 4 and Libadwaita. Brow
 - Adjust playlist text and cover sizes, sidebar opacity and blur, and scrolling beneath the toolbar.
 - Choose System, Light, Dark, or Dark and Light. Dark and Light pairs a dark player sidebar with a light playlist. Myousic uses a red accent in all modes.
 - Use embedded album artwork and lyrics or look them up online. Downloaded covers and lyrics are cached for offline playback.
+- Pick up where you left off with automatic playlist restore. The folder name appears above the playlist.
 
 ## Screenshots
 
@@ -26,7 +27,7 @@ Myousic is a local music player for GNOME, built with GTK 4 and Libadwaita. Brow
 Download the x86-64 Flatpak and its checksum from [GitHub Releases](https://github.com/paullinux-gn/Myousic/releases). Install the bundle with:
 
 ```sh
-flatpak install --user ./Myousic-1.0.2-x86_64.flatpak
+flatpak install --user ./Myousic-1.0.3-x86_64.flatpak
 flatpak run io.github.paullinux_gn.Myousic
 ```
 

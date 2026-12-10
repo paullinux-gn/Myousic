@@ -39,7 +39,7 @@ pub fn init_dialogs(
             ..Default::default()
         })
         .forward(sender.input_sender(), |response| match response {
-            OpenDialogResponse::Accept(paths) => AppMsg::OpenResponse(paths, true),
+            OpenDialogResponse::Accept(paths) => AppMsg::OpenMusicFolders(paths),
             OpenDialogResponse::Cancel => AppMsg::Ignore,
         });
 
@@ -323,7 +323,7 @@ pub fn ui_signals_handler(
     });
 }
 
-pub fn signals_from_enviroment(sender: ComponentSender<AppModel>) {
+pub fn open_startup_source(sender: ComponentSender<AppModel>) {
     // App handles track/folder from file manager or from args
     glib::clone!(
         #[strong]
@@ -337,6 +337,8 @@ pub fn signals_from_enviroment(sender: ComponentSender<AppModel>) {
         move || {
             if let Some(path) = crate::OPEN_FILE.lock().unwrap().take() {
                 sender.input(AppMsg::OpenResponse(path, true));
+            } else {
+                sender.input(AppMsg::OpenStartupPlaylist);
             }
         }
     });

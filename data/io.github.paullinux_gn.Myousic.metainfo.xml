@@ -22,6 +22,11 @@
     <category>Music</category>
   </categories>
   <releases>
+    <release version="1.0.3" date="2026-12-11">
+      <description>
+        <p>Opens the last playlist automatically and shows the music folder name above the playlist.</p>
+      </description>
+    </release>
     <release version="1.0.2" date="2026-12-09">
       <description><p>Uses red as the app accent color in all appearance modes.</p></description>
     </release>

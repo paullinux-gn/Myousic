@@ -6,7 +6,7 @@ use ashpd::WindowIdentifier;
 use ashpd::desktop::background::Background;
 use gtk::gio;
 use gtk::glib;
-use gtk::prelude::{GtkApplicationExt, WidgetExt};
+use gtk::prelude::{FileExt, GtkApplicationExt, WidgetExt};
 use log::error;
 use relm4::prelude::*;
 use relm4::tokio;
@@ -37,7 +37,6 @@ pub struct Settings {
     pub replay_gain: ReplayGainMode,
     pub mono_mode: bool,
     pub background_playback: bool,
-    pub auto_restore_playlsit: bool,
     pub default_previous_button_behavior: bool,
     #[serde(default)]
     pub auto_fetch_cover_art: bool,
@@ -137,11 +136,38 @@ impl Default for Settings {
             replay_gain: ReplayGainMode::default(),
             mono_mode: false,
             background_playback: false,
-            auto_restore_playlsit: false,
             default_previous_button_behavior: true,
             auto_fetch_cover_art: false,
         }
     }
+}
+
+pub fn save_music_folders(paths: &[PathBuf]) {
+    let folders = paths
+        .iter()
+        .map(|path| gio::File::for_path(path).uri())
+        .collect::<Vec<_>>()
+        .join("\n");
+
+    if let Err(error) = fs::create_dir_all(&*USER_STATE_PATH) {
+        log::warn!("Could not create the state directory for the last music folders: {error}");
+    } else if let Err(error) = glib::file_set_contents(
+        USER_STATE_PATH.join("music-folders.txt"),
+        folders.as_bytes(),
+    ) {
+        log::warn!("Could not save the last music folders: {error}");
+    }
+}
+
+pub fn load_music_folders() -> Option<Vec<PathBuf>> {
+    let folders = fs::read_to_string(USER_STATE_PATH.join("music-folders.txt")).ok()?;
+    Some(
+        folders
+            .lines()
+            .filter_map(|uri| gio::File::for_uri(uri).path())
+            .filter(|path| fs::read_dir(path).is_ok())
+            .collect(),
+    )
 }
 
 pub fn write_txt(vec: &[PathBuf], current_track: usize, position: f64) {

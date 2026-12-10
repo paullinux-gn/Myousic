@@ -25,11 +25,13 @@ use crate::backend::lyrics::{LyricLines, cached_online, fetch_online};
 use crate::backend::online_cover::{self, CoverQuery, Release, SearchResult};
 use crate::backend::player_state::PlayerState;
 use crate::backend::track_info::TrackInfo;
-use crate::backend::utils::{SavedState, WindowSize, open_paths, read_txt, write_txt};
+use crate::backend::utils::{
+    SavedState, WindowSize, load_music_folders, open_paths, read_txt, save_music_folders, write_txt,
+};
 use crate::bottom_bar::{BottomBarModel, BottomBarMsg};
 use crate::drag_overlay::DragOverlayModel;
 use crate::init::{
-    init_controllers, init_dialogs, register_shortcuts, signals_from_enviroment, ui_signals_handler,
+    init_controllers, init_dialogs, open_startup_source, register_shortcuts, ui_signals_handler,
 };
 use crate::interface::Interface;
 use crate::lyrics_item::LyricsItem;
@@ -67,6 +69,7 @@ pub struct AppModel {
     #[tracker::no_eq]
     toaster: Toaster,
     vec_for_restore: Vec<PathBuf>,
+    playlist_folder_title: String,
     #[tracker::no_eq]
     player_state: PlayerState,
     #[do_not_track]
@@ -111,6 +114,8 @@ pub enum RepeatStage {
 #[derive(Debug)]
 pub enum AppMsg {
     OpenRequest,
+    OpenStartupPlaylist,
+    OpenMusicFolders(Vec<PathBuf>),
     OpenResponse(Vec<PathBuf>, bool),
     OpenSong,
     Play,
@@ -749,7 +754,18 @@ impl Component for AppModel {
                                 #[name(main_header)]
                                 add_top_bar = &adw::HeaderBar {
                                     set_show_back_button: false,
-                                    set_show_title: false,
+                                    set_centering_policy: adw::CenteringPolicy::Strict,
+                                    #[wrap(Some)]
+                                    set_title_widget = &gtk::Label {
+                                        add_css_class: "title",
+                                        set_ellipsize: gtk::pango::EllipsizeMode::End,
+                                        #[watch]
+                                        set_label: &model.playlist_folder_title,
+                                        #[watch]
+                                        set_tooltip_text: Some(&model.playlist_folder_title)
+                                            .filter(|title| !title.is_empty())
+                                            .map(String::as_str),
+                                    },
                                     add_css_class: "menu",
                                     #[name(compact_playlist_menu)]
                                     pack_start = &gtk::MenuButton {
@@ -876,6 +892,7 @@ impl Component for AppModel {
             cover_requests: HashSet::new(),
             automatic_cover_attempts: HashSet::new(),
             vec_for_restore: Vec::new(),
+            playlist_folder_title: String::new(),
             lyrics,
             drag_overlay,
             toaster: Toaster::default(),
@@ -912,6 +929,7 @@ impl Component for AppModel {
         let lyrics_view = &model.lyrics.view;
         let toast_overlay = model.toaster.overlay_widget();
         let widgets = view_output!();
+        widgets.main_stack.set_visible_child_name("main_view");
         widgets
             .split_view
             .bind_property("collapsed", &widgets.compact_playlist_menu, "visible")
@@ -965,7 +983,7 @@ impl Component for AppModel {
         glib::clone!(
             #[strong]
             sender,
-            move || signals_from_enviroment(sender)
+            move || open_startup_source(sender)
         )();
 
         ComponentParts { model, widgets }
@@ -984,6 +1002,24 @@ impl Component for AppModel {
             AppMsg::StartLyricsScroll => self.set_is_scroll_lyrics(true),
             AppMsg::EndLyricsScroll => self.set_is_scroll_lyrics(false),
             AppMsg::ToggleSearch => self.playlist.emit(PlaylistMsg::ToggleSearch),
+            AppMsg::OpenStartupPlaylist => {
+                if !self.restore_playlist(&sender) {
+                    if let Some(folders) =
+                        load_music_folders().filter(|folders| !folders.is_empty())
+                    {
+                        sender.input(AppMsg::OpenResponse(folders, true));
+                    } else {
+                        sender.input(AppMsg::OpenRequest);
+                    }
+                }
+            }
+            AppMsg::OpenMusicFolders(folders) => {
+                let folders: Vec<_> = folders.into_iter().filter(|path| path.is_dir()).collect();
+                if !folders.is_empty() {
+                    save_music_folders(&folders);
+                    sender.input(AppMsg::OpenResponse(folders, true));
+                }
+            }
             AppMsg::OpenRequest => self.open_dialog_folder.emit(OpenDialogMsg::Open),
             AppMsg::OpenSong => self.open_dialog_song.emit(OpenDialogMsg::Open),
             AppMsg::SetDetailScan(active) => self
@@ -1274,6 +1310,7 @@ impl Component for AppModel {
                 )()
             }
             AppMsg::Clear => {
+                self.set_playlist_folder_title(String::new());
                 self.playlist
                     .emit(PlaylistMsg::ChangeStackChild("empty_playlist".to_string()));
                 self.playlist.emit(PlaylistMsg::Clear);
@@ -1664,6 +1701,15 @@ impl Component for AppModel {
                 }
             }
             AppMsg::OpenResponse(paths, sort) => {
+                let folders: Vec<_> = paths.iter().filter(|path| path.is_dir()).collect();
+                if !folders.is_empty() {
+                    self.set_playlist_folder_title(folder_names(folders));
+                } else if self.playlist_folder_title.is_empty() {
+                    self.set_playlist_folder_title(folder_names(
+                        paths.iter().filter_map(|path| path.parent()),
+                    ));
+                }
+
                 // Avoid incorrect set position, current_track after playlist restore
                 if self.playlist.model().tracks.is_empty() {
                     self.player_state.set_current_track(0);
@@ -1757,47 +1803,11 @@ impl Component for AppModel {
                 self.sheet_layout.emit(SheetMsg::SetVolumeIcon(icon));
             }
             AppMsg::RestorePlaylist => {
-                if self.vec_for_restore.is_empty() {
-                    let (vec, current_track, position) = read_txt();
-                    if let Some(vec) = vec {
-                        let existing_path: Vec<_> =
-                            vec.iter().filter(|path| path.exists()).collect();
-                        if existing_path.is_empty() {
-                            sender.input(AppMsg::AdwToastBuild(
-                                fl!("playlist-restore-not-found").into(),
-                            ));
-                            widgets.restore_button.set_sensitive(false);
-                        } else {
-                            self.set_vec_for_restore(vec);
-                            self.player_state.set_current_track(current_track);
-                            self.set_position(position);
-                            self.sheet_layout.emit(SheetMsg::GetPosition(position));
-                            self.player_state.seek_position(position);
-                            sender.input(AppMsg::RestorePlaylist);
-                        }
-                    } else {
-                        sender.input(AppMsg::AdwToastBuild(
-                            fl!("playlist-restore-not-found").into(),
-                        ));
-                        widgets.restore_button.set_sensitive(false);
-                    }
-                } else {
-                    sender.oneshot_command(glib::clone!(
-                        #[strong]
-                        sender,
-                        #[strong(rename_to=vec_for_restore)]
-                        self.vec_for_restore,
-                        #[strong(rename_to=separate_covers)]
-                        self.preferences.model().separate_covers,
-                        async move {
-                            let items_backend =
-                                open_paths(vec_for_restore, sender, false, separate_covers).await;
-                            CommandMsg::RestoreFiles(items_backend)
-                        }
+                if !self.restore_playlist(&sender) {
+                    sender.input(AppMsg::AdwToastBuild(
+                        fl!("playlist-restore-not-found").into(),
                     ));
-                    // Set saved state only if restore playlist is successfull
-                    sender.input(AppMsg::SetShufflePlaylist(self.saved_state.shuffle));
-                    sender.input(AppMsg::SetRepeatStage(self.saved_state.repeat_stage));
+                    widgets.restore_button.set_sensitive(false);
                 }
             }
             AppMsg::AddFilesToPlaylist(items_backend) => {
@@ -1931,6 +1941,58 @@ impl Component for AppModel {
 }
 
 impl AppModel {
+    fn restore_playlist(&mut self, sender: &ComponentSender<Self>) -> bool {
+        if self.vec_for_restore.is_empty() {
+            let (paths, current_track, position) = read_txt();
+            let Some(paths) = paths else {
+                return false;
+            };
+            let mut restored_track = None;
+            let mut existing_paths = Vec::new();
+            for (index, path) in paths.into_iter().enumerate() {
+                if path.is_file() {
+                    if index == current_track {
+                        restored_track = Some(existing_paths.len());
+                    }
+                    existing_paths.push(path);
+                }
+            }
+            if existing_paths.is_empty() {
+                return false;
+            }
+
+            let position = restored_track.map_or(0.0, |_| position);
+            let saved_folders = load_music_folders().unwrap_or_default();
+            let folders: Vec<_> = saved_folders
+                .iter()
+                .filter(|folder| existing_paths.iter().any(|path| path.starts_with(folder)))
+                .collect();
+            let title = if folders.is_empty() {
+                folder_names(existing_paths.iter().filter_map(|path| path.parent()))
+            } else {
+                folder_names(folders)
+            };
+            self.set_playlist_folder_title(title);
+            self.set_vec_for_restore(existing_paths);
+            self.player_state
+                .set_current_track(restored_track.unwrap_or(0));
+            self.set_position(position);
+            self.sheet_layout.emit(SheetMsg::GetPosition(position));
+            self.player_state.seek_position(position);
+        }
+
+        let paths = self.vec_for_restore.clone();
+        let separate_covers = self.preferences.model().separate_covers;
+        let command_sender = sender.clone();
+        sender.oneshot_command(async move {
+            let items = open_paths(paths, command_sender, false, separate_covers).await;
+            CommandMsg::RestoreFiles(items)
+        });
+        sender.input(AppMsg::SetShufflePlaylist(self.saved_state.shuffle));
+        sender.input(AppMsg::SetRepeatStage(self.saved_state.repeat_stage));
+        true
+    }
+
     fn request_cover(
         &mut self,
         query: CoverQuery,
@@ -1958,6 +2020,23 @@ impl AppModel {
             CommandMsg::CoverLookup(query, automatic, result)
         });
     }
+}
+
+fn folder_names(folders: impl IntoIterator<Item = impl AsRef<std::path::Path>>) -> String {
+    let mut seen = HashSet::new();
+    folders
+        .into_iter()
+        .filter_map(|folder| {
+            let path = folder.as_ref();
+            let name = path
+                .file_name()
+                .unwrap_or(path.as_os_str())
+                .to_string_lossy()
+                .into_owned();
+            seen.insert(name.clone()).then_some(name)
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
 }
 
 fn choose_cover(

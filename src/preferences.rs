@@ -23,7 +23,6 @@ pub struct PreferencesModel {
     pub mono_mode: bool,
     pub current_rp_mode: ReplayGainMode,
     pub separate_covers: bool,
-    pub auto_restore_playlist: bool,
     pub default_previous_button_behavior: bool,
     pub auto_fetch_cover_art: bool,
 }
@@ -36,7 +35,6 @@ pub enum PreferencesMsg {
     SetReplayGainMode(ReplayGainMode),
     SetMonoSound(bool),
     SetSeparateCovers(bool),
-    SetAutoRestore(bool),
     SetAutoFetchCoverArt(bool),
     ChangeBehavior(bool),
 }
@@ -55,14 +53,6 @@ impl Component for PreferencesModel {
             add = &adw::PreferencesPage {
                 add = &adw::PreferencesGroup {
                     set_title: &fl!("general"),
-                    add = &adw::SwitchRow {
-                        set_title: &fl!("auto-restore"),
-                        set_subtitle: &fl!("auto-restore-subtitle"),
-                        set_active: model.auto_restore_playlist,
-                        connect_active_notify[sender] => move |btn| {
-                            sender.input(PreferencesMsg::SetAutoRestore(btn.is_active()))
-                        },
-                    },
                     add = &adw::SwitchRow {
                         set_title: &fl!("skip-previous"),
                         set_subtitle: &fl!("skip-previous-subtitle"),
@@ -152,16 +142,11 @@ impl Component for PreferencesModel {
             mono_mode: settings.mono_mode,
             current_rp_mode: settings.replay_gain,
             separate_covers: settings.separate_scan_covers,
-            auto_restore_playlist: settings.auto_restore_playlsit,
             default_previous_button_behavior: settings.default_previous_button_behavior,
             auto_fetch_cover_art: settings.auto_fetch_cover_art,
         };
 
         sender.output(AppMsg::SetMonoSound).ok();
-
-        if model.auto_restore_playlist {
-            sender.output(AppMsg::RestorePlaylist).ok();
-        }
 
         let widgets = view_output!();
 
@@ -180,7 +165,6 @@ impl Component for PreferencesModel {
             PreferencesMsg::ChangeBehavior(behavior) => {
                 self.set_default_previous_button_behavior(behavior)
             }
-            PreferencesMsg::SetAutoRestore(restore) => self.set_auto_restore_playlist(restore),
             PreferencesMsg::SetAutoFetchCoverArt(fetch) => {
                 self.set_auto_fetch_cover_art(fetch);
                 self.settings.auto_fetch_cover_art = fetch;
@@ -226,7 +210,6 @@ impl Component for PreferencesModel {
         self.settings.replay_gain = self.current_rp_mode;
         self.settings.mono_mode = self.mono_mode;
         self.settings.background_playback = self.background_playback;
-        self.settings.auto_restore_playlsit = self.auto_restore_playlist;
         self.settings.save();
     }
 }
