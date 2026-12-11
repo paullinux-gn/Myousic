@@ -15,12 +15,11 @@
 
   <maintainer>
     <foaf:Person>
-      <foaf:name>Mikhail Kostin</foaf:name>
-      <foaf:mbox rdf:resource="mailto:m23snezhok@posteo.com" />
+      <foaf:name>Paullinux</foaf:name>
       <foaf:account>
         <foaf:OnlineAccount>
-          <foaf:accountServiceHomepage rdf:resource="https://codeberg.org/">
-          <foaf:accountName>M23Snezhok</foaf:accountName>
+          <foaf:accountServiceHomepage rdf:resource="https://github.com/" />
+          <foaf:accountName>paullinux-gn</foaf:accountName>
         </foaf:OnlineAccount>
       </foaf:account>
     </foaf:Person>

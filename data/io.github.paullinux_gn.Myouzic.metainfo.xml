@@ -10,7 +10,7 @@
     <p>Customize the appearance, playlist size, and sidebar blur. Look up missing covers and lyrics online, or read them from your music files and local cache.</p>
   </description>
   <developer id="io.github.paullinux_gn">
-    <name translate="no">Myouzic contributors</name>
+    <name translate="no">Paullinux</name>
   </developer>
   <url type="homepage">https://github.com/paullinux-gn/Myouzic</url>
   <url type="bugtracker">https://github.com/paullinux-gn/Myouzic/issues</url>
@@ -22,6 +22,9 @@
     <category>Music</category>
   </categories>
   <releases>
+    <release version="1.0.6" date="2026-12-11">
+      <description><p>Credits Paullinux as the author of Myouzic and acknowledges the original Vinyl developer in the About dialog.</p></description>
+    </release>
     <release version="1.0.5" date="2026-12-11">
       <description><p>Renames the app to Myouzic and adds a waveform seek control generated from the track’s audio.</p></description>
     </release>
