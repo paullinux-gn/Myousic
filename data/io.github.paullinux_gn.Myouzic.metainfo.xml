@@ -1,27 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>io.github.paullinux_gn.Myousic</id>
+  <id>io.github.paullinux_gn.Myouzic</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
-  <name>Myousic</name>
+  <name>Myouzic</name>
   <summary>Play local music and follow synchronized lyrics</summary>
   <description>
-    <p>Myousic is a music player for GNOME based on Vinyl. Play local tracks and browse your playlist alongside the player.</p>
+    <p>Myouzic is a music player for GNOME based on Vinyl. Play local tracks and browse your playlist alongside the player.</p>
     <p>Customize the appearance, playlist size, and sidebar blur. Look up missing covers and lyrics online, or read them from your music files and local cache.</p>
   </description>
   <developer id="io.github.paullinux_gn">
-    <name translate="no">Myousic contributors</name>
+    <name translate="no">Myouzic contributors</name>
   </developer>
-  <url type="homepage">https://github.com/paullinux-gn/Myousic</url>
-  <url type="bugtracker">https://github.com/paullinux-gn/Myousic/issues</url>
-  <url type="vcs-browser">https://github.com/paullinux-gn/Myousic</url>
-  <launchable type="desktop-id">io.github.paullinux_gn.Myousic.desktop</launchable>
+  <url type="homepage">https://github.com/paullinux-gn/Myouzic</url>
+  <url type="bugtracker">https://github.com/paullinux-gn/Myouzic/issues</url>
+  <url type="vcs-browser">https://github.com/paullinux-gn/Myouzic</url>
+  <launchable type="desktop-id">io.github.paullinux_gn.Myouzic.desktop</launchable>
   <content_rating type="oars-1.1"/>
   <categories>
     <category>AudioVideo</category>
     <category>Music</category>
   </categories>
   <releases>
+    <release version="1.0.5" date="2026-12-11">
+      <description><p>Renames the app to Myouzic and adds a waveform seek control generated from the track’s audio.</p></description>
+    </release>
     <release version="1.0.4" date="2026-12-11">
       <description>
         <p>Automatically fetches missing lyrics from more catalogs and matches artist credits with or without diacritics.</p>
@@ -40,7 +43,7 @@
       <description><p>Highlights “you” in red in the sidebar title.</p></description>
     </release>
     <release version="1.0" date="2026-12-09">
-      <description><p>First Myousic release, with a customizable player, cover lookup, and offline lyrics.</p></description>
+      <description><p>First Myouzic release, with a customizable player, cover lookup, and offline lyrics.</p></description>
     </release>
   </releases>
 </component>

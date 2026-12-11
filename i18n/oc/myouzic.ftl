@@ -1,4 +1,4 @@
-title = Myousic
+title = Myouzic
 restore-playlist = Restaurar la lista de lectura
 open-folder = Dobrir un dossièr
 initial-description = Seleccionar un fichièr o dossièr, o depausatz un fichièr o dossièr a partir del gestionari de fichièr aicí

@@ -4,10 +4,10 @@
          xmlns:gnome="http://api.gnome.org/doap-extensions#"
          xmlns="http://usefulinc.com/ns/doap#">
 
-  <name xml:lang="en">Myousic</name>
+  <name xml:lang="en">Myouzic</name>
   <shortdesc xml:lang="en">Elegant music player</shortdesc>
-  <homepage rdf:resource="https://github.com/paullinux-gn/Myousic" />
-  <bug-database rdf:resource="https://github.com/paullinux-gn/Myousic/issues"/>
+  <homepage rdf:resource="https://github.com/paullinux-gn/Myouzic" />
+  <bug-database rdf:resource="https://github.com/paullinux-gn/Myouzic/issues"/>
 
   <programming-language>Rust</programming-language>
   <platform>GTK 4</platform>

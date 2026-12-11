@@ -1,4 +1,4 @@
-title = Myousic
+title = Myouzic
 restore-playlist = Restore playlist
 open-folder = Open Folder
 initial-description = Select file or folder, or drag file or folder from your file manager here

@@ -12,9 +12,9 @@ use crate::backend::cover_cache::CoverCache;
 const MUSICBRAINZ: &str = "https://musicbrainz.org/ws/2/release";
 const COVER_ART_ARCHIVE: &str = "https://coverartarchive.org";
 const USER_AGENT: &str = concat!(
-    "Myousic/",
+    "Myouzic/",
     env!("CARGO_PKG_VERSION"),
-    " (https://github.com/paullinux-gn/Myousic)"
+    " (https://github.com/paullinux-gn/Myouzic)"
 );
 type LookupResult<T> = Result<T, Box<dyn std::error::Error + Send + Sync>>;
 

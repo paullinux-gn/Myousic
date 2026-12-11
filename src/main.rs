@@ -28,7 +28,7 @@ use std::{
 
 use crate::app::AppMsg;
 
-pub static APP_ID: &str = "io.github.paullinux_gn.Myousic";
+pub static APP_ID: &str = "io.github.paullinux_gn.Myouzic";
 pub static OPEN_FILE: Mutex<Option<Vec<PathBuf>>> = Mutex::new(None);
 pub static APP_SENDER: OnceLock<ComponentSender<AppModel>> = OnceLock::new();
 pub static ATTRIBUTE_HOST_PATH: &str = "xattr::document-portal.host-path";
@@ -73,5 +73,5 @@ fn initialize_custom_icons() {
 
     let display = gtk::gdk::Display::default().unwrap();
     let theme = gtk::IconTheme::for_display(&display);
-    theme.add_resource_path("/io/github/paullinux_gn/Myousic/icons");
+    theme.add_resource_path("/io/github/paullinux_gn/Myouzic/icons");
 }

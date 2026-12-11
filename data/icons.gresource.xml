@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gresources>
-    <gresource prefix="io/github/paullinux_gn/Myousic/icons">
-        <file preprocess="xml-stripblanks" alias="Myousic.svg">hicolor/scalable/apps/io.github.paullinux_gn.Myousic.svg</file>
+    <gresource prefix="io/github/paullinux_gn/Myouzic/icons">
+        <file preprocess="xml-stripblanks" alias="Myouzic.svg">hicolor/scalable/apps/io.github.paullinux_gn.Myouzic.svg</file>
         <file preprocess="xml-stripblanks" alias="lyrics-symbolic.svg">hicolor/scalable/actions/lyrics-symbolic.svg</file>
         <file preprocess="xml-stripblanks" alias="attachment-symbolic.svg">hicolor/scalable/actions/attachment-symbolic.svg</file>
         <file preprocess="xml-stripblanks" alias="audio-generic-symbolic.svg">hicolor/scalable/actions/audio-generic-symbolic.svg</file>

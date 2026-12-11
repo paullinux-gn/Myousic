@@ -13,11 +13,15 @@ use relm4::typed_view::list::TypedListView;
 use relm4::{ComponentParts, ComponentSender, adw, gtk::gdk, gtk::glib};
 use relm4_components::open_dialog::*;
 use serde::{Deserialize, Serialize};
+use std::cell::Cell;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::str::FromStr;
-use std::sync::Arc;
+use std::sync::{
+    Arc,
+    atomic::{AtomicBool, Ordering},
+};
 
 use crate::about::About;
 use crate::backend::cover_cache::CoverCache;
@@ -28,6 +32,7 @@ use crate::backend::track_info::TrackInfo;
 use crate::backend::utils::{
     SavedState, WindowSize, load_music_folders, open_paths, read_txt, save_music_folders, write_txt,
 };
+use crate::backend::waveform::{self, BARS as WAVEFORM_BARS};
 use crate::bottom_bar::{BottomBarModel, BottomBarMsg};
 use crate::drag_overlay::DragOverlayModel;
 use crate::init::{
@@ -77,6 +82,10 @@ pub struct AppModel {
     #[do_not_track]
     automatic_cover_attempts: HashSet<String>,
     play_pause: &'static str,
+    #[do_not_track]
+    waveform: Rc<Cell<[f32; WAVEFORM_BARS]>>,
+    #[do_not_track]
+    waveform_job: Option<(PathBuf, Arc<AtomicBool>)>,
     position: f64,
     duration: f64,
     getting_position: bool,
@@ -148,6 +157,7 @@ pub enum AppMsg {
     UpdateMusicBox,
     RefreshCurrentCover,
     RefreshLyrics,
+    WaveformReady([f32; WAVEFORM_BARS]),
     FetchLyrics { automatic: bool },
     UpdateUiInitialTrack,
     UpdateUiSimpleTrack,
@@ -203,6 +213,7 @@ pub enum AppMsg {
 #[derive(Debug)]
 pub enum CommandMsg {
     AddFiles(Vec<Arc<TrackInfo>>),
+    Waveform(Arc<AtomicBool>, Option<[f32; WAVEFORM_BARS]>),
     RestoreFiles(Vec<Arc<TrackInfo>>),
     CoverLookup(CoverQuery, bool, Result<SearchResult, String>),
     LyricsLookup(PathBuf, bool, Result<Option<LyricLines>, String>),
@@ -221,7 +232,7 @@ impl Component for AppModel {
             add_css_class: "vinyl-window",
             set_default_size: (model.window_size.width, model.window_size.height),
             set_size_request: (360, 625),
-            set_title: Some("Myousic"),
+            set_title: Some("Myouzic"),
             add_breakpoint = adw::Breakpoint::new(
                 adw::BreakpointCondition::new_length(
                     adw::BreakpointConditionLengthType::MaxWidth,
@@ -261,7 +272,7 @@ impl Component for AppModel {
                                 set_margin_start: 12,
                                 set_margin_end: 12,
                                 set_icon_name: Some(&fl!("title")),
-                                set_title: "Myousic",
+                                set_title: "Myouzic",
                                 set_description: Some(&fl!("initial-description")),
                                 gtk::Box {
                                     set_orientation: gtk::Orientation::Vertical,
@@ -346,7 +357,7 @@ impl Component for AppModel {
                                     set_centering_policy: adw::CenteringPolicy::Strict,
                                     #[wrap(Some)]
                                     set_title_widget = &gtk::Label {
-                                        set_markup: "M<span foreground=\"#e01b24\">you</span>sic",
+                                        set_markup: "M<span foreground=\"#e01b24\">you</span>zic",
                                         add_css_class: "title-2",
                                         set_ellipsize: gtk::pango::EllipsizeMode::End,
                                     },
@@ -378,7 +389,7 @@ impl Component for AppModel {
                                             #[name(cover)]
                                             gtk::Image {
                                                 add_css_class: "song-cover",
-                                                set_icon_name: Some("Myousic"),
+                                                set_icon_name: Some("Myouzic"),
                                                 set_overflow: gtk::Overflow::Hidden,
                                                 set_hexpand: true,
                                                 set_vexpand: true,
@@ -416,68 +427,65 @@ impl Component for AppModel {
                                                         set_ellipsize: gtk::pango::EllipsizeMode::Middle,
                                                     },
                                                 },
-                                                gtk::Scale {
-                                                    set_orientation: gtk::Orientation::Horizontal,
+                                                gtk::Overlay {
                                                     set_margin_start: 24,
                                                     set_margin_end: 24,
                                                     set_margin_top: 8,
-                                                    #[watch]
-                                                    set_range: (0.0, model.duration),
-                                                    #[watch]
-                                                    set_value: model.position,
-                                                    connect_change_value[sender] => move |_, _, value| {
-                                                        sender.input(AppMsg::GetPosition(value));
-                                                        gtk::glib::Propagation::Stop
-                                                    },
-                                                    add_controller = gtk::EventControllerLegacy {
-                                                        set_propagation_phase: gtk::PropagationPhase::Capture,
-                                                        connect_event[sender] => move |controller, event| {
-                                                            match event.event_type() {
-                                                                gdk::EventType::ButtonPress => {
-                                                                    sender.input(AppMsg::StartGetPosition);
-                                                                },
-                                                                gdk::EventType::ButtonRelease => {
-                                                                    let scale = controller.widget().unwrap()
-                                                                        .downcast::<gtk::Scale>()
-                                                                        .unwrap();
-                                                                    let value = scale.value();
-                                                                    sender.input(AppMsg::EndGetPosition(value));
-                                                                },
-                                                                _ => {}
-                                                            }
-                                                            gtk::glib::Propagation::Proceed
-                                                        },
-                                                    },
-                                                    add_controller = gtk::EventControllerScroll {
-                                                        set_propagation_phase: gtk::PropagationPhase::Capture,
-                                                        set_flags: gtk::EventControllerScrollFlags::HORIZONTAL,
-                                                        connect_scroll[sender] => move |controller, _, _| {
-                                                            // FIXME: We can't handle start and end scroll
-                                                            // See more: https://codeberg.org/M23Snezhok/Vinyl/issues/148
-                                                            let scale = controller.widget().unwrap()
-                                                                .downcast::<gtk::Scale>()
-                                                                .unwrap();
-                                                            let value = scale.value();
+                                                    #[name(waveform_seek)]
+                                                    gtk::Scale {
+                                                        add_css_class: "waveform-seek",
+                                                        set_height_request: 36,
+                                                        set_orientation: gtk::Orientation::Horizontal,
+                                                        #[watch]
+                                                        set_range: (0.0, model.duration),
+                                                        #[watch]
+                                                        set_value: model.position,
+                                                        connect_change_value[sender] => move |_, _, value| {
                                                             sender.input(AppMsg::EndGetPosition(value));
-                                                            gtk::glib::Propagation::Proceed
+                                                            gtk::glib::Propagation::Stop
                                                         },
-                                                    },
-                                                    add_controller = gtk::EventControllerKey {
-                                                        set_propagation_phase: gtk::PropagationPhase::Capture,
-                                                        connect_key_pressed[sender] => move |_, key, _, _| {
-                                                            match key {
-                                                                gdk::Key::Home => {
-                                                                    sender.input(AppMsg::EndGetPosition(0.0));
-                                                                    gtk::glib::Propagation::Stop
-                                                                },
-                                                                gdk::Key::End => {
-                                                                    sender.input(AppMsg::TrackNext);
-                                                                    gtk::glib::Propagation::Stop
-                                                                },
-                                                                _ => gtk::glib::Propagation::Proceed
+                                                        add_controller = gtk::EventControllerKey {
+                                                            set_propagation_phase: gtk::PropagationPhase::Capture,
+                                                            connect_key_pressed[sender] => move |_, key, _, _| {
+                                                                match key {
+                                                                    gdk::Key::Home => {
+                                                                        sender.input(AppMsg::EndGetPosition(0.0));
+                                                                        gtk::glib::Propagation::Stop
+                                                                    },
+                                                                    gdk::Key::End => {
+                                                                        sender.input(AppMsg::TrackNext);
+                                                                        gtk::glib::Propagation::Stop
+                                                                    },
+                                                                    _ => gtk::glib::Propagation::Proceed
+                                                                }
                                                             }
                                                         }
-                                                    }
+                                                    },
+                                                    add_controller = gtk::GestureDrag {
+                                                        set_button: 1,
+                                                        set_propagation_phase: gtk::PropagationPhase::Capture,
+                                                        connect_drag_begin[sender, waveform_seek] => move |gesture, x, _| {
+                                                            gesture.set_state(gtk::EventSequenceState::Claimed);
+                                                            waveform_seek.grab_focus();
+                                                            sender.input(AppMsg::StartGetPosition);
+                                                            sender.input(AppMsg::GetPosition(waveform_position(&waveform_seek, x)));
+                                                        },
+                                                        connect_drag_update[sender, waveform_seek] => move |gesture, offset, _| {
+                                                            if let Some((x, _)) = gesture.start_point() {
+                                                                sender.input(AppMsg::GetPosition(waveform_position(&waveform_seek, x + offset)));
+                                                            }
+                                                        },
+                                                        connect_drag_end[sender, waveform_seek] => move |gesture, offset, _| {
+                                                            if let Some((x, _)) = gesture.start_point() {
+                                                                sender.input(AppMsg::EndGetPosition(waveform_position(&waveform_seek, x + offset)));
+                                                            }
+                                                        },
+                                                    },
+                                                    #[name(waveform_area)]
+                                                    add_overlay = &gtk::DrawingArea {
+                                                        set_can_target: false,
+                                                        set_accessible_role: gtk::AccessibleRole::Presentation,
+                                                    },
                                                 },
                                                 gtk::Box {
                                                     set_orientation: gtk::Orientation::Horizontal,
@@ -502,6 +510,7 @@ impl Component for AppModel {
                                                 gtk::Box {
                                                     set_orientation: gtk::Orientation::Vertical,
                                                     set_align: gtk::Align::Center,
+                                                    set_margin_top: 24,
                                                     gtk::Box {
                                                         set_orientation: gtk::Orientation::Horizontal,
                                                         gtk::Button {
@@ -628,7 +637,7 @@ impl Component for AppModel {
                                                 #[name(lyrics_cover)]
                                                 gtk::Image {
                                                     add_css_class: "song-cover",
-                                                    set_icon_name: Some("Myousic"),
+                                                    set_icon_name: Some("Myouzic"),
                                                     set_overflow: gtk::Overflow::Hidden,
                                                     set_halign: gtk::Align::Center,
                                                     set_valign: gtk::Align::Start,
@@ -929,6 +938,8 @@ impl Component for AppModel {
             preferences,
             interface: Interface::new(&root),
             play_pause: "playback-start-symbolic",
+            waveform: Rc::new(Cell::new([0.0; WAVEFORM_BARS])),
+            waveform_job: None,
             position: 0.0,
             duration: 100.0,
             getting_position: false,
@@ -954,6 +965,45 @@ impl Component for AppModel {
         let lyrics_view = &model.lyrics.view;
         let toast_overlay = model.toaster.overlay_widget();
         let widgets = view_output!();
+        let waveform = model.waveform.clone();
+        let seek = widgets.waveform_seek.clone();
+        widgets
+            .waveform_area
+            .set_draw_func(move |area, context, width, height| {
+                let width = f64::from(width);
+                let height = f64::from(height);
+                let step = width / WAVEFORM_BARS as f64;
+                let position = (seek.value() / seek.adjustment().upper()).clamp(0.0, 1.0);
+                let foreground = area.color();
+                for (index, level) in waveform.get().into_iter().enumerate() {
+                    let x = (index as f64 + 0.5) * step;
+                    let half = 1.1 + f64::from(level).powf(1.7) * height * 0.43;
+                    if x < position * width {
+                        context.set_source_rgb(0.81, 0.14, 0.23);
+                    } else {
+                        context.set_source_rgba(
+                            foreground.red().into(),
+                            foreground.green().into(),
+                            foreground.blue().into(),
+                            0.30,
+                        );
+                    }
+                    context.set_line_cap(gtk::cairo::LineCap::Round);
+                    context.set_line_width((step * 0.49).clamp(1.0, 2.5));
+                    context.move_to(x, height / 2.0 - half);
+                    context.line_to(x, height / 2.0 + half);
+                    let _ = context.stroke();
+                }
+            });
+        widgets
+            .waveform_seek
+            .adjustment()
+            .connect_value_changed(glib::clone!(
+                #[weak(rename_to=area)]
+                widgets.waveform_area,
+                move |_| area.queue_draw(),
+            ));
+
         widgets
             .sidebar_overlay
             .set_measure_overlay(&widgets.sidebar_toolbar, true);
@@ -1403,7 +1453,16 @@ impl Component for AppModel {
                     move || about.widgets().dialog.present(Some(&root))
                 )()
             }
+            AppMsg::WaveformReady(levels) => {
+                self.waveform.set(levels);
+                widgets.waveform_area.queue_draw();
+            }
             AppMsg::Clear => {
+                if let Some((_, job)) = self.waveform_job.take() {
+                    job.store(true, Ordering::Relaxed);
+                }
+                self.waveform.set([0.0; WAVEFORM_BARS]);
+                widgets.waveform_area.queue_draw();
                 self.set_playlist_folder_title(String::new());
                 self.playlist
                     .emit(PlaylistMsg::ChangeStackChild("empty_playlist".to_string()));
@@ -1415,8 +1474,8 @@ impl Component for AppModel {
                 widgets.artist.set_label("Artist");
                 widgets.main_window.set_title(Some(&fl!("title")));
                 self.set_duration(100.0);
-                widgets.cover.set_icon_name(Some("Myousic"));
-                widgets.lyrics_cover.set_icon_name(Some("Myousic"));
+                widgets.cover.set_icon_name(Some("Myouzic"));
+                widgets.lyrics_cover.set_icon_name(Some("Myouzic"));
                 if !self.vec_for_restore.is_empty() {
                     write_txt(
                         &self.vec_for_restore,
@@ -1521,7 +1580,31 @@ impl Component for AppModel {
                     sender.input(AppMsg::RefreshLyrics);
                     sender.input(AppMsg::RefreshCurrentCover);
 
-                    self.set_duration(track.duration() as f64);
+                    let (path, duration) = (track.path().clone(), track.duration());
+                    self.set_duration(duration as f64);
+                    if self
+                        .waveform_job
+                        .as_ref()
+                        .is_none_or(|(current, _)| current != &path)
+                    {
+                        if let Some((_, job)) = self.waveform_job.take() {
+                            job.store(true, Ordering::Relaxed);
+                        }
+                        self.waveform.set([0.0; WAVEFORM_BARS]);
+                        widgets.waveform_area.queue_draw();
+                        let job = Arc::new(AtomicBool::new(false));
+                        self.waveform_job = Some((path.clone(), job.clone()));
+                        sender.oneshot_command(async move {
+                            let cancellation = job.clone();
+                            let result = relm4::tokio::task::spawn_blocking(move || {
+                                waveform::analyze(&path, duration, &cancellation)
+                            })
+                            .await
+                            .ok()
+                            .flatten();
+                            CommandMsg::Waveform(job, result)
+                        });
+                    }
                     if self.preferences.model().auto_fetch_cover_art {
                         sender.input(AppMsg::FindCoverArt { automatic: true });
                     }
@@ -1627,8 +1710,8 @@ impl Component for AppModel {
                         widgets.cover.set_paintable(Some(texture));
                         widgets.lyrics_cover.set_paintable(Some(texture));
                     } else {
-                        widgets.cover.set_icon_name(Some("Myousic"));
-                        widgets.lyrics_cover.set_icon_name(Some("Myousic"));
+                        widgets.cover.set_icon_name(Some("Myouzic"));
+                        widgets.lyrics_cover.set_icon_name(Some("Myouzic"));
                     }
                     self.bottom_bar.emit(BottomBarMsg::UpdateMiniPlayer(
                         track.title().to_string(),
@@ -1940,6 +2023,13 @@ impl Component for AppModel {
         root: &Self::Root,
     ) {
         match message {
+            CommandMsg::Waveform(job, levels) => {
+                if !job.load(Ordering::Relaxed)
+                    && let Some(levels) = levels
+                {
+                    sender.input(AppMsg::WaveformReady(levels));
+                }
+            }
             CommandMsg::AddFiles(items_backend) => {
                 for item in items_backend.iter() {
                     self.vec_for_restore.push(item.path().to_path_buf());
@@ -2113,6 +2203,11 @@ impl AppModel {
             CommandMsg::CoverLookup(query, automatic, result)
         });
     }
+}
+
+fn waveform_position(scale: &gtk::Scale, x: f64) -> f64 {
+    let fraction = (x / f64::from(scale.width().max(1))).clamp(0.0, 1.0);
+    fraction * scale.adjustment().upper()
 }
 
 fn setup_lyrics_spectrum(area: &gtk::DrawingArea, spectrum: crate::backend::spectrum::Spectrum) {

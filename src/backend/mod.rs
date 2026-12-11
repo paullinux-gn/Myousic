@@ -13,3 +13,4 @@ pub mod track_info;
 pub mod utils;
 
 pub mod spectrum;
+pub mod waveform;

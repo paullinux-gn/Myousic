@@ -19,11 +19,11 @@ impl SimpleComponent for About {
         #[name(dialog)]
         adw::AboutDialog {
             set_application_name: &fl!("title"),
-            set_application_icon: "Myousic",
+            set_application_icon: "Myouzic",
             set_developer_name: "Mikhail Kostin",
             set_version: env!("CARGO_PKG_VERSION"),
-            set_website: "https://github.com/paullinux-gn/Myousic",
-            set_issue_url: "https://github.com/paullinux-gn/Myousic/issues",
+            set_website: "https://github.com/paullinux-gn/Myouzic",
+            set_issue_url: "https://github.com/paullinux-gn/Myouzic/issues",
 
             set_developers: &["Mikhail Kostin <m23snezhok@posteo.com>"],
             set_artists: &["Oleksii Tishchenko <grinka@tuta.io>", "Jakub Steiner", "gnoman"],

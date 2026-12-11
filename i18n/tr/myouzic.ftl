@@ -1,4 +1,4 @@
-title = Myousic
+title = Myouzic
 restore-playlist = Çalma listesini geri yükle
 open-folder = Klasörü Aç
 initial-description = Dosya veya klasör seçin ya da dosya yöneticinizden buraya sürükleyin

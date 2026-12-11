@@ -385,9 +385,9 @@ fn lyrics_agent() -> &'static ureq::Agent {
     AGENT.get_or_init(|| {
         ureq::Agent::config_builder()
             .user_agent(concat!(
-                "Myousic/",
+                "Myouzic/",
                 env!("CARGO_PKG_VERSION"),
-                " (https://github.com/paullinux-gn/Myousic)"
+                " (https://github.com/paullinux-gn/Myouzic)"
             ))
             .timeout_global(Some(std::time::Duration::from_secs(12)))
             .build()
