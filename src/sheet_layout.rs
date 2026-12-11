@@ -609,7 +609,7 @@ impl Component for SheetModel {
         self.reset();
         match message {
             SheetMsg::FetchLyrics => {
-                sender.output(AppMsg::FetchLyrics).ok();
+                sender.output(AppMsg::FetchLyrics { automatic: false }).ok();
             }
             SheetMsg::Play => self.set_play_pause_icon("media-playback-pause-symbolic"),
             SheetMsg::Pause => self.set_play_pause_icon("media-playback-start-symbolic"),

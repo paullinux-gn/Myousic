@@ -1,11 +1,11 @@
 # Myousic
 
-
 Myousic is a local music player for GNOME, built with GTK 4 and Libadwaita. Browse your playlist alongside the player and switch between album artwork and synchronized lyrics. It is a fork of Vinyl, the music-player, with enhanced features.
 
 - Adjust playlist text and cover sizes, sidebar opacity and blur, and scrolling beneath the toolbar.
 - Choose System, Light, Dark, or Dark and Light. Dark and Light pairs a dark player sidebar with a light playlist. Myousic uses a red accent in all modes.
-- Use embedded album artwork and lyrics or look them up online. Downloaded covers and lyrics are cached for offline playback.
+- View synchronized lyrics beneath the album cover. The current line stays centered, with incoming and outgoing lines fading as they scroll. A red audio spectrum reacts to the music behind the Player and Lyrics buttons.
+- Myousic uses embedded lyrics and local lyric files first. It automatically looks up missing lyrics through LRCLIB and NetEase, with Lyrics.ovh as a fallback. Title, artist, and recording length help match different artist credits. Downloaded lyrics and covers are cached for offline playback.
 - Pick up where you left off with automatic playlist restore. The folder name appears above the playlist.
 
 ## Screenshots
@@ -27,7 +27,7 @@ Myousic is a local music player for GNOME, built with GTK 4 and Libadwaita. Brow
 Download the x86-64 Flatpak and its checksum from [GitHub Releases](https://github.com/paullinux-gn/Myousic/releases). Install the bundle with:
 
 ```sh
-flatpak install --user ./Myousic-1.0.3-x86_64.flatpak
+flatpak install --user ./Myousic-1.0.4-x86_64.flatpak
 flatpak run io.github.paullinux_gn.Myousic
 ```
 

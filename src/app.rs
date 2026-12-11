@@ -34,7 +34,7 @@ use crate::init::{
     init_controllers, init_dialogs, open_startup_source, register_shortcuts, ui_signals_handler,
 };
 use crate::interface::Interface;
-use crate::lyrics_item::LyricsItem;
+use crate::lyrics_item::{LyricsItem, setup_text_fade};
 use crate::menu::{MenuModel, MenuMsg};
 use crate::preferences::{PreferencesModel, PreferencesMsg};
 use crate::sheet_layout::SheetMsg::SetLyrics;
@@ -76,8 +76,6 @@ pub struct AppModel {
     cover_requests: HashSet<String>,
     #[do_not_track]
     automatic_cover_attempts: HashSet<String>,
-    #[tracker::no_eq]
-    scroll_animation: Option<adw::Animation>,
     play_pause: &'static str,
     position: f64,
     duration: f64,
@@ -95,6 +93,8 @@ pub struct AppModel {
     online_lyrics: HashMap<PathBuf, LyricLines>,
     #[do_not_track]
     lyrics_requests: HashSet<PathBuf>,
+    #[do_not_track]
+    lyrics_auto_track: Option<PathBuf>,
     current_lyrics_index: usize,
     is_scroll_lyrics: bool,
     vec_for_remove: Vec<usize>,
@@ -148,7 +148,7 @@ pub enum AppMsg {
     UpdateMusicBox,
     RefreshCurrentCover,
     RefreshLyrics,
-    FetchLyrics,
+    FetchLyrics { automatic: bool },
     UpdateUiInitialTrack,
     UpdateUiSimpleTrack,
     UpdatePosition(u64),
@@ -165,6 +165,7 @@ pub enum AppMsg {
     ToggleSidebar,
     SetSidebarVisible(bool),
     ScrollLyrics(i64),
+    CenterLyrics,
     ToggleSearch,
     SetRepeatStage(RepeatStage),
     ChangeStackChild,
@@ -204,7 +205,7 @@ pub enum CommandMsg {
     AddFiles(Vec<Arc<TrackInfo>>),
     RestoreFiles(Vec<Arc<TrackInfo>>),
     CoverLookup(CoverQuery, bool, Result<SearchResult, String>),
-    LyricsLookup(PathBuf, Result<Option<LyricLines>, String>),
+    LyricsLookup(PathBuf, bool, Result<Option<LyricLines>, String>),
 }
 
 #[relm4::component(pub)]
@@ -322,10 +323,25 @@ impl Component for AppModel {
                             set_can_pop: false,
                             set_title: &fl!("now-playing"),
                             #[wrap(Some)]
-                            set_child = &gtk::Box {
+                            #[name(sidebar_overlay)]
+                            set_child = &gtk::Overlay {
                             set_size_request: (350, 300),
-                            set_orientation: gtk::Orientation::Vertical,
-                            adw::ToolbarView {
+                            #[name(lyrics_spectrum)]
+                            gtk::DrawingArea {
+                                set_can_target: false,
+                                set_accessible_role: gtk::AccessibleRole::Presentation,
+                                set_halign: gtk::Align::Fill,
+                                set_valign: gtk::Align::End,
+                                set_height_request: 138,
+                                set_margin_start: 12,
+                                set_margin_end: 12,
+                                set_margin_bottom: 8,
+                                set_visible: false,
+                                #[watch]
+                                set_opacity: if model.play_pause == "playback-pause-symbolic" { 1.0 } else { 0.0 },
+                            },
+                            #[name(sidebar_toolbar)]
+                            add_overlay = &adw::ToolbarView {
                                 add_top_bar = &adw::HeaderBar {
                                     set_centering_policy: adw::CenteringPolicy::Strict,
                                     #[wrap(Some)]
@@ -609,17 +625,33 @@ impl Component for AppModel {
                                             add_child = &gtk::Box {
                                                 set_orientation: gtk::Orientation::Vertical,
                                                 set_spacing: 5,
+                                                #[name(lyrics_cover)]
+                                                gtk::Image {
+                                                    add_css_class: "song-cover",
+                                                    set_icon_name: Some("Myousic"),
+                                                    set_overflow: gtk::Overflow::Hidden,
+                                                    set_halign: gtk::Align::Center,
+                                                    set_valign: gtk::Align::Start,
+                                                    set_pixel_size: 250,
+                                                    set_margin_top: 4,
+                                                    set_margin_bottom: 5,
+                                                },
                                                 #[name(scrolled_window)]
                                                 gtk::ScrolledWindow {
-                                                    set_halign: gtk::Align::Fill,
+                                                    add_css_class: "lyrics-scroller",
+                                                    set_hexpand: true,
                                                     set_vexpand: true,
                                                     set_hscrollbar_policy: gtk::PolicyType::Never,
                                                     set_vscrollbar_policy: gtk::PolicyType::Automatic,
                                                     set_propagate_natural_height: true,
-                                                    #[local_ref]
-                                                    lyrics_view -> gtk::ListView {
-                                                        add_css_class: "transparent-list",
-                                                        set_single_click_activate: true,
+                                                    connect_map => AppMsg::CenterLyrics,
+                                                    gtk::Box {
+                                                        set_orientation: gtk::Orientation::Vertical,
+                                                        #[local_ref]
+                                                        lyrics_view -> gtk::ListView {
+                                                            add_css_class: "transparent-list",
+                                                            set_single_click_activate: true,
+                                                        },
                                                     },
                                                     add_controller = gtk::EventControllerLegacy {
                                                         set_propagation_phase: gtk::PropagationPhase::Capture,
@@ -637,74 +669,67 @@ impl Component for AppModel {
                                                         },
                                                     }
                                                 },
-                                                adw::PreferencesPage {
-                                                    set_margin_bottom: 0,
-                                                    add = &adw::PreferencesGroup {
-                                                        add = &adw::ActionRow {
-                                                            add_css_class: "track-miniature",
-                                                            add_controller = gtk::GestureClick {
-                                                               connect_released[sender] => move |_, _, _, _| {
-                                                                    sender.input(AppMsg::ChangeStackChild);
-                                                                }
-                                                            },
-                                                            add_prefix = &gtk::Box {
-                                                                set_orientation: gtk::Orientation::Horizontal,
-                                                                #[name(mini_cover)]
-                                                                gtk::Image {
-                                                                    add_css_class: "rounded-image",
-                                                                    set_pixel_size: 50,
-                                                                    set_overflow: gtk::Overflow::Hidden,
-                                                                    set_margin_bottom: 5,
-                                                                    set_margin_top: 5,
-                                                                    set_margin_end: 10,
+                                                gtk::ListBox {
+                                                    set_css_classes: &["boxed-list", "lyrics-mini-player"],
+                                                    set_selection_mode: gtk::SelectionMode::None,
+                                                    set_margin_start: 12,
+                                                    set_margin_end: 12,
+                                                    set_margin_bottom: 4,
+                                                    append = &adw::ActionRow {
+                                                        add_css_class: "track-miniature",
+                                                        add_controller = gtk::GestureClick {
+                                                           connect_released[sender] => move |_, _, _, _| {
+                                                                sender.input(AppMsg::ChangeStackChild);
+                                                            }
+                                                        },
+                                                        add_prefix = &gtk::Box {
+                                                            set_orientation: gtk::Orientation::Horizontal,
+                                                            gtk::Box {
+                                                                set_orientation: gtk::Orientation::Vertical,
+                                                                set_margin_top: 3,
+                                                                set_margin_start: 3,
+                                                                set_margin_end: 5,
+                                                                #[name(title_label)]
+                                                                gtk::Label {
+                                                                    add_css_class: "large-title",
+                                                                    set_halign: gtk::Align::Start,
+                                                                    set_ellipsize: gtk::pango::EllipsizeMode::End,
                                                                 },
-                                                                gtk::Box {
-                                                                    set_orientation: gtk::Orientation::Vertical,
-                                                                    set_margin_top: 13,
-                                                                    set_margin_start: 3,
-                                                                    set_margin_end: 5,
-                                                                    #[name(title_label)]
-                                                                    gtk::Label {
-                                                                        add_css_class: "large-title",
-                                                                        set_halign: gtk::Align::Start,
-                                                                        set_ellipsize: gtk::pango::EllipsizeMode::End,
-                                                                    },
-                                                                    #[name(artist_label)]
-                                                                    gtk::Label {
-                                                                        add_css_class: "small-title",
-                                                                        set_halign: gtk::Align::Start,
-                                                                        set_ellipsize: gtk::pango::EllipsizeMode::End,
-                                                                    },
+                                                                #[name(artist_label)]
+                                                                gtk::Label {
+                                                                    add_css_class: "small-title",
+                                                                    set_halign: gtk::Align::Start,
+                                                                    set_ellipsize: gtk::pango::EllipsizeMode::End,
                                                                 },
                                                             },
-                                                            add_suffix = &gtk::Box {
-                                                                set_orientation: gtk::Orientation::Horizontal,
-                                                                gtk::Button {
-                                                                    set_align: gtk::Align::Center,
-                                                                    set_css_classes: &["circular", "flat"],
-                                                                    set_icon_name: "skip-backward-symbolic",
-                                                                    set_margin_end: 1,
-                                                                    connect_clicked => AppMsg::TrackPrevious
-                                                                },
-                                                                gtk::Button {
-                                                                    set_align: gtk::Align::Center,
-                                                                    set_css_classes: &["circular", "flat"],
-                                                                    set_margin_end: 2,
-                                                                    #[watch]
-                                                                    set_icon_name: model.play_pause,
-                                                                    connect_clicked => AppMsg::TrackPlayPause
-                                                                },
-                                                                gtk::Button {
-                                                                    set_align: gtk::Align::Center,
-                                                                    set_css_classes: &["circular", "flat"],
-                                                                    set_margin_end: 5,
-                                                                    set_icon_name: "skip-forward-symbolic",
-                                                                    connect_clicked => AppMsg::TrackNext
-                                                                }
+                                                        },
+                                                        add_suffix = &gtk::Box {
+                                                            set_orientation: gtk::Orientation::Horizontal,
+                                                            gtk::Button {
+                                                                set_align: gtk::Align::Center,
+                                                                set_css_classes: &["circular", "flat"],
+                                                                set_icon_name: "skip-backward-symbolic",
+                                                                set_margin_end: 1,
+                                                                connect_clicked => AppMsg::TrackPrevious
+                                                            },
+                                                            gtk::Button {
+                                                                set_align: gtk::Align::Center,
+                                                                set_css_classes: &["circular", "flat"],
+                                                                set_margin_end: 2,
+                                                                #[watch]
+                                                                set_icon_name: model.play_pause,
+                                                                connect_clicked => AppMsg::TrackPlayPause
+                                                            },
+                                                            gtk::Button {
+                                                                set_align: gtk::Align::Center,
+                                                                set_css_classes: &["circular", "flat"],
+                                                                set_margin_end: 5,
+                                                                set_icon_name: "skip-forward-symbolic",
+                                                                connect_clicked => AppMsg::TrackNext
                                                             }
                                                         }
                                                     }
-                                                }
+                                                },
                                             } -> {
                                                 set_name: "lyrics"
                                             },
@@ -721,7 +746,7 @@ impl Component for AppModel {
                                                         set_label: &fl!("fetch-lyrics"),
                                                         set_halign: gtk::Align::Center,
                                                         add_css_class: "pill",
-                                                        connect_clicked => AppMsg::FetchLyrics,
+                                                        connect_clicked => AppMsg::FetchLyrics { automatic: false },
                                                     },
                                                 }
                                             } -> {
@@ -896,7 +921,6 @@ impl Component for AppModel {
             lyrics,
             drag_overlay,
             toaster: Toaster::default(),
-            scroll_animation: None,
             tracker: 0,
             playlist,
             menu,
@@ -919,6 +943,7 @@ impl Component for AppModel {
             current_lyrics: vec![],
             online_lyrics: HashMap::new(),
             lyrics_requests: HashSet::new(),
+            lyrics_auto_track: None,
             current_lyrics_index: 0,
             is_scroll_lyrics: false,
             vec_for_remove: vec![],
@@ -929,6 +954,35 @@ impl Component for AppModel {
         let lyrics_view = &model.lyrics.view;
         let toast_overlay = model.toaster.overlay_widget();
         let widgets = view_output!();
+        widgets
+            .sidebar_overlay
+            .set_measure_overlay(&widgets.sidebar_toolbar, true);
+        widgets
+            .view_stack
+            .connect_visible_child_name_notify(glib::clone!(
+                #[weak(rename_to=spectrum)]
+                widgets.lyrics_spectrum,
+                move |stack| {
+                    spectrum.set_visible(stack.visible_child_name().as_deref() == Some("Lyrics"));
+                }
+            ));
+        setup_lyrics_spectrum(&widgets.lyrics_spectrum, model.player_state.spectrum());
+        setup_text_fade(&widgets.scrolled_window, lyrics_view);
+        widgets
+            .scrolled_window
+            .vadjustment()
+            .connect_page_size_notify(glib::clone!(
+                #[weak]
+                lyrics_view,
+                #[strong]
+                sender,
+                move |adjustment| {
+                    let padding = (adjustment.page_size() / 2.0).round() as i32;
+                    lyrics_view.set_margin_top(padding);
+                    lyrics_view.set_margin_bottom(padding);
+                    sender.input(AppMsg::CenterLyrics);
+                }
+            ));
         widgets.main_stack.set_visible_child_name("main_view");
         widgets
             .split_view
@@ -1000,7 +1054,47 @@ impl Component for AppModel {
         let mut rng = rand::rng();
         match message {
             AppMsg::StartLyricsScroll => self.set_is_scroll_lyrics(true),
-            AppMsg::EndLyricsScroll => self.set_is_scroll_lyrics(false),
+            AppMsg::EndLyricsScroll => {
+                self.set_is_scroll_lyrics(false);
+                sender.input(AppMsg::CenterLyrics);
+            }
+            AppMsg::CenterLyrics => {
+                if !self.is_scroll_lyrics
+                    && widgets.scrolled_window.is_mapped()
+                    && let Some(row) = self.lyrics.get(self.current_lyrics_index as u32)
+                    && row.borrow().is_active()
+                {
+                    let scroller = widgets.scrolled_window.downgrade();
+                    let mut attempts = 0;
+                    glib::timeout_add_local(std::time::Duration::from_millis(16), move || {
+                        let Some(scroller) = scroller.upgrade().filter(|widget| widget.is_mapped())
+                        else {
+                            return glib::ControlFlow::Break;
+                        };
+                        let row = row.borrow();
+                        if !row.is_active() {
+                            return glib::ControlFlow::Break;
+                        }
+                        if let Some(bounds) = row
+                            .row_widget()
+                            .and_then(|row| row.compute_bounds(&scroller))
+                        {
+                            let adjustment = scroller.vadjustment();
+                            let center = f64::from(bounds.y() + bounds.height() / 2.0);
+                            adjustment.set_value(
+                                adjustment.value() + center - adjustment.page_size() / 2.0,
+                            );
+                            return glib::ControlFlow::Break;
+                        }
+                        attempts += 1;
+                        if attempts < 8 {
+                            glib::ControlFlow::Continue
+                        } else {
+                            glib::ControlFlow::Break
+                        }
+                    });
+                }
+            }
             AppMsg::ToggleSearch => self.playlist.emit(PlaylistMsg::ToggleSearch),
             AppMsg::OpenStartupPlaylist => {
                 if !self.restore_playlist(&sender) {
@@ -1322,6 +1416,7 @@ impl Component for AppModel {
                 widgets.main_window.set_title(Some(&fl!("title")));
                 self.set_duration(100.0);
                 widgets.cover.set_icon_name(Some("Myousic"));
+                widgets.lyrics_cover.set_icon_name(Some("Myousic"));
                 if !self.vec_for_restore.is_empty() {
                     write_txt(
                         &self.vec_for_restore,
@@ -1435,49 +1530,54 @@ impl Component for AppModel {
                     sender.input(AppMsg::AdwToastBuild(fl!("error-update-music-box").into()))
                 }
             }
-            AppMsg::FetchLyrics => {
+            AppMsg::FetchLyrics { automatic } => {
                 if let Some(track) = self.player_state.get_track() {
                     let path = track.path().clone();
-                    let artist = track.artist();
-                    if artist == "Unknown Artist" || artist == "Invalid artist" {
-                        sender.input(AppMsg::AdwToastBuild(fl!("lyrics-needs-artist").into()));
-                    } else if self.lyrics_requests.insert(path.clone()) {
+                    if self.lyrics_requests.insert(path.clone()) {
+                        let artist = match track.artist() {
+                            "Unknown Artist" | "Invalid artist" => "",
+                            artist => artist,
+                        };
                         let (title, artist, album, duration) = (
                             track.title().to_owned(),
                             artist.to_owned(),
                             track.album().to_owned(),
                             track.duration(),
                         );
-                        sender.input(AppMsg::AdwToastBuild(fl!("fetching-lyrics").into()));
+                        if !automatic {
+                            sender.input(AppMsg::AdwToastBuild(fl!("fetching-lyrics").into()));
+                        }
                         sender.oneshot_command(async move {
-                            let result = relm4::tokio::task::spawn_blocking(move || {
-                                fetch_online(&title, &artist, &album, duration)
-                            })
-                            .await
-                            .map_err(|error| error.to_string())
-                            .and_then(|result| result.map_err(|error| error.to_string()));
-                            CommandMsg::LyricsLookup(path, result)
+                            let result = fetch_online(&title, &artist, &album, duration)
+                                .await
+                                .map_err(|error| error.to_string());
+                            CommandMsg::LyricsLookup(path, automatic, result)
                         });
                     }
                 }
             }
             AppMsg::RefreshLyrics => {
-                if let Some(animation) = &self.scroll_animation {
-                    animation.pause();
-                }
                 self.set_current_lyrics_index(0);
                 let mut lines = self
                     .player_state
                     .get_track()
                     .map_or_else(Vec::new, |track| {
-                        if track.lyrics().is_empty() {
+                        if track
+                            .lyrics()
+                            .iter()
+                            .all(|(_, text)| text.trim().is_empty())
+                        {
+                            let artist = match track.artist() {
+                                "Unknown Artist" | "Invalid artist" => "",
+                                artist => artist,
+                            };
                             self.online_lyrics
                                 .get(track.path())
                                 .cloned()
                                 .or_else(|| {
                                     cached_online(
                                         track.title(),
-                                        track.artist(),
+                                        artist,
                                         track.album(),
                                         track.duration(),
                                     )
@@ -1488,6 +1588,16 @@ impl Component for AppModel {
                         }
                     });
                 lines.retain(|(_, text)| !text.trim().is_empty());
+                let path = self
+                    .player_state
+                    .get_track()
+                    .map(|track| track.path().clone());
+                if self.lyrics_auto_track != path {
+                    self.lyrics_auto_track = path;
+                    if lines.is_empty() && self.lyrics_auto_track.is_some() {
+                        sender.input(AppMsg::FetchLyrics { automatic: true });
+                    }
+                }
                 self.lyrics.clear();
                 for (position, text) in &lines {
                     self.lyrics.append(LyricsItem::new(
@@ -1506,6 +1616,7 @@ impl Component for AppModel {
                 self.sheet_layout
                     .emit(SetLyrics(lines.clone(), sender.clone()));
                 self.set_current_lyrics(lines);
+                sender.input(AppMsg::ScrollLyrics(self.position as i64));
             }
             AppMsg::RefreshCurrentCover => {
                 if let Some(track) = self.player_state.get_track() {
@@ -1514,10 +1625,10 @@ impl Component for AppModel {
                         .and_then(|id| CoverCache::global().lock().unwrap().get_texture(id));
                     if let Some(texture) = &texture {
                         widgets.cover.set_paintable(Some(texture));
-                        widgets.mini_cover.set_paintable(Some(texture));
+                        widgets.lyrics_cover.set_paintable(Some(texture));
                     } else {
                         widgets.cover.set_icon_name(Some("Myousic"));
-                        widgets.mini_cover.set_icon_name(Some("Myousic"));
+                        widgets.lyrics_cover.set_icon_name(Some("Myousic"));
                     }
                     self.bottom_bar.emit(BottomBarMsg::UpdateMiniPlayer(
                         track.title().to_string(),
@@ -1633,49 +1744,28 @@ impl Component for AppModel {
                     self.set_position(value as f64);
                     self.sheet_layout.emit(SheetMsg::GetPosition(value as f64));
                     self.player_state.seek_position(self.position);
+                    sender.input(AppMsg::ScrollLyrics(value));
+                    self.sheet_layout.emit(SheetMsg::ScrollLyrics(value));
                 }
             }
             AppMsg::ScrollLyrics(position) => {
-                if let Some(idx) = self.lyrics.find(|c| c.position() == Some(position)) {
-                    self.lyrics.iter().for_each(|c| c.borrow().unaccent());
-                    let cell = self.lyrics.get(idx).unwrap();
-                    cell.borrow().accent();
-                    if !self.is_scroll_lyrics {
-                        let scrolled_window = &widgets.scrolled_window;
-                        let vadj = scrolled_window.vadjustment();
-                        let row_height = 50.0;
-                        let target_value = (idx as f64) * row_height;
-                        let target_value = target_value
-                            .max(vadj.lower())
-                            .min(vadj.upper() - vadj.page_size())
-                            as u64;
-
-                        let current_value = vadj.value();
-                        let target = adw::CallbackAnimationTarget::new(glib::clone!(
-                            #[weak]
-                            vadj,
-                            move |value| {
-                                vadj.set_value(value);
-                            }
-                        ));
-                        let animation = adw::TimedAnimation::new(
-                            scrolled_window,
-                            current_value,
-                            target_value as f64,
-                            100,
-                            target,
-                        );
-
-                        if let Some(scroll_animation) = &self.scroll_animation {
-                            scroll_animation.pause();
-                        }
-                        animation.set_easing(adw::Easing::EaseInOutCubic);
-                        animation.play();
-
-                        self.set_scroll_animation(Some(animation.into()));
-
-                        self.set_current_lyrics_index(idx as usize);
+                let active_index = self
+                    .current_lyrics
+                    .iter()
+                    .rposition(|(time, _)| time.is_some_and(|time| time <= position as f64));
+                if let Some(index) = active_index {
+                    let row = self.lyrics.get(index as u32).unwrap();
+                    if !row.borrow().is_active() {
+                        self.lyrics.iter().for_each(|item| item.borrow().unaccent());
+                        row.borrow().accent();
+                        self.set_current_lyrics_index(index);
+                        sender.input(AppMsg::CenterLyrics);
                     }
+                } else {
+                    if let Some(row) = self.lyrics.get(self.current_lyrics_index as u32) {
+                        row.borrow().unaccent();
+                    }
+                    self.set_current_lyrics_index(0);
                 }
             }
             AppMsg::NextLineLyrics => {
@@ -1861,7 +1951,7 @@ impl Component for AppModel {
                 self.player_state.extend(items_backend.clone());
                 sender.input(AppMsg::AddFilesToPlaylist(items_backend));
             }
-            CommandMsg::LyricsLookup(path, result) => {
+            CommandMsg::LyricsLookup(path, automatic, result) => {
                 self.lyrics_requests.remove(&path);
                 match result {
                     Ok(Some(lines)) => {
@@ -1874,13 +1964,16 @@ impl Component for AppModel {
                             sender.input(AppMsg::RefreshLyrics);
                         }
                     }
-                    Ok(None) => {
+                    Ok(None) if !automatic => {
                         sender.input(AppMsg::AdwToastBuild(fl!("online-lyrics-not-found").into()))
                     }
                     Err(error) => {
                         log::warn!("Lyrics lookup failed: {error}");
-                        sender.input(AppMsg::AdwToastBuild(fl!("online-lyrics-failed").into()));
+                        if !automatic {
+                            sender.input(AppMsg::AdwToastBuild(fl!("online-lyrics-failed").into()));
+                        }
                     }
+                    Ok(None) => {}
                 }
             }
             CommandMsg::CoverLookup(query, automatic, result) => {
@@ -2020,6 +2113,51 @@ impl AppModel {
             CommandMsg::CoverLookup(query, automatic, result)
         });
     }
+}
+
+fn setup_lyrics_spectrum(area: &gtk::DrawingArea, spectrum: crate::backend::spectrum::Spectrum) {
+    use crate::backend::spectrum::BAR_COUNT;
+    use std::cell::Cell;
+    let levels = Rc::new(Cell::new([0.0f32; BAR_COUNT]));
+    let drawn = levels.clone();
+    area.set_draw_func(move |_, context, width, height| {
+        let width = f64::from(width);
+        let height = f64::from(height);
+        let step = width / BAR_COUNT as f64;
+        let bar_width = (step - 1.5).max(1.0);
+        context.set_source_rgba(0.81, 0.14, 0.23, 0.46);
+        for (index, level) in drawn.get().into_iter().enumerate() {
+            let bar_height = f64::from(level) * height;
+            if bar_height >= 1.0 {
+                context.rectangle(
+                    index as f64 * step,
+                    height - bar_height,
+                    bar_width,
+                    bar_height,
+                );
+            }
+        }
+        let _ = context.fill();
+    });
+    area.add_tick_callback(move |area, _| {
+        let animate = area.opacity() > 0.0 && area.settings().is_gtk_enable_animations();
+        let target = if animate {
+            spectrum.levels()
+        } else {
+            [0.0; BAR_COUNT]
+        };
+        let previous = levels.get();
+        let next = std::array::from_fn(|i| {
+            let weight = if target[i] > previous[i] { 0.62 } else { 0.22 };
+            let level = previous[i] + (target[i] - previous[i]) * weight;
+            if level < 0.005 { 0.0 } else { level }
+        });
+        if next != previous {
+            levels.set(next);
+            area.queue_draw();
+        }
+        glib::ControlFlow::Continue
+    });
 }
 
 fn folder_names(folders: impl IntoIterator<Item = impl AsRef<std::path::Path>>) -> String {

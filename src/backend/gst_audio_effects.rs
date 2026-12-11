@@ -23,7 +23,9 @@ pub enum ReplayGainMode {
 }
 
 impl GstAudioEffects {
-    pub fn new() -> Result<GstAudioEffects, Box<dyn std::error::Error>> {
+    pub fn new(
+        spectrum: Option<&gst::Element>,
+    ) -> Result<GstAudioEffects, Box<dyn std::error::Error>> {
         let rg_volume = gst::ElementFactory::make_with_name("rgvolume", Some("rg volume"))?;
         let rg_limiter = gst::ElementFactory::make_with_name("rglimiter", Some("rg limiter"))?;
         let capsfilter = gst::ElementFactory::make_with_name("capsfilter", Some("caps filter"))?;
@@ -37,7 +39,14 @@ impl GstAudioEffects {
         let ghost_sink = gst::GhostPad::with_target(&pad_sink)?;
         filter_bin.add_pad(&ghost_sink)?;
 
-        let pad_src = capsfilter.static_pad("src").unwrap();
+        let output = if let Some(spectrum) = spectrum {
+            filter_bin.add(spectrum)?;
+            capsfilter.link(spectrum)?;
+            spectrum
+        } else {
+            &capsfilter
+        };
+        let pad_src = output.static_pad("src").unwrap();
         let ghost_src = gst::GhostPad::with_target(&pad_src)?;
         filter_bin.add_pad(&ghost_src)?;
 
@@ -49,24 +58,15 @@ impl GstAudioEffects {
         })
     }
 
-    pub fn set_mode(&self, playbin: gst::Element, replaygain: ReplayGainMode) {
-        let identity = gst::ElementFactory::make_with_name("identity", None).unwrap();
-
-        let (filter, album_mode) = match replaygain {
-            ReplayGainMode::Album => (self.rg_filter_bin.as_ref(), true),
-            ReplayGainMode::Track => (self.rg_filter_bin.as_ref(), false),
-            ReplayGainMode::Off => (&identity, true),
-        };
-
-        self.rg_volume.set_property("album-mode", album_mode);
-        self.update_caps();
-        playbin.set_property("audio-filter", filter);
+    pub fn filter(&self, mode: ReplayGainMode) -> &gst::Element {
+        self.rg_volume
+            .set_property("album-mode", mode == ReplayGainMode::Album);
+        &self.rg_filter_bin
     }
 
-    pub fn set_mono(&self, playbin: gst::Element, mono: bool) {
+    pub fn set_mono(&self, mono: bool) {
         self.is_mono.set(mono);
         self.update_caps();
-        playbin.set_property("audio-filter", &self.rg_filter_bin);
     }
 
     fn update_caps(&self) {

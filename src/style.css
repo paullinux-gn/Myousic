@@ -35,12 +35,30 @@
     min-height: 1.5em;
 }
 
-label.active-lyric {
-    color: #000;
+.lyrics-scroller > undershoot,
+.lyrics-scroller > overshoot {
+    background: none;
+    box-shadow: none;
 }
 
-.vinyl-dark label.active-lyric {
-    color: #fff;
+.lyric-row {
+    border-radius: 12px;
+    padding: 8px 14px;
+}
+
+.lyric-row label {
+    font-size: 1.18em;
+    font-weight: 600;
+    opacity: 0.62;
+}
+
+.lyric-row.active-lyric {
+    background-color: color-mix(in srgb, var(--accent-bg-color) 18%, transparent);
+}
+
+.lyric-row.active-lyric label {
+    font-weight: 800;
+    opacity: 1;
 }
 
 .transparent-list {
@@ -81,6 +99,14 @@ label.active-lyric {
 
 .overlay-layer.visible {
     opacity: 1;
+}
+
+.lyrics-mini-player {
+    background-color: color-mix(in srgb, var(--card-bg-color) 45%, transparent);
+}
+
+.lyrics-mini-player .track-miniature:hover {
+    background-color: color-mix(in srgb, var(--card-bg-color) 65%, transparent);
 }
 
 .track-miniature {

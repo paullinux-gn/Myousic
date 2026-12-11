@@ -5,6 +5,8 @@
 use crate::app::AppMsg;
 use crate::{AppModel, fl};
 
+use std::cell::Cell;
+
 use gtk::glib;
 use gtk::glib::SignalHandlerId;
 use gtk::prelude::*;
@@ -13,10 +15,10 @@ use relm4::{prelude::*, typed_view::list::RelmListItem};
 #[derive(Debug)]
 pub struct LyricsItem {
     position: Option<i64>,
+    active: Cell<bool>,
     line_lyric: String,
     sender: ComponentSender<AppModel>,
     signal_handler: Option<SignalHandlerId>,
-    line_widget: Option<gtk::Label>,
     button_widget: Option<gtk::Button>,
 }
 
@@ -50,8 +52,8 @@ impl LyricsItem {
             line_lyric,
             sender,
             position,
+            active: Cell::new(false),
             signal_handler: Default::default(),
-            line_widget: None,
             button_widget: None,
         }
     }
@@ -64,23 +66,31 @@ impl LyricsItem {
         self.position
     }
 
+    pub fn row_widget(&self) -> Option<gtk::Button> {
+        self.button_widget.clone()
+    }
+
+    pub fn is_active(&self) -> bool {
+        self.active.get()
+    }
+
     pub fn accent(&self) {
-        if let Some(line) = &self.line_widget {
-            line.add_css_class("active-lyric");
-            line.remove_css_class("dimmed");
-        }
-        if let Some(button) = &self.button_widget {
-            button.remove_css_class("flat");
-        }
+        self.active.set(true);
+        self.update_style();
     }
 
     pub fn unaccent(&self) {
-        if let Some(line) = &self.line_widget {
-            line.add_css_class("dimmed");
-            line.remove_css_class("active-lyric");
-        }
+        self.active.set(false);
+        self.update_style();
+    }
+
+    fn update_style(&self) {
         if let Some(button) = &self.button_widget {
-            button.add_css_class("flat");
+            if self.active.get() {
+                button.add_css_class("active-lyric");
+            } else {
+                button.remove_css_class("active-lyric");
+            }
         }
     }
 }
@@ -102,10 +112,9 @@ impl RelmListItem for LyricsItem {
                     set_size_request: (320, 50),
                     set_margin_start: 5,
                     set_margin_end: 5,
-                    add_css_class: "flat",
+                    set_css_classes: &["flat", "lyric-row"],
                     #[name(line_label)]
                     gtk::Label {
-                        add_css_class: "dimmed",
                         set_wrap: true,
                         set_wrap_mode: gtk::pango::WrapMode::WordChar,
                         set_valign: gtk::Align::Center,
@@ -139,24 +148,78 @@ impl RelmListItem for LyricsItem {
         ));
         self.signal_handler = Some(handler_id);
 
-        glib::clone!(
-            #[strong(rename_to=button)]
-            root,
-            #[weak(rename_to=line)]
-            widgets.line_label,
-            move || {
-                self.button_widget = Some(button);
-                self.line_widget = Some(line);
-            }
-        )();
+        self.button_widget = Some(root.clone());
+        self.update_style();
     }
 
-    fn unbind(&mut self, _widgets: &mut Self::Widgets, root: &mut Self::Root) {
-        self.unaccent();
-        self.line_widget = None;
+    fn unbind(&mut self, widgets: &mut Self::Widgets, root: &mut Self::Root) {
+        widgets.line_label.set_opacity(1.0);
+        root.remove_css_class("active-lyric");
         self.button_widget = None;
         if let Some(id) = self.signal_handler.take() {
             root.disconnect(id)
+        }
+    }
+}
+
+pub fn setup_text_fade(scroller: &gtk::ScrolledWindow, list: &gtk::ListView) {
+    let pending = std::rc::Rc::new(Cell::new(false));
+    let scroller_weak = scroller.downgrade();
+    let list_weak = list.downgrade();
+    let queue_update = move || {
+        if pending.replace(true) {
+            return;
+        }
+        let pending = pending.clone();
+        let scroller = scroller_weak.clone();
+        let list = list_weak.clone();
+        glib::idle_add_local_once(move || {
+            pending.set(false);
+            if let (Some(scroller), Some(list)) = (scroller.upgrade(), list.upgrade()) {
+                update_text_fade(&scroller, &list);
+            }
+        });
+    };
+    let adjustment = scroller.vadjustment();
+    adjustment.connect_value_changed({
+        let queue_update = queue_update.clone();
+        move |_| queue_update()
+    });
+    adjustment.connect_changed({
+        let queue_update = queue_update.clone();
+        move |_| queue_update()
+    });
+    scroller.connect_map(move |_| queue_update());
+}
+
+fn update_text_fade(scroller: &gtk::ScrolledWindow, list: &gtk::ListView) {
+    let height = scroller.height() as f32;
+    if height <= 0.0 {
+        return;
+    }
+    let fade_in_distance = (height * 0.18).min(76.0);
+    let fade_out_distance = height / 2.0;
+    for row in std::iter::successors(list.first_child(), gtk::Widget::next_sibling) {
+        let Some(button) = row.first_child().and_downcast::<gtk::Button>() else {
+            continue;
+        };
+        let Some(label) = button.child().and_downcast::<gtk::Label>() else {
+            continue;
+        };
+        if let Some(bounds) = label.compute_bounds(scroller) {
+            let center = bounds.y() + bounds.height() / 2.0;
+            let progress = if button.has_css_class("active-lyric") {
+                1.0
+            } else if center < fade_out_distance {
+                // Dim a line as soon as it moves above the active lyric.
+                (center / fade_out_distance).clamp(0.0, 1.0).powi(3)
+            } else {
+                ((height - center) / fade_in_distance).clamp(0.0, 1.0)
+            };
+            let opacity = f64::from(0.06 + 0.94 * progress);
+            if (label.opacity() - opacity).abs() > 0.005 {
+                label.set_opacity(opacity);
+            }
         }
     }
 }

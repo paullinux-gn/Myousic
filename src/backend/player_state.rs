@@ -18,6 +18,8 @@ use log::{debug, error};
 use relm4::ComponentSender;
 use std::sync::Arc;
 
+use super::spectrum::{Spectrum, spectrum_filter};
+
 #[derive(Debug)]
 pub struct PlayerState {
     playlist: Playlist,
@@ -25,6 +27,8 @@ pub struct PlayerState {
     sender: ComponentSender<AppModel>,
     mpris: MprisController,
     audio_effects: Option<GstAudioEffects>,
+    spectrum: Spectrum,
+    spectrum_only: Option<gst::Element>,
 }
 
 impl PlayerState {
@@ -38,15 +42,24 @@ impl PlayerState {
             player_state
         };
 
+        let spectrum = Spectrum::default();
+        spectrum.listen(&player.pipeline());
+        let effects_spectrum = spectrum_filter();
+        let spectrum_only = spectrum_filter();
+        let audio_effects = GstAudioEffects::new(effects_spectrum.as_ref()).ok();
+
         let player_state = PlayerState {
             playlist: Playlist::new(playlist, 0),
             player,
             mpris: MprisController::new(&sender),
-            audio_effects: GstAudioEffects::new().ok(),
+            audio_effects,
+            spectrum,
+            spectrum_only,
             sender,
         };
 
         player_state.signal_handler();
+        player_state.set_replaygain(super::utils::Settings::load().replay_gain);
 
         player_state
     }
@@ -237,10 +250,18 @@ impl PlayerState {
         self.playlist.main_list.extend(vec)
     }
 
+    pub fn spectrum(&self) -> Spectrum {
+        self.spectrum.clone()
+    }
+
     pub fn set_replaygain(&self, mode: ReplayGainMode) {
-        if let Some(ref r) = self.audio_effects {
-            r.set_mode(self.player.pipeline(), mode);
-        }
+        let filter = self
+            .audio_effects
+            .as_ref()
+            .filter(|_| mode != ReplayGainMode::Off)
+            .map(|effects| effects.filter(mode))
+            .or(self.spectrum_only.as_ref());
+        self.player.pipeline().set_property("audio-filter", filter);
     }
 
     pub fn replaygain_available(&self) -> bool {
@@ -248,8 +269,8 @@ impl PlayerState {
     }
 
     pub fn set_mono(&mut self, mono: bool) {
-        if let Some(ref mut r) = self.audio_effects {
-            r.set_mono(self.player.pipeline(), mono);
+        if let Some(effects) = &self.audio_effects {
+            effects.set_mono(mono);
         }
     }
 

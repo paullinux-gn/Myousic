@@ -22,6 +22,12 @@
     <category>Music</category>
   </categories>
   <releases>
+    <release version="1.0.4" date="2026-12-11">
+      <description>
+        <p>Automatically fetches missing lyrics from more catalogs and matches artist credits with or without diacritics.</p>
+        <p>The Lyrics pane shows album artwork, centered synchronized lines with fades, and a red audio spectrum behind the bottom controls.</p>
+      </description>
+    </release>
     <release version="1.0.3" date="2026-12-11">
       <description>
         <p>Opens the last playlist automatically and shows the music folder name above the playlist.</p>
