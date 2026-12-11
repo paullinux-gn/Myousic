@@ -1,27 +1,29 @@
 # Myouzic
 
-Myouzic is a local music player for GNOME, built with GTK 4 and Libadwaita. Browse your playlist alongside the player and switch between album artwork and synchronized lyrics. It is a fork of Vinyl, the music-player, with enhanced features.
+Myouzic is a local music player for GNOME, built with GTK 4 and Libadwaita. It pairs a responsive playlist with a sidebar for playback and synchronized lyrics.
 
-- Adjust playlist text and cover sizes, sidebar opacity and blur, and scrolling beneath the toolbar.
-- Choose System, Light, Dark, or Dark and Light. Dark and Light pairs a dark player sidebar with a light playlist. Myouzic uses a red accent in all modes.
-- View synchronized lyrics beneath the album cover. The current line stays centered, with incoming and outgoing lines fading as they scroll. A red audio spectrum reacts to the music behind the Player and Lyrics buttons.
-- Myouzic uses embedded lyrics and local lyric files first. It automatically looks up missing lyrics through LRCLIB and NetEase, with Lyrics.ovh as a fallback. Title, artist, and recording length help match different artist credits. Downloaded lyrics and covers are cached for offline playback.
-- Pick up where you left off with automatic playlist restore. The folder name appears above the playlist.
-- Seek with a waveform generated from the track’s audio. Played bars are red.
+## Features
+
+- **Waveform seeking.** Click or drag the waveform generated from the track’s audio. Red bars show the played portion, and bar heights reflect changes in loudness.
+- **Synchronized lyrics.** The current line stays centered under the album cover. Incoming lines fade in from below, and lines fade faster after they pass the highlight. Click a timed line to seek.
+- **Automatic lyrics lookup.** Myouzic checks embedded lyrics and local lyric files first, then searches LRCLIB and NetEase in parallel with Lyrics.ovh as a fallback. Matching accounts for artist credit differences and diacritics. Lyrics and cover art downloaded online are cached for offline playback.
+- **Audio-reactive spectrum.** Red bars respond to the music behind the playback controls and the Player and Lyrics buttons.
+- **Playlist restore.** Startup opens the previous playlist automatically. The music folder name appears above the playlist.
+- **Appearance controls.** Choose System, Light, Dark, or Dark and Light. Adjust sidebar opacity and blur, playlist text and cover sizes, and scrolling beneath the toolbar.
 
 ## Screenshots
 
-### Dark and Light
+### Player in Dark and Light mode
 
-![Dark player sidebar beside a light two-column playlist](images/myouzic-dark-and-light.png)
+![Dark player sidebar with red waveform seeking beside a light three-column playlist](images/myouzic-dark-and-light.png)
 
-### Dark
+### Synchronized lyrics in Dark mode
 
-![Dark player sidebar and dark two-column playlist](images/myouzic-dark.png)
+![Album artwork above centered, highlighted lyrics with a red spectrum beneath the playback controls](images/myouzic-dark.png)
 
-### Light
+### Synchronized lyrics in Light mode
 
-![Light player sidebar and light two-column playlist](images/myouzic-light.png)
+![Light lyrics sidebar with blurred background, fading lyrics, and a red audio spectrum beside the playlist](images/myouzic-light.png)
 
 ## Install
 
