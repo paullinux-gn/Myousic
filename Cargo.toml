@@ -1,6 +1,6 @@
 [package]
 name = "myouzic"
-version = "1.0.6"
+version = "1.0.7"
 authors = ["Paullinux", "Mikhail Kostin <m23snezhok@posteo.com>"]
 edition = "2024"
 build = "src/build.rs"

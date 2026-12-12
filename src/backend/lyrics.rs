@@ -136,6 +136,20 @@ pub fn strip_timecodes(lyrics: &[(Option<f64>, String)], raw: &str) -> String {
 
 pub type LyricLines = Vec<(Option<f64>, String)>;
 
+pub fn active_lyric_index(
+    times: impl Iterator<Item = Option<f64>>,
+    position: f64,
+) -> Option<usize> {
+    times
+        .enumerate()
+        .filter_map(|(index, time)| {
+            time.filter(|time| *time <= position)
+                .map(|time| (index, time))
+        })
+        .max_by(|(_, left), (_, right)| left.total_cmp(right))
+        .map(|(index, _)| index)
+}
+
 fn online_cache_path(title: &str, artist: &str, album: &str, duration: u64) -> PathBuf {
     let identity = format!("{title}\0{artist}\0{album}\0{duration}");
     let key: String = Sha256::digest(identity)
@@ -563,7 +577,7 @@ impl OnlineLyrics {
 
 #[cfg(test)]
 mod tests {
-    use super::{OnlineLyrics, best_lyrics};
+    use super::{OnlineLyrics, active_lyric_index, best_lyrics};
 
     fn result(artist: &str, album: &str, duration: f64, text: &str) -> OnlineLyrics {
         OnlineLyrics {
@@ -575,6 +589,21 @@ mod tests {
             instrumental: false,
             synced_lyrics: Some(format!("[00:05.00]{text}")),
             plain_lyrics: None,
+        }
+    }
+
+    #[test]
+    fn lyric_cues_follow_fractional_playback_positions_and_seeks() {
+        let cues = [Some(1.2), Some(1.8), None, Some(4.5)];
+        for (position, expected) in [
+            (1.0, None),
+            (1.3, Some(0)),
+            (1.8, Some(1)),
+            (3.0, Some(1)),
+            (4.6, Some(3)),
+            (1.5, Some(0)),
+        ] {
+            assert_eq!(active_lyric_index(cues.into_iter(), position), expected);
         }
     }
 

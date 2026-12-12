@@ -14,7 +14,7 @@ use relm4::{prelude::*, typed_view::list::RelmListItem};
 
 #[derive(Debug)]
 pub struct LyricsItem {
-    position: Option<i64>,
+    position: Option<f64>,
     active: Cell<bool>,
     line_lyric: String,
     sender: ComponentSender<AppModel>,
@@ -24,7 +24,7 @@ pub struct LyricsItem {
 
 impl PartialEq for LyricsItem {
     fn eq(&self, other: &Self) -> bool {
-        self.position == other.position
+        self.cmp(other).is_eq()
     }
 }
 
@@ -38,7 +38,10 @@ impl PartialOrd for LyricsItem {
 
 impl Ord for LyricsItem {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
-        self.position.into_iter().cmp(other.position)
+        match (self.position, other.position) {
+            (Some(left), Some(right)) => left.total_cmp(&right),
+            _ => self.position.is_some().cmp(&other.position.is_some()),
+        }
     }
 }
 
@@ -46,7 +49,7 @@ impl LyricsItem {
     pub fn new(
         sender: ComponentSender<AppModel>,
         line_lyric: String,
-        position: Option<i64>,
+        position: Option<f64>,
     ) -> Self {
         LyricsItem {
             line_lyric,
@@ -62,7 +65,7 @@ impl LyricsItem {
         &self.line_lyric
     }
 
-    pub fn position(&self) -> Option<i64> {
+    pub fn position(&self) -> Option<f64> {
         self.position
     }
 

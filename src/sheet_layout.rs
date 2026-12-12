@@ -14,6 +14,7 @@ use relm4::{ComponentParts, ComponentSender, adw};
 
 use crate::app::AppModel;
 use crate::app::{AppMsg, RepeatStage};
+use crate::backend::lyrics::active_lyric_index;
 use crate::fl;
 use crate::lyrics_item::LyricsItem;
 
@@ -40,7 +41,6 @@ pub struct SheetModel {
 
 #[derive(Debug)]
 pub enum SheetMsg {
-    FetchLyrics,
     Play,
     Pause,
     UpdatePlayer(String, String, String, u64, Option<Texture>),
@@ -52,7 +52,7 @@ pub enum SheetMsg {
     SetVolumeScale(f64),
     SetRepeatStage(RepeatStage),
     SetRepeatIcon(&'static str),
-    ScrollLyrics(i64),
+    ScrollLyrics(f64),
     SetLyrics(Vec<(Option<f64>, String)>, ComponentSender<AppModel>),
     ChangeStackChild,
     GetPosition(f64),
@@ -543,12 +543,6 @@ impl Component for SheetModel {
                 set_margin_end: 12,
                 set_title: &fl!("no-lyrics"),
                 set_icon_name: Some("search-symbolic"),
-                gtk::Button {
-                    set_label: &fl!("fetch-lyrics"),
-                    set_halign: gtk::Align::Center,
-                    add_css_class: "pill",
-                    connect_clicked => SheetMsg::FetchLyrics,
-                },
             }
         } -> {
             set_name: "empty_lyrics"
@@ -608,9 +602,6 @@ impl Component for SheetModel {
     ) {
         self.reset();
         match message {
-            SheetMsg::FetchLyrics => {
-                sender.output(AppMsg::FetchLyrics { automatic: false }).ok();
-            }
             SheetMsg::Play => self.set_play_pause_icon("media-playback-pause-symbolic"),
             SheetMsg::Pause => self.set_play_pause_icon("media-playback-start-symbolic"),
             SheetMsg::UpdatePlayer(title, artist, album, duration, texture) => {
@@ -660,10 +651,18 @@ impl Component for SheetModel {
                 self.set_repeat_icon(icon);
             }
             SheetMsg::ScrollLyrics(position) => {
-                if let Some(idx) = self.lyrics.find(|c| c.position() == Some(position)) {
+                let selected = active_lyric_index(
+                    self.lyrics.iter().map(|item| item.borrow().position()),
+                    position,
+                );
+                if let Some(idx) = selected {
+                    let cell = self.lyrics.get(idx as u32).unwrap();
+                    if cell.borrow().is_active() {
+                        return;
+                    }
                     self.lyrics.iter().for_each(|c| c.borrow().unaccent());
-                    let cell = self.lyrics.get(idx).unwrap();
                     cell.borrow().accent();
+                    self.set_current_lyrics_index(idx);
                     if !self.is_scroll_lyrics {
                         let scrolled_window = &widgets.scrolled_window;
                         let vadj = scrolled_window.vadjustment();
@@ -697,9 +696,12 @@ impl Component for SheetModel {
                         animation.play();
 
                         self.set_scroll_animation(Some(animation.into()));
-
-                        self.set_current_lyrics_index(idx as usize);
                     }
+                } else {
+                    if let Some(cell) = self.lyrics.get(self.current_lyrics_index as u32) {
+                        cell.borrow().unaccent();
+                    }
+                    self.set_current_lyrics_index(0);
                 }
             }
             SheetMsg::SetLyrics(lyrics, sender) => {
@@ -713,11 +715,7 @@ impl Component for SheetModel {
                         let lyric_item = glib::clone!(
                             #[strong]
                             sender,
-                            move || LyricsItem::new(
-                                sender,
-                                text.to_string(),
-                                position.map(|v| v as i64)
-                            )
+                            move || LyricsItem::new(sender, text.to_string(), *position)
                         )();
                         self.lyrics.append(lyric_item);
                     }

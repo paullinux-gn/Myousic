@@ -25,7 +25,7 @@ use std::sync::{
 
 use crate::about::About;
 use crate::backend::cover_cache::CoverCache;
-use crate::backend::lyrics::{LyricLines, cached_online, fetch_online};
+use crate::backend::lyrics::{LyricLines, active_lyric_index, cached_online, fetch_online};
 use crate::backend::online_cover::{self, CoverQuery, Release, SearchResult};
 use crate::backend::player_state::PlayerState;
 use crate::backend::track_info::TrackInfo;
@@ -47,6 +47,8 @@ use crate::sheet_layout::{SheetModel, SheetMsg};
 use crate::track_item::TrackItem;
 use crate::tracklist::{PlaylistModel, PlaylistMsg};
 use crate::{ATTRIBUTE_HOST_PATH, fl};
+
+const SIDEBAR_COVER_WIDTH: i32 = 250;
 
 #[tracker::track]
 #[derive(Debug)]
@@ -142,7 +144,7 @@ pub enum AppMsg {
     StartGetPosition,
     EndGetPosition(f64),
     GetPosition(f64),
-    SeekPositonLyrics(i64),
+    SeekPositonLyrics(f64),
     PositionForward,
     PositionBackward,
     RepeatTrack,
@@ -158,10 +160,10 @@ pub enum AppMsg {
     RefreshCurrentCover,
     RefreshLyrics,
     WaveformReady([f32; WAVEFORM_BARS]),
-    FetchLyrics { automatic: bool },
+    FetchLyrics,
     UpdateUiInitialTrack,
     UpdateUiSimpleTrack,
-    UpdatePosition(u64),
+    UpdatePosition(f64),
     AdwToastBuild(GString),
     AdwToastTrackBuild(GString),
     ShufflePlaylist,
@@ -174,7 +176,7 @@ pub enum AppMsg {
     DragLeave,
     ToggleSidebar,
     SetSidebarVisible(bool),
-    ScrollLyrics(i64),
+    ScrollLyrics(f64),
     CenterLyrics,
     ToggleSearch,
     SetRepeatStage(RepeatStage),
@@ -216,7 +218,7 @@ pub enum CommandMsg {
     Waveform(Arc<AtomicBool>, Option<[f32; WAVEFORM_BARS]>),
     RestoreFiles(Vec<Arc<TrackInfo>>),
     CoverLookup(CoverQuery, bool, Result<SearchResult, String>),
-    LyricsLookup(PathBuf, bool, Result<Option<LyricLines>, String>),
+    LyricsLookup(PathBuf, Result<Option<LyricLines>, String>),
 }
 
 #[relm4::component(pub)]
@@ -363,46 +365,61 @@ impl Component for AppModel {
                                     },
                                     pack_end = model.menu.widget(),
                                 },
-                                #[name(view_switcher)]
-                                add_bottom_bar = &gtk::Box {
-                                    set_halign: gtk::Align::Center,
-                                    set_margin_bottom: 12,
-                                    adw::ViewSwitcher {
-                                        add_css_class: "sidebar-view-switcher",
-                                        set_policy: adw::ViewSwitcherPolicy::Wide,
-                                        set_stack: Some(&view_stack),
-                                    }
-                                },
                                 #[wrap(Some)]
-                                #[name(view_stack)]
-                                set_content = &adw::ViewStack {
-                                    set_vexpand: true,
+                                set_content = &gtk::Box {
+                                    set_orientation: gtk::Orientation::Vertical,
+                                    gtk::Box {
+                                        set_halign: gtk::Align::Center,
+                                        set_spacing: 4,
+                                        set_margin_top: 12,
+                                        set_margin_bottom: 12,
+                                        #[name(player_view_button)]
+                                        gtk::ToggleButton {
+                                            set_css_classes: &["flat", "sidebar-view-button"],
+                                            set_icon_name: "audio-generic-symbolic",
+                                            set_tooltip_text: Some(&fl!("player")),
+                                            set_active: true,
+                                        },
+                                        #[name(lyrics_view_button)]
+                                        gtk::ToggleButton {
+                                            set_css_classes: &["flat", "sidebar-view-button"],
+                                            set_icon_name: "lyrics-symbolic",
+                                            set_tooltip_text: Some(&fl!("lyrics")),
+                                            set_group: Some(&player_view_button),
+                                        },
+                                    },
+                                    gtk::Overlay {
+                                        add_css_class: "song-cover",
+                                        set_overflow: gtk::Overflow::Hidden,
+                                        set_halign: gtk::Align::Center,
+                                        set_size_request: (SIDEBAR_COVER_WIDTH, SIDEBAR_COVER_WIDTH),
+                                        set_margin_bottom: 5,
+                                        #[name(cover)]
+                                        add_overlay = &gtk::Image {
+                                            set_icon_name: Some("Myouzic"),
+                                            set_pixel_size: SIDEBAR_COVER_WIDTH,
+                                            set_halign: gtk::Align::Fill,
+                                            set_valign: gtk::Align::Fill,
+                                        },
+                                    },
+                                    #[name(view_stack)]
+                                    adw::ViewStack {
+                                        set_vexpand: true,
+                                        set_vhomogeneous: true,
                                     set_enable_transitions: true,
                                     set_transition_duration: 100,
                                     add_titled_with_icon[Some("Player"), &fl!("player"), "audio-generic-symbolic"] = &gtk::Box {
                                         set_orientation: gtk::Orientation::Vertical,
-                                        set_valign: gtk::Align::Center,
+                                        set_valign: gtk::Align::Fill,
                                         set_halign: gtk::Align::Fill,
                                         set_hexpand: true,
                                         set_vexpand: true,
-                                        gtk::Box {
-                                            #[name(cover)]
-                                            gtk::Image {
-                                                add_css_class: "song-cover",
-                                                set_icon_name: Some("Myouzic"),
-                                                set_overflow: gtk::Overflow::Hidden,
-                                                set_hexpand: true,
-                                                set_vexpand: true,
-                                                set_halign: gtk::Align::Center,
-                                                set_valign: gtk::Align::Center,
-                                                set_pixel_size: 250,
-                                                set_margin_bottom: 5,
-                                            }
-                                        },
                                         gtk::Overlay {
+                                            set_vexpand: true,
                                             gtk::Box {
                                                 set_halign: gtk::Align::Fill,
-                                                set_valign: gtk::Align::End,
+                                                set_valign: gtk::Align::Fill,
+                                                set_margin_bottom: 16,
                                                 set_orientation: gtk::Orientation::Vertical,
                                                 add_css_class: "song-details",
                                                 gtk::Box {
@@ -427,6 +444,7 @@ impl Component for AppModel {
                                                         set_ellipsize: gtk::pango::EllipsizeMode::Middle,
                                                     },
                                                 },
+                                                gtk::Box { set_vexpand: true },
                                                 gtk::Overlay {
                                                     set_margin_start: 24,
                                                     set_margin_end: 24,
@@ -507,11 +525,16 @@ impl Component for AppModel {
                                                     }
                                                 },
 
+                                                gtk::Box { set_vexpand: true },
                                                 gtk::Box {
                                                     set_orientation: gtk::Orientation::Vertical,
-                                                    set_align: gtk::Align::Center,
-                                                    set_margin_top: 24,
+                                                    set_halign: gtk::Align::Center,
+                                                    set_width_request: SIDEBAR_COVER_WIDTH,
+                                                    set_margin_top: 8,
+                                                    add_css_class: "player-controls-panel",
+                                                    #[name(primary_controls)]
                                                     gtk::Box {
+                                                        set_halign: gtk::Align::Center,
                                                         set_orientation: gtk::Orientation::Horizontal,
                                                         gtk::Button {
                                                             set_margin_end: 12,
@@ -541,12 +564,14 @@ impl Component for AppModel {
                                                             connect_clicked => AppMsg::TrackNext
                                                         },
                                                     },
+                                                    #[name(secondary_controls)]
                                                     gtk::Box {
-                                                        set_align: gtk::Align::Center,
+                                                        set_halign: gtk::Align::Center,
                                                         set_orientation: gtk::Orientation::Horizontal,
+                                                        set_homogeneous: true,
                                                         set_margin_top: 8,
+                                                        add_css_class: "secondary-player-controls",
                                                         gtk::MenuButton {
-                                                            set_margin_start: 16,
                                                             set_align: gtk::Align::Center,
                                                             #[watch]
                                                             set_icon_name: &model.volume_icon,
@@ -606,7 +631,6 @@ impl Component for AppModel {
                                                             connect_clicked => AppMsg::ShufflePlaylist,
                                                         },
                                                         gtk::ToggleButton {
-                                                            set_margin_end: 16,
                                                             set_align: gtk::Align::Center,
                                                             #[watch]
                                                             set_active: !matches!(&model.repeat_stage, RepeatStage::NotRepeat),
@@ -634,17 +658,6 @@ impl Component for AppModel {
                                             add_child = &gtk::Box {
                                                 set_orientation: gtk::Orientation::Vertical,
                                                 set_spacing: 5,
-                                                #[name(lyrics_cover)]
-                                                gtk::Image {
-                                                    add_css_class: "song-cover",
-                                                    set_icon_name: Some("Myouzic"),
-                                                    set_overflow: gtk::Overflow::Hidden,
-                                                    set_halign: gtk::Align::Center,
-                                                    set_valign: gtk::Align::Start,
-                                                    set_pixel_size: 250,
-                                                    set_margin_top: 4,
-                                                    set_margin_bottom: 5,
-                                                },
                                                 #[name(scrolled_window)]
                                                 gtk::ScrolledWindow {
                                                     add_css_class: "lyrics-scroller",
@@ -652,7 +665,7 @@ impl Component for AppModel {
                                                     set_vexpand: true,
                                                     set_hscrollbar_policy: gtk::PolicyType::Never,
                                                     set_vscrollbar_policy: gtk::PolicyType::Automatic,
-                                                    set_propagate_natural_height: true,
+                                                    set_propagate_natural_height: false,
                                                     connect_map => AppMsg::CenterLyrics,
                                                     gtk::Box {
                                                         set_orientation: gtk::Orientation::Vertical,
@@ -683,7 +696,7 @@ impl Component for AppModel {
                                                     set_selection_mode: gtk::SelectionMode::None,
                                                     set_margin_start: 12,
                                                     set_margin_end: 12,
-                                                    set_margin_bottom: 4,
+                                                    set_margin_bottom: 16,
                                                     append = &adw::ActionRow {
                                                         add_css_class: "track-miniature",
                                                         add_controller = gtk::GestureClick {
@@ -751,19 +764,14 @@ impl Component for AppModel {
                                                     set_margin_end: 12,
                                                     set_title: &fl!("no-lyrics"),
                                                     set_icon_name: Some("search-symbolic"),
-                                                    gtk::Button {
-                                                        set_label: &fl!("fetch-lyrics"),
-                                                        set_halign: gtk::Align::Center,
-                                                        add_css_class: "pill",
-                                                        connect_clicked => AppMsg::FetchLyrics { automatic: false },
-                                                    },
                                                 }
                                             } -> {
                                                 set_name: "empty_lyrics"
                                             },
                                             set_visible_child_name: "empty_lyrics",
                                         }
-                                    }
+                                    },
+                                },
                                 },
                             },
                         },
@@ -965,6 +973,10 @@ impl Component for AppModel {
         let lyrics_view = &model.lyrics.view;
         let toast_overlay = model.toaster.overlay_widget();
         let widgets = view_output!();
+        let control_width = gtk::SizeGroup::new(gtk::SizeGroupMode::Horizontal);
+        control_width.add_widget(&widgets.primary_controls);
+        control_width.add_widget(&widgets.secondary_controls);
+
         let waveform = model.waveform.clone();
         let seek = widgets.waveform_seek.clone();
         widgets
@@ -1007,13 +1019,38 @@ impl Component for AppModel {
         widgets
             .sidebar_overlay
             .set_measure_overlay(&widgets.sidebar_toolbar, true);
+        for (button, page, label) in [
+            (&widgets.player_view_button, "Player", fl!("player")),
+            (&widgets.lyrics_view_button, "Lyrics", fl!("lyrics")),
+        ] {
+            button.update_property(&[gtk::accessible::Property::Label(&label)]);
+            button.connect_toggled(glib::clone!(
+                #[weak(rename_to=stack)]
+                widgets.view_stack,
+                move |button| {
+                    if button.is_active() && stack.visible_child_name().as_deref() != Some(page) {
+                        stack.set_visible_child_name(page);
+                    }
+                }
+            ));
+        }
         widgets
             .view_stack
             .connect_visible_child_name_notify(glib::clone!(
                 #[weak(rename_to=spectrum)]
                 widgets.lyrics_spectrum,
+                #[weak(rename_to=player)]
+                widgets.player_view_button,
+                #[weak(rename_to=lyrics)]
+                widgets.lyrics_view_button,
                 move |stack| {
-                    spectrum.set_visible(stack.visible_child_name().as_deref() == Some("Lyrics"));
+                    let showing_lyrics = stack.visible_child_name().as_deref() == Some("Lyrics");
+                    if showing_lyrics {
+                        lyrics.set_active(true);
+                    } else {
+                        player.set_active(true);
+                    }
+                    spectrum.set_visible(showing_lyrics);
                 }
             ));
         setup_lyrics_spectrum(&widgets.lyrics_spectrum, model.player_state.spectrum());
@@ -1291,7 +1328,7 @@ impl Component for AppModel {
                             if *idx == self.player_state.current_track() {
                                 self.player_state.set_current_track(0);
                                 sender.input(AppMsg::UpdateUiSimpleTrack);
-                                sender.input(AppMsg::UpdatePosition(0));
+                                sender.input(AppMsg::UpdatePosition(0.0));
                                 self.player_state.play_track();
                             }
                         }
@@ -1475,7 +1512,6 @@ impl Component for AppModel {
                 widgets.main_window.set_title(Some(&fl!("title")));
                 self.set_duration(100.0);
                 widgets.cover.set_icon_name(Some("Myouzic"));
-                widgets.lyrics_cover.set_icon_name(Some("Myouzic"));
                 if !self.vec_for_restore.is_empty() {
                     write_txt(
                         &self.vec_for_restore,
@@ -1613,7 +1649,7 @@ impl Component for AppModel {
                     sender.input(AppMsg::AdwToastBuild(fl!("error-update-music-box").into()))
                 }
             }
-            AppMsg::FetchLyrics { automatic } => {
+            AppMsg::FetchLyrics => {
                 if let Some(track) = self.player_state.get_track() {
                     let path = track.path().clone();
                     if self.lyrics_requests.insert(path.clone()) {
@@ -1627,14 +1663,11 @@ impl Component for AppModel {
                             track.album().to_owned(),
                             track.duration(),
                         );
-                        if !automatic {
-                            sender.input(AppMsg::AdwToastBuild(fl!("fetching-lyrics").into()));
-                        }
                         sender.oneshot_command(async move {
                             let result = fetch_online(&title, &artist, &album, duration)
                                 .await
                                 .map_err(|error| error.to_string());
-                            CommandMsg::LyricsLookup(path, automatic, result)
+                            CommandMsg::LyricsLookup(path, result)
                         });
                     }
                 }
@@ -1678,16 +1711,13 @@ impl Component for AppModel {
                 if self.lyrics_auto_track != path {
                     self.lyrics_auto_track = path;
                     if lines.is_empty() && self.lyrics_auto_track.is_some() {
-                        sender.input(AppMsg::FetchLyrics { automatic: true });
+                        sender.input(AppMsg::FetchLyrics);
                     }
                 }
                 self.lyrics.clear();
                 for (position, text) in &lines {
-                    self.lyrics.append(LyricsItem::new(
-                        sender.clone(),
-                        text.to_owned(),
-                        position.map(|value| value as i64),
-                    ));
+                    self.lyrics
+                        .append(LyricsItem::new(sender.clone(), text.to_owned(), *position));
                 }
                 widgets
                     .lyrics_stack
@@ -1699,7 +1729,9 @@ impl Component for AppModel {
                 self.sheet_layout
                     .emit(SetLyrics(lines.clone(), sender.clone()));
                 self.set_current_lyrics(lines);
-                sender.input(AppMsg::ScrollLyrics(self.position as i64));
+                sender.input(AppMsg::ScrollLyrics(self.position));
+                self.sheet_layout
+                    .emit(SheetMsg::ScrollLyrics(self.position));
             }
             AppMsg::RefreshCurrentCover => {
                 if let Some(track) = self.player_state.get_track() {
@@ -1708,10 +1740,8 @@ impl Component for AppModel {
                         .and_then(|id| CoverCache::global().lock().unwrap().get_texture(id));
                     if let Some(texture) = &texture {
                         widgets.cover.set_paintable(Some(texture));
-                        widgets.lyrics_cover.set_paintable(Some(texture));
                     } else {
                         widgets.cover.set_icon_name(Some("Myouzic"));
-                        widgets.lyrics_cover.set_icon_name(Some("Myouzic"));
                     }
                     self.bottom_bar.emit(BottomBarMsg::UpdateMiniPlayer(
                         track.title().to_string(),
@@ -1793,14 +1823,12 @@ impl Component for AppModel {
             }
             AppMsg::UpdatePosition(position) => {
                 if self.player_state.is_playing() && !self.getting_position {
-                    self.set_position(position as f64);
-                    self.sheet_layout
-                        .emit(SheetMsg::SetPosition(position as f64));
-                    self.player_state.set_mpris_position(position);
+                    self.set_position(position);
+                    self.sheet_layout.emit(SheetMsg::SetPosition(position));
+                    self.player_state.set_mpris_position(position as u64);
                     if !self.current_lyrics.is_empty() {
-                        sender.input(AppMsg::ScrollLyrics(position as i64));
-                        self.sheet_layout
-                            .emit(SheetMsg::ScrollLyrics(position as i64));
+                        sender.input(AppMsg::ScrollLyrics(position));
+                        self.sheet_layout.emit(SheetMsg::ScrollLyrics(position));
                     }
                 }
             }
@@ -1816,26 +1844,24 @@ impl Component for AppModel {
                 self.set_position(value);
                 self.player_state.seek_position(self.position);
                 self.set_getting_position(false);
-                sender.input(AppMsg::ScrollLyrics(value as i64));
+                sender.input(AppMsg::ScrollLyrics(value));
                 self.sheet_layout.emit(SheetMsg::EndGetPosition);
-                self.sheet_layout.emit(SheetMsg::ScrollLyrics(value as i64));
+                self.sheet_layout.emit(SheetMsg::ScrollLyrics(value));
             }
             AppMsg::SeekPositonLyrics(value) => {
-                if value > self.duration as i64 {
+                if value > self.duration {
                     sender.input(AppMsg::AdwToastBuild(fl!("position-not-found").into()))
                 } else {
-                    self.set_position(value as f64);
-                    self.sheet_layout.emit(SheetMsg::GetPosition(value as f64));
+                    self.set_position(value);
+                    self.sheet_layout.emit(SheetMsg::GetPosition(value));
                     self.player_state.seek_position(self.position);
                     sender.input(AppMsg::ScrollLyrics(value));
                     self.sheet_layout.emit(SheetMsg::ScrollLyrics(value));
                 }
             }
             AppMsg::ScrollLyrics(position) => {
-                let active_index = self
-                    .current_lyrics
-                    .iter()
-                    .rposition(|(time, _)| time.is_some_and(|time| time <= position as f64));
+                let active_index =
+                    active_lyric_index(self.current_lyrics.iter().map(|(time, _)| *time), position);
                 if let Some(index) = active_index {
                     let row = self.lyrics.get(index as u32).unwrap();
                     if !row.borrow().is_active() {
@@ -2041,7 +2067,7 @@ impl Component for AppModel {
                 self.player_state.extend(items_backend.clone());
                 sender.input(AppMsg::AddFilesToPlaylist(items_backend));
             }
-            CommandMsg::LyricsLookup(path, automatic, result) => {
+            CommandMsg::LyricsLookup(path, result) => {
                 self.lyrics_requests.remove(&path);
                 match result {
                     Ok(Some(lines)) => {
@@ -2054,14 +2080,8 @@ impl Component for AppModel {
                             sender.input(AppMsg::RefreshLyrics);
                         }
                     }
-                    Ok(None) if !automatic => {
-                        sender.input(AppMsg::AdwToastBuild(fl!("online-lyrics-not-found").into()))
-                    }
                     Err(error) => {
                         log::warn!("Lyrics lookup failed: {error}");
-                        if !automatic {
-                            sender.input(AppMsg::AdwToastBuild(fl!("online-lyrics-failed").into()));
-                        }
                     }
                     Ok(None) => {}
                 }

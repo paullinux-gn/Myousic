@@ -22,6 +22,12 @@
     <category>Music</category>
   </categories>
   <releases>
+    <release version="1.0.7" date="2026-12-12">
+      <description>
+        <p>Refines sidebar navigation and keeps the album cover and controls in place across track changes.</p>
+        <p>Improves lyric synchronization with fractional timestamps, including after seeking.</p>
+      </description>
+    </release>
     <release version="1.0.6" date="2026-12-11">
       <description><p>Credits Paullinux as the author of Myouzic and acknowledges the original Vinyl developer in the About dialog.</p></description>
     </release>

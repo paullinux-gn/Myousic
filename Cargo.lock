@@ -1416,7 +1416,7 @@ dependencies = [
 
 [[package]]
 name = "myouzic"
-version = "1.0.6"
+version = "1.0.7"
 dependencies = [
  "ashpd",
  "async-channel",

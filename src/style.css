@@ -13,6 +13,18 @@
     margin: 6px;
 }
 
+.player-controls-panel {
+    padding: 10px 0;
+    border-radius: 15px;
+    background-color: color-mix(in srgb, currentColor 8%, transparent);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+}
+
+.secondary-player-controls {
+    border-radius: 10px;
+    background-color: color-mix(in srgb, currentColor 7%, transparent);
+}
+
 .song-details {
     padding-top: 4px;
     padding-bottom: 4px;
@@ -121,19 +133,16 @@
     box-shadow: none;
 }
 
-viewswitcher.sidebar-view-switcher {
-    min-height: 28px;
-    border-spacing: 8px;
+.sidebar-view-button {
+    min-width: 32px;
+    min-height: 32px;
+    padding: 2px;
+    border-radius: 8px;
 }
 
-.sidebar-view-switcher button.toggle {
-    min-height: 28px;
-    border-radius: 5px;
-}
-
-.sidebar-view-switcher button.toggle > stack > box.wide {
-    padding: 1px 8px;
-    border-spacing: 4px;
+.sidebar-view-button:checked {
+    color: var(--accent-color);
+    background-color: color-mix(in srgb, var(--accent-bg-color) 14%, transparent);
 }
 
 .vinyl-playlist-page {

@@ -163,9 +163,9 @@ impl PlayerState {
                     }
                     PlayMessage::PositionUpdated(position) => {
                         if let Some(position) = position.position()
-                            && let Err(e) = sender
-                                .input_sender()
-                                .send(AppMsg::UpdatePosition(position.seconds()))
+                            && let Err(e) = sender.input_sender().send(AppMsg::UpdatePosition(
+                                position.nseconds() as f64 / 1_000_000_000.0,
+                            ))
                         {
                             error!("Failed to send position: {:?}", e);
                         }
@@ -197,7 +197,7 @@ impl PlayerState {
     }
 
     pub fn seek_position(&self, position: f64) {
-        let get_pos = gst::ClockTime::from_seconds(position as u64);
+        let get_pos = gst::ClockTime::from_nseconds((position * 1_000_000_000.0).round() as u64);
         self.player.seek(get_pos);
         self.mpris.set_position(position as u64);
     }

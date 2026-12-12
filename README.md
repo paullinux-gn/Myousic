@@ -1,6 +1,6 @@
 # Myouzic
 
-Myouzic is a local music player for GNOME, built with GTK 4 and Libadwaita. It pairs a responsive playlist with a sidebar for playback and synchronized lyrics.
+Myouzic is a local music player for GNOME, built with GTK 4 and Libadwaita. It pairs a responsive playlist with a sidebar for playback and synchronized lyrics. Use the icon buttons above the shared album cover to switch views.
 
 ## Features
 
@@ -30,7 +30,7 @@ Myouzic is a local music player for GNOME, built with GTK 4 and Libadwaita. It p
 Download the x86-64 Flatpak and its checksum from [GitHub Releases](https://github.com/paullinux-gn/Myouzic/releases). Install the bundle with:
 
 ```sh
-flatpak install --user ./Myouzic-1.0.6-x86_64.flatpak
+flatpak install --user ./Myouzic-1.0.7-x86_64.flatpak
 flatpak run io.github.paullinux_gn.Myouzic
 ```
 
